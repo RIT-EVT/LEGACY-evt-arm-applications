@@ -25,7 +25,7 @@ void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* ext
     Serial.println(temp[2]);
 }
   
-void dischargeCell(double* cellV, word dcc){
+void dischargeCell(double* cellV, word* dcc){
     unsigned int temp = 1;
     int i;
     for(i = 0; i < 12; i++){
@@ -33,18 +33,18 @@ void dischargeCell(double* cellV, word dcc){
 	Serial.print("cell ");
 	Serial.print(i); // Display to serial monitor that cell is over charged
 	Serial.println(" over volt");
-	dcc |= 1<<i; // write corresponding dcc bit high to show it needs to be discharged
+	*dcc |= 1<<i; // write corresponding dcc bit high to show it needs to be discharged
     }
     else if(cellV[i] < UNDER_VOLTAGE*16*.0015){//if a cells voltage is less than the referenced under voltage
 	Serial.print("cell ");
 	Serial.print(i);//Display to serial monitor that cell is under charged
 	Serial.println(" under volt");
-	dcc &= ~(1<<i); // fix this?     
+	*dcc &= ~(1<<i); // fix this?
     }
   }
 }
 
-int writeConfig(byte address, word dcc){
+void writeConfig(byte address, word dcc){
      // writes configuration register values to one board
      int i;
      byte configuration[6];
@@ -65,7 +65,7 @@ int writeConfig(byte address, word dcc){
     digitalWrite(CS,HIGH);
 }
 
-int readConfig(byte address, byte* configRead){
+void readConfig(byte address, byte* configRead){
     int i;
     digitalWrite(CS, LOW);
     SPI.transfer(address); // choose board
@@ -95,7 +95,7 @@ void startADConversion(){
     digitalWrite(CS, HIGH);
 }
 
-int interpretCells(byte* cellVoltReg, double* cellV){ 
+void interpretCells(byte* cellVoltReg, double* cellV){ 
     int i;
     byte tempReg = B00001111;
 
@@ -113,7 +113,7 @@ int interpretCells(byte* cellVoltReg, double* cellV){
      }
 }
 
-int readCells(byte* cellVoltReg, double* cellV){
+void readCells(byte* cellVoltReg, double* cellV){
     int i;
     digitalWrite(CS, LOW);
     SPI.transfer(B10000000); // choose board address

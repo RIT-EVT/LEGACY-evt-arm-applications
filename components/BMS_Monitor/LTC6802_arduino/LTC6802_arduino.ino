@@ -36,7 +36,7 @@ void loop() {
     startADConversion();
 
     readCells(&cellVoltRegister[0], &cellVoltage[0]);
-    dischargeCell(&cellVoltage[0], dcc);
+    dischargeCell(&cellVoltage[0], &dcc);
     Serial.print("DCC IS: ");
     Serial.println(dcc);
     readConfig(10000000, &config[0]);
