@@ -123,6 +123,6 @@ void readCells(byte* cellVoltReg, double* cellV){
 	// result[0] = Cell 0 ... result[18]= PEC byte
     }
     digitalWrite(CS, HIGH);
-    interpretCells(cellVoltReg, cellV); //call interpret cells to convert results to a readable decimal voltage value
+    //interpretCells(cellVoltReg, cellV); //call interpret cells to convert results to a readable decimal voltage value
     //results printed interpret cells
 }

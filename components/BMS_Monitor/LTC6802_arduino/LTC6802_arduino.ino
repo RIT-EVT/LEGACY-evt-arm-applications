@@ -1,7 +1,6 @@
 #ifndef LTC_h
 #define LTC_h
 #include <SPI.h>
-#include "Arduino.h"
 #endif
 
 #include "Arduino_IO.h"
