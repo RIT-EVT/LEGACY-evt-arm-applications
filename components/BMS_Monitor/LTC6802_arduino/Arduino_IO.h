@@ -27,7 +27,7 @@
 void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp);
 
 //
-void dischargeCell(double* cellV, word* dcc);
+void dischargeCell(word* cellV, word* dcc);
 
 //
 void writeConfig(byte address, word dcc);
@@ -39,7 +39,7 @@ void readConfig(byte address, byte* configRead);
 void startADConversion();
 
 // Converts voltage from binary to decimal
-void interpretCells(byte* cellVoltReg, double* cellV);
+void interpretCells(byte* cellVoltReg, word* cellV);
 
 //
-void readCells(byte* cellVoltReg, double* cellV);
+void readCells(byte* cellVoltReg, word* cellV);
