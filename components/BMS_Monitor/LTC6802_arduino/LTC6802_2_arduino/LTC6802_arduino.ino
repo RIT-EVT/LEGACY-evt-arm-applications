@@ -20,7 +20,7 @@ void loop() {
     byte address = {0x80};
     word dcc;
     byte config[7];
-    double cellVoltage[12];
+    word cellVoltage[12];
     byte cellVoltRegister[19];
     int temperature[3];
     int cellTempRegister[5];
