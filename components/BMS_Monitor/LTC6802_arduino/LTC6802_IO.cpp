@@ -25,7 +25,7 @@ void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* ext
     Serial.println(temp[2]);
 }
   
-void dischargeCell(double* cellV, word* dcc){
+void dischargeCell(word* cellV, word* dcc){
     unsigned int temp = 1;
     int i;
     for(i = 0; i < 12; i++){
@@ -95,16 +95,25 @@ void startADConversion(){
     digitalWrite(CS, HIGH);
 }
 
-void interpretCells(byte* cellVoltReg, double* cellV){ 
-    int i;
-    byte tempReg = B00001111;
+void interpretCells(byte* cellVoltReg, word* cellV){ 
+    int i, wordcount;
+    wordcount = 0;
+    // Zeroes the first 4 bits of a word
+    byte maskLeft = 0xFFF;
 
-    for (i = 0; i < 12; i++){
-	cellV[2*i] = ((cellVoltReg[3*i+1] & 0x0F) << 8) | (((word) cellVoltReg[3*i]) | 0x0000);
-        cellV[2*i+1] = ((cellVoltReg[3*i+2]>>4)&tempReg, ((cellVoltReg[3*i+2]<<4)|((cellVoltReg[3*i+1]>>4)&tempReg)));
-	cellV[i] = cellV[i] * 1.5 / 1000;
-	Serial.println("Cell Voltages: ");
+    for(i = 0; i < 17; i += 3)
+    {
+	// Last 4 bits of second byte and all of first byte
+	// First 4 bits of word are zeroed
+	cellV[wordcount] = word(cellVoltReg[i+1], cellVoltReg[i]) & maskLeft;
+	wordcount += 1;
+
+	// All of third byte and first 4 bits of second byte
+	// 4 zeroes are shift in from the left
+	cellV[wordcount] = word(cellVoltReg[i+2], cellVoltReg[i+1]) >> 4;
+	wordcount += 1;
     }
+
     for (i = 0; i < 12; i++){
 	Serial.print("Cell ");
         Serial.print(i);
@@ -113,7 +122,7 @@ void interpretCells(byte* cellVoltReg, double* cellV){
      }
 }
 
-void readCells(byte* cellVoltReg, double* cellV){
+void readCells(byte* cellVoltReg, word* cellV){
     int i;
     digitalWrite(CS, LOW);
     SPI.transfer(B10000000); // choose board address
@@ -123,6 +132,11 @@ void readCells(byte* cellVoltReg, double* cellV){
 	// result[0] = Cell 0 ... result[18]= PEC byte
     }
     digitalWrite(CS, HIGH);
-    //interpretCells(cellVoltReg, cellV); //call interpret cells to convert results to a readable decimal voltage value
-    //results printed interpret cells
+    interpretCells(cellVoltReg, cellV);
+
+    // Convert to correct voltage
+    for(i = 0; i < 12; i++)
+    {
+	cellV[i] = cellV[i] * 1.5 / 1000;
+    }
 }
