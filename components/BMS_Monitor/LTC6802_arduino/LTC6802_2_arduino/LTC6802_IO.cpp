@@ -160,10 +160,4 @@ void readCells(byte* cellVoltReg, word* cellV){
     }
     digitalWrite(CS, HIGH);
     storeCells(cellVoltReg, cellV);
-
-    // Convert to correct voltage
-    for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
-    {
-	cellV[i] = cellV[i] * 1.5 / 1000;
-    }
 }
