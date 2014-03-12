@@ -1,10 +1,21 @@
+// IMPORTANT:
+// If the LTC6802-1 is being used, keep the following line commented out
+// #define USE_DASH_2 (0)
+
+#ifndef USE_DASH_2
+#define USE_DASH_2
+#define ADDRESS (0)
+#else
+#define ADDRESS (0x80)
+#endif
+
 #ifndef LTC_h
 #define LTC_h
 #include <SPI.h>
 #include "Arduino.h"
 #endif
 
-// constants
+// Constants
 #define WRITE_CMD (0x01)
 #define READ_CMD (0x02)
 #define READ_V (0x04)
@@ -21,19 +32,25 @@
 #define UNDER_VOLTAGE (0x7F)
 #define OVER_VOLTAGE (0xAF)
 #define NUM_BOARDS (1)
-
+#define CONFIG_ARR_SIZE (7)
+#define VOLTAGE_ARR_SIZE(12)
+#define VOLTAGE_REG_SIZE(19)
+#define TEMP_ARR_SIZE(3)
+#define TEMP_REG_SIZE(5)
+#define ONE_SECOND (1000)
+#define BAUD_RATE (57600)
 
 // 
-void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp);
+void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp);
 
 //
 void dischargeCell(word* cellV, word* dcc);
 
 //
-void writeConfig(byte address, word dcc);
+void writeConfig(word dcc);
 
 //
-void readConfig(byte address, byte* configRead);
+void readConfig(byte* configRead);
 
 //
 void startADConversion();

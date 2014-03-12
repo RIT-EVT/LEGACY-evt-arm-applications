@@ -1,13 +1,18 @@
 #include "Arduino_IO.h"
 
 
-void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
+void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
     int i;
     digitalWrite(CS, LOW);
-    SPI.transfer(address); //choose which board to write to
+
+    if(0 != ADDRESS)
+    {
+    	SPI.transfer(ADDRESS);
+    }
+    
     SPI.transfer(READ_TEMP); //send read temp command
 
-    for(i = 0; i < 5; i++){ // 5 = cellTempReg size
+    for(i = 0; i < TEMP_REG_SIZE; i++){
       SPI.transfer(cellTempReg[i]); // send each config register value
     }
 
@@ -28,7 +33,7 @@ void readTemp(byte address, int* cellTempReg, int* temp, int* exttemp1, int* ext
 void dischargeCell(word* cellV, word* dcc){
     unsigned int temp = 1;
     int i;
-    for(i = 0; i < 12; i++){
+    for(i = 0; i < VOLTAGE_ARR_SIZE; i++){
 	if(cellV[i] > OVER_VOLTAGE*16*.0015){ //if a cells voltage is greater than the referenced over voltage
 	Serial.print("cell ");
 	Serial.print(i); // Display to serial monitor that cell is over charged
@@ -44,9 +49,10 @@ void dischargeCell(word* cellV, word* dcc){
   }
 }
 
-void writeConfig(byte address, word dcc){
+void writeConfig(word dcc){
      // writes configuration register values to one board
      int i;
+     
      byte configuration[6];
      configuration[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
      configuration[1] = (byte)(dcc & 0x00FF);
@@ -56,26 +62,32 @@ void writeConfig(byte address, word dcc){
      configuration[5] = OVER_VOLTAGE;
     
     digitalWrite(CS, LOW);
-    SPI.transfer(address); //choose which board to write to
+    if(0 != ADDRESS)
+    {
+    	SPI.transfer(ADDRESS);
+    }
     SPI.transfer(WRITE_CMD); //send write command
 
-    for(i = 0; i < 6; i++){
-      SPI.transfer(configuration[i]); // send each config register value
+    for(i = 0; i < CONFIG_ARR_SIZE-1; i++){
+    	SPI.transfer(configuration[i]); // send each config register value
     }
     digitalWrite(CS,HIGH);
 }
 
-void readConfig(byte address, byte* configRead){
+void readConfig(byte* configRead){
     int i;
     digitalWrite(CS, LOW);
-    SPI.transfer(address); // choose board
+    if(0 != ADDRESS)
+    {
+    	SPI.transfer(ADDRESS);
+    }
     SPI.transfer(READ_CMD); // read command
-    for(i = 0; i < 6; i++){
+    for(i = 0; i < CONFIG_ARR_SIZE-1; i++){
       configRead[i] = SPI.transfer(0x00); // save read config values
     }
     digitalWrite(CS, HIGH);
     Serial.println("READ Configuration"); // print to serial monitor
-    for(i = 0; i < 6; i++){ 
+    for(i = 0; i < CONFIG_ARR_SIZE-1; i++){ 
 	Serial.print("Config Reg ");
         Serial.print(i);
         Serial.print(": ");
@@ -99,9 +111,10 @@ void interpretCells(byte* cellVoltReg, word* cellV){
     int i, wordcount;
     wordcount = 0;
     // Zeroes the first 4 bits of a word
-    byte maskLeft = 0xFFF;
+    word maskLeft = 0xFFF;
 
-    for(i = 0; i < 17; i += 3)
+    // Loops through 18 registers, doesn't include PEC bytes at end
+    for(i = 0; i < VOLTAGE_REG_SIZE-2; i += 3)
     {
 	// Last 4 bits of second byte and all of first byte
 	// First 4 bits of word are zeroed
@@ -114,7 +127,7 @@ void interpretCells(byte* cellVoltReg, word* cellV){
 	wordcount += 1;
     }
 
-    for (i = 0; i < 12; i++){
+    for (i = 0; i < VOLTAGE_ARR_SIZE; i++){
 	Serial.print("Cell ");
         Serial.print(i);
 	Serial.print(": ");
@@ -125,9 +138,12 @@ void interpretCells(byte* cellVoltReg, word* cellV){
 void readCells(byte* cellVoltReg, word* cellV){
     int i;
     digitalWrite(CS, LOW);
-    SPI.transfer(B10000000); // choose board address
+    if(0 != ADDRESS)
+    {
+    	SPI.transfer(ADDRESS);
+    }
     SPI.transfer(READ_V); // read command
-    for(i = 0; i < 19; i++){ // 18 8-bit registers hold 12 12-bit voltage values plus one PEC byte per board
+    for(i = 0; i < VOLTAGE_REG_SIZE; i++){ // 18 8-bit registers hold 12 12-bit voltage values plus one PEC byte per board
 	cellVoltReg[i] = SPI.transfer(0x00); // save read in values to result_V
 	// result[0] = Cell 0 ... result[18]= PEC byte
     }
@@ -135,7 +151,7 @@ void readCells(byte* cellVoltReg, word* cellV){
     interpretCells(cellVoltReg, cellV);
 
     // Convert to correct voltage
-    for(i = 0; i < 12; i++)
+    for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
     {
 	cellV[i] = cellV[i] * 1.5 / 1000;
     }
