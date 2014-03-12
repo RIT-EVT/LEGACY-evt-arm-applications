@@ -95,7 +95,7 @@ void startADConversion(){
     digitalWrite(CS, HIGH);
 }
 
-void interpretCells(byte* cellVoltReg, word* cellV){ 
+void storeCells(byte* cellVoltReg, word* cellV){ 
     int i, wordcount;
     wordcount = 0;
     // Zeroes the first 4 bits of a word
@@ -103,23 +103,35 @@ void interpretCells(byte* cellVoltReg, word* cellV){
 
     for(i = 0; i < 17; i += 3)
     {
-	// Last 4 bits of second byte and all of first byte
-	// First 4 bits of word are zeroed
-	cellV[wordcount] = word(cellVoltReg[i+1], cellVoltReg[i]) & maskLeft;
-	wordcount += 1;
+	    // Last 4 bits of second byte and all of first byte
+	    // First 4 bits of word are zeroed
+	    cellV[wordcount] = word(cellVoltReg[i+1], cellVoltReg[i]) & maskLeft;
+	    wordcount += 1;
 
-	// All of third byte and first 4 bits of second byte
-	// 4 zeroes are shift in from the left
-	cellV[wordcount] = word(cellVoltReg[i+2], cellVoltReg[i+1]) >> 4;
-	wordcount += 1;
+	    // All of third byte and first 4 bits of second byte
+	    // 4 zeroes are shift in from the left
+	    cellV[wordcount] = word(cellVoltReg[i+2], cellVoltReg[i+1]) >> 4;
+	    wordcount += 1;
     }
 
-    for (i = 0; i < 12; i++){
-	Serial.print("Cell ");
+    for (i = 0; i < 12; i++)
+    {
+	    Serial.print("Cell ");
         Serial.print(i);
-	Serial.print(": ");
+	    Serial.print(": ");
         Serial.println(cellV[i], DEC);
-     }
+    }
+
+    interpretCells(cellV, 12);
+}
+
+// Convert cells to correct voltage 
+void interpretCells(word* cellV, int size){
+    int i;
+    for (i=0; i < size; i++)
+    {
+        cellV[i] = cellV[i] * 1.5 / 1000; 
+    }
 }
 
 void readCells(byte* cellVoltReg, word* cellV){
@@ -132,7 +144,7 @@ void readCells(byte* cellVoltReg, word* cellV){
 	// result[0] = Cell 0 ... result[18]= PEC byte
     }
     digitalWrite(CS, HIGH);
-    interpretCells(cellVoltReg, cellV);
+    storeCells(cellVoltReg, cellV);
 
     // Convert to correct voltage
     for(i = 0; i < 12; i++)
