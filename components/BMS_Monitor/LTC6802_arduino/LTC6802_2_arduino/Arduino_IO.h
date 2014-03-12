@@ -55,8 +55,11 @@ void readConfig(byte* configRead);
 //
 void startADConversion();
 
+// 
+void storeCells(byte* cellVoltReg, word* cellV);
+
 // Converts voltage from binary to decimal
-void interpretCells(byte* cellVoltReg, word* cellV);
+void interpretCells(word* cellV, int size);
 
 //
 void readCells(byte* cellVoltReg, word* cellV);
