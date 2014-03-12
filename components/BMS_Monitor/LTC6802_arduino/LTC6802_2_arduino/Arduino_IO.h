@@ -1,3 +1,4 @@
+//bad tests
 // IMPORTANT:
 // If the LTC6802-1 is being used, keep the following line commented out
 // #define USE_DASH_2 (0)
