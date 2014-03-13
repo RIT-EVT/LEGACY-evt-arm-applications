@@ -131,9 +131,9 @@ void storeCells(byte* cellVoltReg, word* cellV){
 		Serial.print("Cell ");
         Serial.print(i);
 	    Serial.print(": ");
-        Serial.println(cellV[i], DEC);
+        Serial.print(cellV[i], DEC);
+        Serial.println(" mV");
     }
-
     interpretCells(cellV, VOLTAGE_ARR_SIZE);
 }
 
