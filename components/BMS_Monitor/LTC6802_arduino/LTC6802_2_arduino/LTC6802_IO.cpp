@@ -139,11 +139,7 @@ void interpretCells(word* cellV, int size){
     }
     
     for (i = 0; i < VOLTAGE_ARR_SIZE; i++){
-        Serial.print("Cell ");
-        Serial.print(i);
-	Serial.print(": ");
-        Serial.print(cellV[i], DEC);
-        Serial.println(" mV");
+        Serial.println("Cell " + String(i) + ": " + String(cellV[i]) + " mV");
     }
     
 }
