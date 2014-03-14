@@ -36,8 +36,8 @@ void loop() {
     dcc = 0;
     dischargeCell(&cellVoltage[0], &dcc);
     Serial.print("DCC IS: ");
-    Serial.println(dcc);
-    readConfig(&config[0]);
+    Serial.println(dcc,BIN); // in BIN because each bit represents a cell discharging
+    startADConversion_T();
     readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
     
     delay(ONE_SECOND);

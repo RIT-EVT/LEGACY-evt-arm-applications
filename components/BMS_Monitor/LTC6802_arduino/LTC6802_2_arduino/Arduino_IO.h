@@ -55,6 +55,9 @@ void readConfig(byte* configRead);
 //
 void startADConversion();
 
+//
+void startADConversion_T();
+
 // 
 void storeCells(byte* cellVoltReg, word* cellV);
 
