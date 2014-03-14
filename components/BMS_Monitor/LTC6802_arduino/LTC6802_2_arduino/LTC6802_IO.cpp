@@ -127,13 +127,6 @@ void storeCells(byte* cellVoltReg, word* cellV){
 	    wordcount += 1;
     }
 
-    for (i = 0; i < VOLTAGE_ARR_SIZE; i++){
-		Serial.print("Cell ");
-        Serial.print(i);
-	    Serial.print(": ");
-        Serial.println(cellV[i], DEC);
-    }
-
     interpretCells(cellV, VOLTAGE_ARR_SIZE);
 }
 
@@ -142,8 +135,13 @@ void interpretCells(word* cellV, int size){
     int i;
     for (i=0; i < size; i++)
     {
-        cellV[i] = cellV[i] * 1.5 / 1000; 
+        cellV[i] = cellV[i] * 1.5; 
     }
+    
+    for (i = 0; i < VOLTAGE_ARR_SIZE; i++){
+        Serial.println("Cell " + String(i) + ": " + String(cellV[i]) + " mV");
+    }
+    
 }
 
 void readCells(byte* cellVoltReg, word* cellV){
