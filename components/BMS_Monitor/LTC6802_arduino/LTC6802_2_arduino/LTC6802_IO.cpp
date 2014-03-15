@@ -33,14 +33,16 @@ void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* in
 void dischargeCell(word* cellV, word* dcc){
     unsigned int temp = 1;
     int i;
+    Serial.println("Over Val! " + String(OVER_VOLTAGE) + "mV -----------------");
+    Serial.println("Under Val! " + String(UNDER_VOLTAGE) + "mV -----------------");
     for(i = 0; i < VOLTAGE_ARR_SIZE; i++){
-	if(cellV[i] > OVER_VOLTAGE*16*.0015){ //if a cells voltage is greater than the referenced over voltage
+	if(cellV[i] > OVER_VOLTAGE){ //if a cells voltage is greater than the referenced over voltage
 	Serial.print("cell ");
 	Serial.print(i); // Display to serial monitor that cell is over charged
 	Serial.println(" over volt");
 	*dcc |= 1<<i; // write corresponding dcc bit high to show it needs to be discharged
     }
-    else if(cellV[i] < UNDER_VOLTAGE*16*.0015){//if a cells voltage is less than the referenced under voltage
+    else if(cellV[i] < UNDER_VOLTAGE){//if a cells voltage is less than the referenced under voltage
 	Serial.print("cell ");
 	Serial.print(i);//Display to serial monitor that cell is under charged
 	Serial.println(" under volt");
