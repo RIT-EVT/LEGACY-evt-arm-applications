@@ -1,37 +1,26 @@
 #include "Arduino_IO.h"
 
 
-void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
+void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
     int i;
     digitalWrite(CS, LOW);
 
-    if(0 != ADDRESS)
-    {
+    if(0 != ADDRESS)    {
     	SPI.transfer(ADDRESS);
     }
     
+    startADConversion_T(); // Start AD conversion for temperature registers
+    
     SPI.transfer(READ_TEMP); //send read temp command
 
-    for(i = 0; i < TEMP_REG_SIZE+1; i++){
+    for(i = 0; i < TEMP_REG_SIZE; i++){
       SPI.transfer(cellTempReg[i]); // send each config register value
     }
-
     digitalWrite(CS,HIGH);
-        
-     temp[0]=(((cellTempReg[1]<<8) | cellTempReg[0]) & 0x0FFF);
-     temp[1]=((cellTempReg[2]<<4) | (cellTempReg[1]>>4)); 
-     temp[2]=(((cellTempReg[4]<<8) | cellTempReg[3]) & 0x0FFF); 
-    
-    *exttemp1=temp[0]*(1.5);
-    *exttemp2=temp[1]*(1.5);
-    *inttemp=temp[2]*(1.5/8); 
-    Serial.print("INTERNAL TEMPERATURE (C): ");
-    Serial.println(*inttemp, DEC);   
-    Serial.print("External TEMPERATURE 1 (C): ");
-    Serial.println(*exttemp1, DEC);   
-    Serial.print("External TEMPERATURE 2 (C): ");
-    Serial.println(*exttemp2, DEC); 
+       
     Serial.println("Temperature Register Values: ");
+    //Serial.print("    PEC: ");    //used for debugging, must be taken in with each read command
+    //Serial.println(cellTempReg[5],BIN);
     Serial.print("  Reg 4: ");
     Serial.println(cellTempReg[4],BIN);
     Serial.print("  Reg 3: ");
@@ -41,7 +30,31 @@ void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* in
     Serial.print("  Reg 1: ");
     Serial.println(cellTempReg[1],BIN);
     Serial.print("  Reg 0: ");
-    Serial.println(cellTempReg[0],BIN);
+    Serial.println(cellTempReg[0],BIN); 
+        
+     temp[0]=(((cellTempReg[1]<<8) | cellTempReg[0]) & 0x0FFF);
+     temp[1]=((cellTempReg[2]<<4) | (cellTempReg[1]>>4)); 
+     temp[2]=(((cellTempReg[4]<<8) | cellTempReg[3]) & 0x0FFF); 
+    
+    Serial.print("  Temp[0](ExtTemp1): ");
+    Serial.println(temp[0],BIN);
+    Serial.print("  Temp[1](ExtTemp2): ");
+    Serial.println(temp[1],BIN);
+    Serial.print("  Temp[2](IntTemp): ");
+    Serial.println(temp[2],BIN); 
+    
+    *exttemp1=temp[0]*(1.5);
+    *exttemp2=temp[1]*(1.5);
+    *inttemp=temp[2]*(1.5/8); 
+    
+    Serial.println("Actual Temperature Values: ");
+    Serial.print("  Internal TEMPERATURE   (C): ");
+    Serial.println(*inttemp, DEC);   
+    Serial.print("  External TEMPERATURE 1 (C): ");
+    Serial.println(*exttemp1, DEC);   
+    Serial.print("  External TEMPERATURE 2 (C): ");
+    Serial.println(*exttemp2, DEC); 
+
 }
   
 void dischargeCell(word* cellV, word* dcc){
@@ -120,6 +133,7 @@ void startADConversion_T(){
     SPI.transfer(START_TEMP_AD);
     delay(15);
     digitalWrite(CS, HIGH);
+    Serial.println("AD Conv Temp ON");
 }
 
 void storeCells(byte* cellVoltReg, word* cellV){ 
