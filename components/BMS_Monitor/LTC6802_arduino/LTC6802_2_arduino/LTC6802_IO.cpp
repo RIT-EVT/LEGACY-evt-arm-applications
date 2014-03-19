@@ -58,8 +58,8 @@ void writeConfig(word dcc){
      configuration[1] = (byte)(dcc & 0x00FF);
      configuration[2] = (byte)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
      configuration[3] = (byte)((MCI>>4) & 0x00FF);
-     configuration[4] = UNDER_VOLTAGE;
-     configuration[5] = OVER_VOLTAGE;
+     configuration[4] = ceil(UNDER_VOLTAGE/16/1.5); //This is according to an algorithm shown in page 26 of the datasheet
+     configuration[5] = floor(OVER_VOLTAGE/16/1.5); //This is according to an algorithm shown in page 26 of the datasheet
     
     digitalWrite(CS, LOW);
     if(0 != ADDRESS)
