@@ -29,8 +29,8 @@
 #define CELL_10 (0x00)
 #define CDC (0x04)
 #define MCI ((0x00, 0x00))
-#define UNDER_VOLTAGE (0x7F)
-#define OVER_VOLTAGE (0xAF)
+#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltgage flags
+#define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
 #define NUM_BOARDS (1)
 #define CONFIG_ARR_SIZE (7)
 #define VOLTAGE_ARR_SIZE (12)
