@@ -46,8 +46,8 @@ void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* i
     Serial.print("  Temp[2](IntTemp): ");
     Serial.println(temp[2],BIN); 
     
-    *exttemp1=temp[0]*(1.5)-273;
-    *exttemp2=temp[1]*(1.5)-273;
+    *exttemp1=temp[0]*(1.5);
+    *exttemp2=temp[1]*(1.5);
     *inttemp=temp[2]*(1.5/8)-273; 
     
     Serial.println("Actual Temperature Values: ");
