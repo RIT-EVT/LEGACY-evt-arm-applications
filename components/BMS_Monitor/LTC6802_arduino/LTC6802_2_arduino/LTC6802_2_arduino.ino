@@ -5,6 +5,17 @@
 
 #include "Arduino_IO.h"
 
+    word dcc;
+    byte config[CONFIG_ARR_SIZE];
+    word cellVoltage[VOLTAGE_ARR_SIZE];
+    byte cellVoltRegister[VOLTAGE_REG_SIZE];
+    int temperature[TEMP_ARR_SIZE];
+    byte cellTempRegister[TEMP_REG_SIZE];
+
+    int extTemp1;
+    int extTemp2;
+    int intTemp;
+
 void setup() {
     pinMode(CS, OUTPUT);
     digitalWrite(CS, HIGH);
@@ -16,17 +27,7 @@ void setup() {
 }
 
 void loop() {
-    word dcc;
-    byte config[CONFIG_ARR_SIZE];
-    word cellVoltage[VOLTAGE_ARR_SIZE];
-    byte cellVoltRegister[VOLTAGE_REG_SIZE];
-    int temperature[TEMP_ARR_SIZE];
-    byte cellTempRegister[TEMP_REG_SIZE];
-
-    int extTemp1;
-    int extTemp2;
-    int intTemp;
-    
+  
     writeConfig(dcc);
     readConfig(&config[0]);
 

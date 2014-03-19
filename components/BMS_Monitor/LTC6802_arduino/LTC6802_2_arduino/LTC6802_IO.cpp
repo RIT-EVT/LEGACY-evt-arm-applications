@@ -6,15 +6,18 @@ void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* i
     digitalWrite(CS, LOW);
 
     if(0 != ADDRESS)    {
+        digitalWrite(CS, LOW);
     	SPI.transfer(ADDRESS);
+        delay(15);
+        digitalWrite(CS, HIGH);
     }
     
     startADConversion_T(); // Start AD conversion for temperature registers
-    
+    digitalWrite(CS, LOW);
     SPI.transfer(READ_TEMP); //send read temp command
 
     for(i = 0; i < TEMP_REG_SIZE; i++){
-      SPI.transfer(cellTempReg[i]); // send each config register value
+      cellTempReg[i]=SPI.transfer(0x00); // send each config register value
     }
     digitalWrite(CS,HIGH);
        
@@ -43,9 +46,9 @@ void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* i
     Serial.print("  Temp[2](IntTemp): ");
     Serial.println(temp[2],BIN); 
     
-    *exttemp1=temp[0]*(1.5);
-    *exttemp2=temp[1]*(1.5);
-    *inttemp=temp[2]*(1.5/8); 
+    *exttemp1=temp[0]*(1.5)-273;
+    *exttemp2=temp[1]*(1.5)-273;
+    *inttemp=temp[2]*(1.5/8)-273; 
     
     Serial.println("Actual Temperature Values: ");
     Serial.print("  Internal TEMPERATURE   (C): ");

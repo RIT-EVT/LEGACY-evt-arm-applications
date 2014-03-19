@@ -21,7 +21,7 @@
 #define READ_V (0x04)
 #define READ_TEMP (0x08)
 #define AD_CONVERT (0x10)
-#define START_TEMP_AD (0x33) //internal only
+#define START_TEMP_AD (0x30) 
 #define CS (10)
 #define GPIO_1 (0x00)
 #define GPIO_2 (0x00)
