@@ -36,8 +36,15 @@ void loop() {
     readCells(&cellVoltRegister[0], &cellVoltage[0]);
     dcc = 0;
     dischargeCell(&cellVoltage[0], &dcc);
-    startADConversion_T();
+    
     readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
+    Serial.println("Temperature Values: ");
+    Serial.print("  Internal TEMPERATURE   (C): ");
+    Serial.println(*inttemp, DEC);   
+    Serial.print("  External TEMPERATURE 1 (C): ");
+    Serial.println(*exttemp1, DEC);   
+    Serial.print("  External TEMPERATURE 2 (C): ");
+    Serial.println(*exttemp2, DEC); 
     
     readCells(&cellVoltRegister[0], &cellVoltage[0]);
     dischargeCell(&cellVoltage[0], &dcc);
