@@ -41,10 +41,9 @@ void loop() {
     startADConversion_T();
     readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
     
-    //readCells(&cellVoltRegister[0], &cellVoltage[0]);
-    //dischargeCell(&cellVoltage[0], &dcc);
-    //Serial.print("DCC is: ");
-    //Serial.println(dcc,BIN); // in BIN because each bit represents a cell discharging
+    readCells(&cellVoltRegister[0], &cellVoltage[0]);
+    dischargeCell(&cellVoltage[0], &dcc);
+
     
     delay(ONE_SECOND);
 }
