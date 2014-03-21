@@ -5,6 +5,17 @@
 
 #include "Arduino_IO.h"
 
+    word dcc;
+    byte config[CONFIG_ARR_SIZE];
+    word cellVoltage[VOLTAGE_ARR_SIZE];
+    byte cellVoltRegister[VOLTAGE_REG_SIZE];
+    int temperature[TEMP_ARR_SIZE];
+    byte cellTempRegister[TEMP_REG_SIZE];
+
+    int extTemp1;
+    int extTemp2;
+    int intTemp;
+
 void setup() {
     pinMode(CS, OUTPUT);
     digitalWrite(CS, HIGH);
@@ -16,17 +27,7 @@ void setup() {
 }
 
 void loop() {
-    word dcc;
-    byte config[CONFIG_ARR_SIZE];
-    word cellVoltage[VOLTAGE_ARR_SIZE];
-    byte cellVoltRegister[VOLTAGE_REG_SIZE];
-    int temperature[TEMP_ARR_SIZE];
-    int cellTempRegister[TEMP_REG_SIZE];
-
-    int extTemp1;
-    int extTemp2;
-    int intTemp;
-
+  
     writeConfig(dcc);
     readConfig(&config[0]);
 
@@ -35,10 +36,16 @@ void loop() {
     readCells(&cellVoltRegister[0], &cellVoltage[0]);
     dcc = 0;
     dischargeCell(&cellVoltage[0], &dcc);
-    Serial.print("DCC IS: ");
-    Serial.println(dcc);
-    readConfig(&config[0]);
+    
     readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
+    Serial.println("Temperature Values: ");
+    Serial.println("  Internal TEMPERATURE   (C): " + String(intTemp));
+    Serial.println("  External TEMPERATURE 1 (C): " + String(extTemp1));  
+    Serial.println("  External TEMPERATURE 2 (C): " + String(extTemp2));
+    
+    readCells(&cellVoltRegister[0], &cellVoltage[0]);
+    dischargeCell(&cellVoltage[0], &dcc);
+
     
     delay(ONE_SECOND);
 }

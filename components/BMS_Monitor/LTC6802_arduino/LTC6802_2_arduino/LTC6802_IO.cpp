@@ -1,33 +1,34 @@
 #include "Arduino_IO.h"
 
 
-void readTemp(int* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
+void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp){
     int i;
     digitalWrite(CS, LOW);
 
-    if(0 != ADDRESS)
-    {
+    if(0 != ADDRESS)    {
+        digitalWrite(CS, LOW);
     	SPI.transfer(ADDRESS);
+        delay(15);
+        digitalWrite(CS, HIGH);
     }
     
+    startADConversion_T(); // Start AD conversion for temperature registers
+    digitalWrite(CS, LOW);
     SPI.transfer(READ_TEMP); //send read temp command
 
     for(i = 0; i < TEMP_REG_SIZE; i++){
-      SPI.transfer(cellTempReg[i]); // send each config register value
+      cellTempReg[i]=SPI.transfer(0x00); // send each config register value
     }
-
     digitalWrite(CS,HIGH);
-    temp[0]=(cellTempReg[1] & 0x0F)<<8 | cellTempReg[0]; // 12-bit external temp 1
-    temp[1]=(cellTempReg[2]<<4) | cellTempReg[1] >> 4;   // 12-bit external temp 2
-    temp[2]=(cellTempReg[4] & 0x0F)<<8 | cellTempReg[3];  // 12-bit internal temp
+
+     temp[0]=(((cellTempReg[1]<<8) | cellTempReg[0]) & 0x0FFF);
+     temp[1]=((cellTempReg[2]<<4) | (cellTempReg[1]>>4)); 
+     temp[2]=(((cellTempReg[4]<<8) | cellTempReg[3]) & 0x0FFF); 
     
     *exttemp1=temp[0]*(1.5);
     *exttemp2=temp[1]*(1.5);
-    *inttemp=temp[2]*(1.5/8)-273; // Celcius
-    Serial.print("INTERNAL TEMPERATURE (C): ");
-    Serial.println(*inttemp, DEC);
-    Serial.print("Temp 2: ");
-    Serial.println(temp[2]);
+    *inttemp=temp[2]*(1.5/8)-273; 
+
 }
   
 void dischargeCell(word* cellV, word* dcc){
@@ -100,7 +101,8 @@ void startADConversion(){
     SPI.transfer(AD_CONVERT);
     delay(15);
     digitalWrite(CS, HIGH);
-    
+}
+void startADConversion_T(){   
     digitalWrite(CS, LOW);
     SPI.transfer(START_TEMP_AD);
     delay(15);
