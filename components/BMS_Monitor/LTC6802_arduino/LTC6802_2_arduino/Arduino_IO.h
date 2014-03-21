@@ -29,9 +29,11 @@
 #define CELL_10 (0x00)
 #define CDC (0x04)
 #define MCI ((0x00, 0x00))
-#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltgage flags
+#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
 #define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
+#define VOLTAGE_THRESHOLD (12) //in mV. This is the value that gets added to the lowest cell voltage. If any cell is above that value, it will be discharged.
 #define NUM_BOARDS (1)
+#define NUM_CELLS (6) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
 #define CONFIG_ARR_SIZE (7)
 #define VOLTAGE_ARR_SIZE (12)
 #define VOLTAGE_REG_SIZE (19)
@@ -39,6 +41,7 @@
 #define TEMP_REG_SIZE (5)
 #define ONE_SECOND (1000)
 #define BAUD_RATE (57600)
+
 
 // 
 void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* inttemp);

@@ -34,20 +34,26 @@ void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* i
 void dischargeCell(word* cellV, word* dcc){
     unsigned int temp = 1;
     int i;
-    for(i = 0; i < VOLTAGE_ARR_SIZE; i++){
-	if(cellV[i] > OVER_VOLTAGE){ //if a cells voltage is greater than the referenced over voltage
-	Serial.print("cell ");
-	Serial.print(i); // Display to serial monitor that cell is over charged
-	Serial.println(" over volt");
-	*dcc |= 1<<i; // write corresponding dcc bit high to show it needs to be discharged
+    
+    //Find the lowest cell
+    int lowestCell = 0;// This is assuming that the lowest cell is an actual cell. A better method could check to see that this cell exists before setting it to be the initial lowest
+    for (i=0; i < NUM_CELLS; i++)
+    {
+       if (cellV[i] < cellV[lowestCell])
+       {
+         lowestCell = i;
+       }
     }
-    else if(cellV[i] < UNDER_VOLTAGE){//if a cells voltage is less than the referenced under voltage
-	Serial.print("cell ");
-	Serial.print(i);//Display to serial monitor that cell is under charged
-	Serial.println(" under volt");
-	*dcc &= ~(1<<i); // fix this?
-    }
-  }
+    Serial.println("Lowest cell: " + String(lowestCell) + " Lowest Cell Voltage: " + cellV[lowestCell]);
+    //set any cell that is over a threshold away from that cell's voltage to discharge
+    for (i=0; i <NUM_CELLS; i++)
+    {
+       if (cellV[i] >= cellV[lowestCell]+VOLTAGE_THRESHOLD)
+       {
+         Serial.println("Discharging cell: " + String(i) + " @ Cell Voltage: " + cellV[i]);
+         *dcc |= 1<<i;
+       }
+    }    
 }
 
 void writeConfig(word dcc){
