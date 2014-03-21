@@ -39,9 +39,9 @@ void loop() {
     
     readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
     Serial.println("Temperature Values: ");
-    Serial.print("  Internal TEMPERATURE   (C): " + *inttemp, DEC);
-    Serial.print("  External TEMPERATURE 1 (C): " + *exttemp1, DEC);  
-    Serial.print("  External TEMPERATURE 2 (C): " + *exttemp2, DEC);
+    Serial.println("  Internal TEMPERATURE   (C): " + String(intTemp));
+    Serial.println("  External TEMPERATURE 1 (C): " + String(extTemp1));  
+    Serial.println("  External TEMPERATURE 2 (C): " + String(extTemp2));
     
     readCells(&cellVoltRegister[0], &cellVoltage[0]);
     dischargeCell(&cellVoltage[0], &dcc);
