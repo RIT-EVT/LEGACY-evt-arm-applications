@@ -1,0 +1,15 @@
+# ignore object files
+*.o
+*.obj
+funclist
+
+# ignore build output files
+*.hex
+*.elf
+*.cmf
+*.map
+*.hxl
+*.lst
+*.rlf
+*.sdb
+*.sym
