@@ -13,3 +13,5 @@ funclist
 *.rlf
 *.sdb
 *.sym
+*.p1*
+*.pre
