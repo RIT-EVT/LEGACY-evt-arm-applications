@@ -79,7 +79,8 @@
 // CONFIG7H
 #pragma config EBTRB = OFF      // Table Read Protect Boot (Disabled)
 
-
+#define USART_BAUDRATE 9600 // Desired BaudRate
+#define FREQUENCY 8000000 // 8Mhz
 
 #endif	/* CONFIG_H */
 
