@@ -15,28 +15,55 @@ serialInit()
     // Configure UART
     const unsigned int SPBRG = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
     Open1USART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG);
-    Delay1KTCYx(4);
-}
-
-serialPutString(char *data)
-{
-    int index = 0;
-    while (data[index] != 0)
-    {
-        putc1USART(data[index]);
-        index++;
-    }
 }
 
 serialDemo()
 {
-    /* UART recieve buffer */
-    char message; // Used for receiving commands from the computer
+    printf("Welcome to the EVT BMS!\n\rType something here and it will be printed back to you\n\r >");
+    char buffer[80];
+    int index = 0;
     while(1)
     {
-        while(!DataRdy1USART());
-                message=Read1USART();
-                putc1USART(message);
-                Delay1KTCYx(4);
+        char c; // Used for receiving characters from the computer
+        while(!DataRdy1USART()); //wait for data on serial
+        c = Read1USART();
+
+        if (c == '\r') // if c is Carriage Return
+        {
+            buffer[index] = '\0';
+            printf("\n\rYour message was \"%s\"", buffer);
+            printf("\n\r >");
+            index = 0;
+            memset(buffer, 0, sizeof(buffer));//clear the buffer
+        }
+        else if (c == '\b') // if c is backspace
+        {
+            printf("%c", c); //erase last char from screen
+            index--; //decrement index
+            buffer[index] = 0; //remove the previous character from the buffer
+        }
+        else
+        {
+            if (index < 80)
+            {
+                    buffer[index] = c; //append c to our buffer
+                    index++; // increment the buffer index
+            }
+            printf("%c", c); // intentionally outside of buffer size check, to allow the user to continue seeing their typer characters.
+                             // They will notice that it was cut off when we print the buffer
+        }
     }
+}
+
+
+
+/***********************************************************************************
+* Name        : putch
+* Description : This is called by printf and is necessary to make printf work.
+* Do not call directly
+***********************************************************************************/
+void putch(unsigned char byte)
+{
+    while(Busy1USART()); // wait for the clear to send
+    Write1USART(byte);
 }

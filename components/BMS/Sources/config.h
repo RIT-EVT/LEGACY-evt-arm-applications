@@ -80,7 +80,8 @@
 #pragma config EBTRB = OFF      // Table Read Protect Boot (Disabled)
 
 #define USART_BAUDRATE 9600 // Desired BaudRate
-#define FREQUENCY 8000000 // 8Mhz
+#define FREQUENCY 8000000 // 8Mhz OSC
+#define _XTAL_FREQ FREQUENCY
 
 #endif	/* CONFIG_H */
 

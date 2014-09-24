@@ -14,12 +14,10 @@
 #include <stdlib.h>
 #include "serial.h"
 
-const char * welcomeData[80] = "Welcome!\0";
 void main(void)
 {
-    serialInit();
-    serialPutString(welcomeData);
-    serialDemo(); // just a demo of uart. Blocking.
+    serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    serialDemo(); // A demo of uart. infinitely Blocking.
     
     //Main program loop
     while(1)

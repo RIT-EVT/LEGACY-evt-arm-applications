@@ -8,8 +8,9 @@
 #ifndef SERIAL_H
 #define	SERIAL_H
 
+#include <stdio.h>
+#include <string.h>
 #include <usart.h>
-#include <delays.h>
 
 //this formula is taken from page 337 of the reference manual
 #define CALC_SPBRG(baud, freq) ((freq/baud)/16)-1
@@ -22,9 +23,6 @@
 * @return     : None
 ***********************************************************************************/
 serialInit();
-
-serialPutString(char * data);
-
 
 /***********************************************************************************
 * Name        : usartDemo
