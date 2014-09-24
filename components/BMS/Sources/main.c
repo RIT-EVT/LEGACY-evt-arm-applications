@@ -7,15 +7,18 @@
 
 #include "config.h"
 #include <xc.h>
-#include <pic18.h>
-#include <delays.h>
-#include <usart.h>
-#include <stdio.h>
-#include <stdlib.h>
+#include "LED.h"
 #include "serial.h"
 
 void main(void)
 {
+    //Demos that show the hardware that we currently have working
+    //Comment out the ones you don't want
+
+    //LED Demo
+    //LEDDemo();
+
+    //Serial Demo
     serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
     serialDemo(); // A demo of uart. infinitely Blocking.
     

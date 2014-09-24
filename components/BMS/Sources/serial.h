@@ -8,6 +8,7 @@
 #ifndef SERIAL_H
 #define	SERIAL_H
 
+#include "config.h"
 #include <stdio.h>
 #include <string.h>
 #include <usart.h>
@@ -16,23 +17,23 @@
 #define CALC_SPBRG(baud, freq) ((freq/baud)/16)-1
 
 /***********************************************************************************
-* Name        : usartInit
+* Name        : serialInit
 * Description : initializes the UART on channel 1 at the buad rate specified by USART_BAUDRATE
-* Pre         : USART_BAUDRATE is specified according to the chart on pages 338-340 of the reference manual
+* Pre         : USART_BAUDRATE and FREQUENCY are set
 * @param      : None
 * @return     : None
 ***********************************************************************************/
-serialInit();
+void serialInit();
 
 /***********************************************************************************
-* Name        : usartDemo
+* Name        : serialDemo
 * Description : just a demo of uart, this is a blocking function. Start a terminal program on your PC
 *               and type. Hit enter to clear the line
-* Pre         : USART_BAUDRATE is specified according to the chart on pages 338-340 of the reference manual
+* Pre         : serialInit()
 * @param      : None
 * @return     : None
 ***********************************************************************************/
-serialDemo();
+void serialDemo();
 
 
 #endif	/* SERIAL_H */

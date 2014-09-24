@@ -5,10 +5,9 @@
  * Created on September 22, 2014, 6:10 PM
  */
 
-#include "config.h"
 #include "serial.h"
 
-serialInit()
+void serialInit()
 {
     // Set all of PORTC as outputs. TX and RX must be set as outputs first
     TRISC=0x00;
@@ -17,7 +16,7 @@ serialInit()
     Open1USART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG);
 }
 
-serialDemo()
+void serialDemo()
 {
     printf("Welcome to the EVT BMS!\n\rType something here and it will be printed back to you\n\r >");
     char buffer[80];

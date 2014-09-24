@@ -45,17 +45,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=Sources/main.c Sources/serial.c
+SOURCEFILES_QUOTED_IF_SPACED=Sources/main.c Sources/serial.c Sources/LED.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/Sources/main.p1 ${OBJECTDIR}/Sources/serial.p1
-POSSIBLE_DEPFILES=${OBJECTDIR}/Sources/main.p1.d ${OBJECTDIR}/Sources/serial.p1.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/Sources/main.p1 ${OBJECTDIR}/Sources/serial.p1 ${OBJECTDIR}/Sources/LED.p1
+POSSIBLE_DEPFILES=${OBJECTDIR}/Sources/main.p1.d ${OBJECTDIR}/Sources/serial.p1.d ${OBJECTDIR}/Sources/LED.p1.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/Sources/main.p1 ${OBJECTDIR}/Sources/serial.p1
+OBJECTFILES=${OBJECTDIR}/Sources/main.p1 ${OBJECTDIR}/Sources/serial.p1 ${OBJECTDIR}/Sources/LED.p1
 
 # Source Files
-SOURCEFILES=Sources/main.c Sources/serial.c
+SOURCEFILES=Sources/main.c Sources/serial.c Sources/LED.c
 
 
 CFLAGS=
@@ -97,6 +97,14 @@ ${OBJECTDIR}/Sources/serial.p1: Sources/serial.c  nbproject/Makefile-${CND_CONF}
 	@-${MV} ${OBJECTDIR}/Sources/serial.d ${OBJECTDIR}/Sources/serial.p1.d 
 	@${FIXDEPS} ${OBJECTDIR}/Sources/serial.p1.d $(SILENT) -rsi ${MP_CC_DIR}../  
 	
+${OBJECTDIR}/Sources/LED.p1: Sources/LED.c  nbproject/Makefile-${CND_CONF}.mk
+	@${MKDIR} ${OBJECTDIR}/Sources 
+	@${RM} ${OBJECTDIR}/Sources/LED.p1.d 
+	@${RM} ${OBJECTDIR}/Sources/LED.p1 
+	${MP_CC} --pass1 $(MP_EXTRA_CC_PRE) --chip=$(MP_PROCESSOR_OPTION) -Q -G  -D__DEBUG=1 --debugger=pickit3  --double=24 --float=24 --emi=wordwrite --opt=default,+asm,+asmfile,-speed,+space,-debug --addrqual=ignore --mode=free -P -N255 --warn=0 --asmlist --summary=default,-psect,-class,+mem,-hex,-file --output=default,-inhx032 --runtime=default,+clear,+init,-keep,-no_startup,-download,+config,+clib,+plib --output=-mcof,+elf:multilocs --stack=compiled:auto:auto:auto "--errformat=%f:%l: error: (%n) %s" "--warnformat=%f:%l: warning: (%n) %s" "--msgformat=%f:%l: advisory: (%n) %s"    -o${OBJECTDIR}/Sources/LED.p1  Sources/LED.c 
+	@-${MV} ${OBJECTDIR}/Sources/LED.d ${OBJECTDIR}/Sources/LED.p1.d 
+	@${FIXDEPS} ${OBJECTDIR}/Sources/LED.p1.d $(SILENT) -rsi ${MP_CC_DIR}../  
+	
 else
 ${OBJECTDIR}/Sources/main.p1: Sources/main.c  nbproject/Makefile-${CND_CONF}.mk
 	@${MKDIR} ${OBJECTDIR}/Sources 
@@ -113,6 +121,14 @@ ${OBJECTDIR}/Sources/serial.p1: Sources/serial.c  nbproject/Makefile-${CND_CONF}
 	${MP_CC} --pass1 $(MP_EXTRA_CC_PRE) --chip=$(MP_PROCESSOR_OPTION) -Q -G  --double=24 --float=24 --emi=wordwrite --opt=default,+asm,+asmfile,-speed,+space,-debug --addrqual=ignore --mode=free -P -N255 --warn=0 --asmlist --summary=default,-psect,-class,+mem,-hex,-file --output=default,-inhx032 --runtime=default,+clear,+init,-keep,-no_startup,-download,+config,+clib,+plib --output=-mcof,+elf:multilocs --stack=compiled:auto:auto:auto "--errformat=%f:%l: error: (%n) %s" "--warnformat=%f:%l: warning: (%n) %s" "--msgformat=%f:%l: advisory: (%n) %s"    -o${OBJECTDIR}/Sources/serial.p1  Sources/serial.c 
 	@-${MV} ${OBJECTDIR}/Sources/serial.d ${OBJECTDIR}/Sources/serial.p1.d 
 	@${FIXDEPS} ${OBJECTDIR}/Sources/serial.p1.d $(SILENT) -rsi ${MP_CC_DIR}../  
+	
+${OBJECTDIR}/Sources/LED.p1: Sources/LED.c  nbproject/Makefile-${CND_CONF}.mk
+	@${MKDIR} ${OBJECTDIR}/Sources 
+	@${RM} ${OBJECTDIR}/Sources/LED.p1.d 
+	@${RM} ${OBJECTDIR}/Sources/LED.p1 
+	${MP_CC} --pass1 $(MP_EXTRA_CC_PRE) --chip=$(MP_PROCESSOR_OPTION) -Q -G  --double=24 --float=24 --emi=wordwrite --opt=default,+asm,+asmfile,-speed,+space,-debug --addrqual=ignore --mode=free -P -N255 --warn=0 --asmlist --summary=default,-psect,-class,+mem,-hex,-file --output=default,-inhx032 --runtime=default,+clear,+init,-keep,-no_startup,-download,+config,+clib,+plib --output=-mcof,+elf:multilocs --stack=compiled:auto:auto:auto "--errformat=%f:%l: error: (%n) %s" "--warnformat=%f:%l: warning: (%n) %s" "--msgformat=%f:%l: advisory: (%n) %s"    -o${OBJECTDIR}/Sources/LED.p1  Sources/LED.c 
+	@-${MV} ${OBJECTDIR}/Sources/LED.d ${OBJECTDIR}/Sources/LED.p1.d 
+	@${FIXDEPS} ${OBJECTDIR}/Sources/LED.p1.d $(SILENT) -rsi ${MP_CC_DIR}../  
 	
 endif
 

@@ -8,6 +8,11 @@
 #ifndef CONFIG_H
 #define	CONFIG_H
 
+//useage defines for the BMS
+#define USART_BAUDRATE 9600 // Desired BaudRate
+#define FREQUENCY 8000000 // 8Mhz OSC
+#define _XTAL_FREQ FREQUENCY //needed for __delay_ms()/__delay_us() to work
+
 
 // PIC18F25K80 Configuration Bit Settings
 
@@ -78,10 +83,6 @@
 
 // CONFIG7H
 #pragma config EBTRB = OFF      // Table Read Protect Boot (Disabled)
-
-#define USART_BAUDRATE 9600 // Desired BaudRate
-#define FREQUENCY 8000000 // 8Mhz OSC
-#define _XTAL_FREQ FREQUENCY
 
 #endif	/* CONFIG_H */
 
