@@ -1,0 +1,26 @@
+# ignore object files
+*.o
+*.obj
+*.d
+funclist
+
+# ignore build output files
+*.hex
+*.elf
+*.cmf
+*.map
+*.hxl
+*.lst
+*.rlf
+*.sdb
+*.sym
+*.p1*
+*.pre
+
+#ignore makefile extras
+*.properties
+
+
+#ignore your build folders and private MPLAB IDE settings
+components/BMS/nbproject/private/
+components/BMS/dist/
