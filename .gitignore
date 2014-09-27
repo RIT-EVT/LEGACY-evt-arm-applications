@@ -19,7 +19,8 @@ funclist
 
 #ignore makefile extras
 *.properties
-
+*.mk
+*.bash
 
 #ignore your build folders and private MPLAB IDE settings
 components/BMS/nbproject/private/
