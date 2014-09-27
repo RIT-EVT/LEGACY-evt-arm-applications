@@ -9,6 +9,7 @@
 #include <xc.h>
 #include "LED.h"
 #include "serial.h"
+#include "sensors.h"
 
 void main(void)
 {
@@ -20,6 +21,9 @@ void main(void)
 
     //Serial Demo
     serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    initPortA0();
+    initAD();
+    lm35Demo();
     serialDemo(); // A demo of uart. infinitely Blocking.
     
     //Main program loop

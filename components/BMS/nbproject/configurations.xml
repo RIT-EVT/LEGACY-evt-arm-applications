@@ -27,6 +27,7 @@
   </logicalFolder>
   <sourceRootList>
     <Elem>Sources</Elem>
+    <Elem>../../shared</Elem>
     <Elem>../../shared/serial</Elem>
     <Elem>../../shared/LED</Elem>
   </sourceRootList>
@@ -41,7 +42,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>2</platform>
+        <platform>3</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
