@@ -12,6 +12,7 @@
       <itemPath>../../shared/SPI/SPI_Driver.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/BatteryMonitorAndDischarger.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.h</itemPath>
+      <itemPath>Sources/BMS.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
@@ -27,6 +28,7 @@
       <itemPath>../../shared/atod/atod.c</itemPath>
       <itemPath>../../shared/SPI/SPI_Driver.c</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.c</itemPath>
+      <itemPath>Sources/BMS.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"

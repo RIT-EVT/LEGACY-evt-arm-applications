@@ -25,6 +25,9 @@ funclist
 #ignore sublime workspace files
 *.sublime-workspace
 
+#ignore windows executables
+*.exe
+
 #ignore your build folders and private MPLAB IDE settings
 components/BMS/nbproject/private/
 components/BMS/dist/
