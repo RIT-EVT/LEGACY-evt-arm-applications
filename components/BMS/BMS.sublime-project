@@ -1,0 +1,55 @@
+{
+	"build_systems":
+	[
+		{
+			
+
+			"cmd": ["make"],
+			"windows":
+			{
+				"cmd":
+				[
+					"C:\\Program Files (x86)\\Microchip\\MPLABX\\gnuBins\\GnuWin32\\bin\\make"
+				],
+			},
+			"name": "BMS",
+			"selector": "*",
+			"working_dir": "$project_path",
+			"variants":
+			[
+				{
+
+					"cmd": ["make", "clean"],
+					"windows":
+					{
+						"cmd": ["C:\\Program Files (x86)\\Microchip\\MPLABX\\gnuBins\\GnuWin32\\bin\\make", "clean"],
+					},
+					"name": "Clean"
+				},
+				{
+					"cmd": ["/opt/microchip/mplabx/mplab_ide/bin/prjMakefilesGenerator.sh", "."],
+					"windows":
+					{
+						"cmd":
+						[
+							"C:\\Program Files (x86)\\Microchip\\MPLABX\\mplab_ide\\bin\\prjMakefilesGenerator.bat",
+							"."
+						],
+					},
+					"name": "Rebuild make files"
+				}
+			]
+		}
+	],
+	"folders":
+	[
+		{
+			"follow_symlinks": true,
+			"path": "Sources"
+		},
+		{
+			"follow_symlinks": true,
+			"path": "../../shared"
+		}
+	]
+}
