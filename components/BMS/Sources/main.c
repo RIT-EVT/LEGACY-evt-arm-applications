@@ -10,24 +10,29 @@
 #include "LED.h"
 #include "serial.h"
 #include "sensors.h"
+#include "SPI_Driver.h"
+#include "BatteryMonitorAndDischarger.h"
 
 void main(void)
 {
+    //inits
+    serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    SPIInit();
+    //initPortA0();
+    //initAD();
+
     //Demos that show the hardware that we currently have working
     //Comment out the ones you don't want
 
     //LED Demo
     //LEDDemo();
-
-    //Serial Demo
-    serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
-    initPortA0();
-    initAD();
-    lm35Demo();
-    serialDemo(); // A demo of uart. infinitely Blocking.
+    
+    //lm35Demo();
+    //serialDemo(); // A demo of uart. infinitely Blocking.
     
     //Main program loop
     while(1)
     {
+        LTCDemo();
     }
 }

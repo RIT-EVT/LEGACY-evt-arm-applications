@@ -20,6 +20,7 @@
 #include "Arduino_IO.h"
 
     word dcc;
+    word dcc2;
     byte config[CONFIG_ARR_SIZE];
     word cellVoltage[VOLTAGE_ARR_SIZE];
     byte cellVoltRegister[VOLTAGE_REG_SIZE];
@@ -38,28 +39,26 @@ void setup() {
     SPI.setDataMode(SPI_MODE3);
     SPI.setClockDivider(SPI_CLOCK_DIV16);
     SPI.setBitOrder(MSBFIRST);
+    
+    dcc  = 0b0000000000000000;
+    dcc2 = 0b0000000000010100;
 }
 
 void loop() {
   
-    writeConfig(dcc);
-    readConfig(&config[0]);
+    //dcc = 0;
+    //writeConfig(dcc);
+    //readConfig(&config[0]);
 
-    startADConversion();
-
-    readCells(&cellVoltRegister[0], &cellVoltage[0]);
-    dcc = 0;
-    dischargeCell(&cellVoltage[0], &dcc);
+    //startADConversion();
+    //readCells(&cellVoltRegister[0], &cellVoltage[0]);
+    //dischargeCell(&cellVoltage[0], &dcc);
     
-    readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
-    Serial.println("Temperature Values: ");
-    Serial.println("  Internal TEMPERATURE   (C): " + String(intTemp));
-    Serial.println("  External TEMPERATURE 1 (C): " + String(extTemp1));  
-    Serial.println("  External TEMPERATURE 2 (C): " + String(extTemp2));
-    
-    readCells(&cellVoltRegister[0], &cellVoltage[0]);
-    dischargeCell(&cellVoltage[0], &dcc);
-
-    
+    //readTemp(&cellTempRegister[0], &temperature[0], &extTemp1, &extTemp2, &intTemp);
+    //readCells(&cellVoltRegister[0], &cellVoltage[0]);
+    //dischargeCell(&cellVoltage[0], &dcc);
+    writeConfig2(dcc);
+    delay(ONE_SECOND);
+    writeConfig2(dcc2);
     delay(ONE_SECOND);
 }
