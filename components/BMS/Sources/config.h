@@ -9,10 +9,27 @@
 #define	CONFIG_H
 
 //useage defines for the BMS
-#define USART_BAUDRATE 9600 // Desired BaudRate
-#define FREQUENCY 8000000 // 8Mhz OSC
+#define USART_BAUDRATE (9600) // Desired BaudRate
+#define FREQUENCY (8000000) // 8Mhz OSC
 #define _XTAL_FREQ FREQUENCY //needed for __delay_ms()/__delay_us() to work
 
+//defines for SPI
+//SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
+#define SPI_FOSC_8    0b00001010
+#define SPI_SYNC_MODE SPI_FOSC_8
+#define SPI_MODE MODE_11 // mode 3 because this is required by the BMS as per the arduino documentation
+#define SPI_SAMPLE_MODE SMPMID //no reason this was choosen, seems like a middle sample, will need to verify functionality
+//end SPI defines
+
+//Defines for Battery monitoring chip
+#define LTC_DEBUG (0)
+
+#define LTC6802DASH1 (1)
+#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
+#define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
+#define NUM_BOARDS (1)
+#define NUM_CELLS (12) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
+//end Battery Monitoring chip
 
 // PIC18F25K80 Configuration Bit Settings
 

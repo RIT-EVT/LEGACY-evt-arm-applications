@@ -36,7 +36,7 @@
 #define READ_V (0x04)
 #define READ_TEMP (0x08)
 #define AD_CONVERT (0x10)
-#define START_TEMP_AD (0x30) 
+#define START_TEMP_AD (0x3E) 
 #define CS (10)
 #define GPIO_1 (0x00)
 #define GPIO_2 (0x00)
@@ -56,6 +56,8 @@
 #define TEMP_REG_SIZE (5)
 #define ONE_SECOND (1000)
 #define BAUD_RATE (57600)
+
+#define WRCFG (0x01)
 
 
 // 
@@ -84,3 +86,5 @@ void interpretCells(word* cellV, int size);
 
 //
 void readCells(byte* cellVoltReg, word* cellV);
+
+void writeConfig2(word dcc);

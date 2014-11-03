@@ -9,6 +9,9 @@
       <itemPath>Sources/config.h</itemPath>
       <itemPath>../../shared/sensors/sensors.h</itemPath>
       <itemPath>../../shared/atod/atod.h</itemPath>
+      <itemPath>../../shared/SPI/SPI_Driver.h</itemPath>
+      <itemPath>../../shared/BatteryMonitorAndDischarger/BatteryMonitorAndDischarger.h</itemPath>
+      <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
@@ -22,6 +25,8 @@
       <itemPath>../../shared/LED/LED.c</itemPath>
       <itemPath>../../shared/sensors/sensors.c</itemPath>
       <itemPath>../../shared/atod/atod.c</itemPath>
+      <itemPath>../../shared/SPI/SPI_Driver.c</itemPath>
+      <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -72,7 +77,7 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors"/>
+                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>

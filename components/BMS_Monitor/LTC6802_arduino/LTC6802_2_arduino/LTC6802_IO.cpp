@@ -32,16 +32,24 @@ void readTemp(byte* cellTempReg, int* temp, int* exttemp1, int* exttemp2, int* i
 
     for(i = 0; i < TEMP_REG_SIZE; i++){
       cellTempReg[i]=SPI.transfer(0x00); // send each config register value
+      Serial.println("  reg  " + String(i) + ": " + String(cellTempReg[i]));
     }
     digitalWrite(CS,HIGH);
 
      temp[0]=(((cellTempReg[1]<<8) | cellTempReg[0]) & 0x0FFF);
      temp[1]=((cellTempReg[2]<<4) | (cellTempReg[1]>>4)); 
-     temp[2]=(((cellTempReg[4]<<8) | cellTempReg[3]) & 0x0FFF); 
+     temp[2]=(((cellTempReg[4]<<8) | cellTempReg[3]) & 0x0FFF);
+     Serial.println(" 12 reg  " + String(0) + ": " + String(temp[0]));
+     Serial.println(" 12 reg  " + String(1) + ": " + String(temp[1]));
+     Serial.println(" 12 reg  " + String(2) + ": " + String(temp[2]));
     
     *exttemp1=temp[0]*(1.5);
     *exttemp2=temp[1]*(1.5);
-    *inttemp=temp[2]*(1.5/8)-273; 
+    *inttemp=temp[2]*(1.5/8)-273;
+    
+    Serial.println("  Internal TEMPERATURE   (C): " + String(*inttemp));
+    Serial.println("  External TEMPERATURE 1 (C): " + String(*exttemp1));  
+    Serial.println("  External TEMPERATURE 2 (C): " + String(*exttemp2));
 
 }
   
@@ -58,13 +66,13 @@ void dischargeCell(word* cellV, word* dcc){
          lowestCell = i;
        }
     }
-    Serial.println("Lowest cell: " + String(lowestCell) + " Lowest Cell Voltage: " + cellV[lowestCell]);
+    //Serial.println("Lowest cell: " + String(lowestCell) + " Lowest Cell Voltage: " + cellV[lowestCell]);
     //set any cell that is over a threshold away from that cell's voltage to discharge
     for (i=0; i <NUM_CELLS; i++)
     {
        if (cellV[i] >= cellV[lowestCell]+VOLTAGE_THRESHOLD)
        {
-         Serial.println("Discharging cell: " + String(i) + " @ Cell Voltage: " + cellV[i]);
+         //Serial.println("Discharging cell: " + String(i) + " @ Cell Voltage: " + cellV[i]);
          *dcc |= 1<<i;
        }
     }    
@@ -83,10 +91,10 @@ void writeConfig(word dcc){
      configuration[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
     
     digitalWrite(CS, LOW);
-    if(0 != ADDRESS)
-    {
-    	SPI.transfer(ADDRESS);
-    }
+//    if(0 != ADDRESS)
+//    {
+ //   	SPI.transfer(ADDRESS);
+ //   }
     SPI.transfer(WRITE_CMD); //send write command
 
     for(i = 0; i < CONFIG_ARR_SIZE-1; i++){
@@ -180,4 +188,19 @@ void readCells(byte* cellVoltReg, word* cellV){
     }
     digitalWrite(CS, HIGH);
     storeCells(cellVoltReg, cellV);
+}
+
+
+void writeConfig2(word dcc){
+    //short dcc = 0b1000000100100001;
+    digitalWrite(CS, LOW); //pull CSBI low
+    SPI.transfer(WRCFG);//Send WRCFG command byte
+        
+    SPI.transfer(CDC);//Send CFGR0 byte
+    SPI.transfer((byte)(dcc & 0x00FF));//Send CFGR1 byte
+    SPI.transfer((byte)((dcc & 0x0F00)>>8));//Send CFGR2 byte
+    SPI.transfer(0x00);//Send CFGR3 byte
+    SPI.transfer(0x00);//Send CFGR4 byte
+    SPI.transfer(0x00);//Send CFGR5 byte
+    digitalWrite(CS, HIGH); //pull CSBI high
 }
