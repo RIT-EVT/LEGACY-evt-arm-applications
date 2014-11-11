@@ -8,11 +8,18 @@
 #ifndef CONFIG_H
 #define	CONFIG_H
 
-//useage defines for the BMS
-#define USART_BAUDRATE (9600) // Desired BaudRate
-#define FREQUENCY (8000000) // 8Mhz OSC
-#define _XTAL_FREQ FREQUENCY //needed for __delay_ms()/__delay_us() to work
+// Useage defines for the BMS
+#define USART_BAUDRATE (9600)   // Desired BaudRate
+#define FREQUENCY (8000000)     // 8Mhz OSC
+#define _XTAL_FREQ FREQUENCY    // Needed for __delay_ms()/__delay_us() to work
+#define SYSTEM_CLOCK_SCALE (256)// Incremenet system clock once for this many CPU ticks
+#define DISCHARGE_TIME_MS (10000)// Time (in milisec) a cell should discharge for.
+#define CYCLE_TIME_MS (50)      // Time (in milisec) each balancing cycle should take.
+#define THRESHOLD_MV (30)       // Threshold above lowest cell voltage (in mV) that a cell starts discharging at.
+#define CELL_COUNT (12)         // Number of battery cells
 
+#define TICK_TO_MS (1000.0f * SYSTEM_CLOCK_SCALE / FREQUENCY) // Conversion from Ticks to seconds
+#define DISCHARGE_TIME_TICK (DISCHARGE_TIME_MS / TICK_TO_MS) // Convert dischage time from ms to ticks at compile time.
 //defines for SPI
 //SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
 #define SPI_FOSC_8    0b00001010
@@ -34,8 +41,11 @@
 // PIC18F25K80 Configuration Bit Settings
 
 // 'C' source line config statements
+#ifndef UNIT_TESTING
 
 #include <xc.h>
+
+#endif
 
 // #pragma config statements should precede project file includes.
 // Use project enums instead of #define for ON and OFF.
