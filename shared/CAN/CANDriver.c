@@ -6,8 +6,10 @@
  */
 
 #include "CANDriver.h"
+#include <stdio.h>
+#include "serial.h"
 
-char CANInit(unsigned char opmode){
+void CANInit(unsigned char opmode){
     TRISBbits.TRISB2 = TRIS_WRITE;
     LATBbits.LATB2 = TRIS_WRITE;
 
@@ -36,6 +38,16 @@ char CANInit(unsigned char opmode){
     CIOCONbits.CLKSEL = 1;
 
     ECANCONbits.MDSEL = LEGACY_MODE;
+
+    /* Initialize RBX0CON*/
+    RXB0CONbits.RXM1 = 1;
+    RXB0CONbits.RXM0 = 1;
+    RXB0CONbits.RB0DBEN = 0;
+
+    /* Initialize RBX1CON */
+    RXB1CONbits.RXM1 = 1;
+    RXB1CONbits.RXM0 = 1;
+    RXB1CONbits.FILHIT2 = 000;  /* same filter as RXB0CON */
 
 
     /* Return to normal Mode once all config. registers are set */
@@ -99,11 +111,94 @@ char CANPut(CANMessage data){
     return TXB0CONbits.TXERR;
 }
 
-char CANRXMessageIsPending(){}
+/**
+ * Returns a bit string determining what CAN buffer has a pending message.
+ * @return  Return 00 if no buffers are pending
+ *          Return 01 if buffer 0 is pending
+ *          Return 10 if buffer 1 is pending
+ *          Return 11 if both buffer 0 and 1 are pending.
+ */
+char CANRXMessageIsPending(){
+    char messagePending = 0b00000000;
 
-CANMessage CANGet(){}
+    if(RXB0CONbits.RXFUL == 1){
+        messagePending = messagePending | 0b00000001;
+    }
+    if(RXB1CONbits.RXFUL == 1){
+        messagePending = messagePending | 0b00000010;
+    }
 
-void CANDemo(){
+    return messagePending;
+}
+
+size_t CANGet(CANMessage* messages, char bufferBitString){
+    size_t numMessages = 0;
+    switch(bufferBitString){
+        case 1:
+            messages[0] = CANGetBuffer0();
+            numMessages = 1;
+            break;
+        case 2:
+            messages[0] = CANGetBuffer1();
+            numMessages = 1;
+            break;
+        case 3:
+            messages[0] = CANGetBuffer0();
+            messages[1] = CANGetBuffer1();
+            numMessages = 2;
+            break;
+        default:
+            break;
+    }
+
+    return numMessages;
+}
+
+CANMessage CANGetBuffer0(){
+    CANMessage message;
+    int numBytes = RXB0DLCbits.DLC;
+    message.numBytes = numBytes;
+    message.addr0_2 = RXB0SIDLbits.SID;
+    message.addr3_10 = RXB0SIDH;
+    message.priority = NULL;
+
+    message.data[0] = RXB0D0;
+    message.data[1] = RXB0D1;
+    message.data[2] = RXB0D2;
+    message.data[3] = RXB0D3;
+    message.data[4] = RXB0D4;
+    message.data[5] = RXB0D5;
+    message.data[6] = RXB0D6;
+    message.data[7] = RXB0D7;
+
+    /* Clear Buffer Full Status bit */
+    RXB0CONbits.RXFUL = 0;
+    return message;
+}
+
+CANMessage CANGetBuffer1(){
+    CANMessage message;
+    int numBytes = RXB1DLCbits.DLC;
+    message.numBytes = numBytes;
+    message.addr0_2 = RXB1SIDLbits.SID;
+    message.addr3_10 = RXB1SIDH;
+    message.priority = NULL;
+
+    message.data[0] = RXB1D0;
+    message.data[1] = RXB1D1;
+    message.data[2] = RXB1D2;
+    message.data[3] = RXB1D3;
+    message.data[4] = RXB1D4;
+    message.data[5] = RXB1D5;
+    message.data[6] = RXB1D6;
+    message.data[7] = RXB1D7;
+
+    /* Clear Buffer Full Status bit */
+    RXB1CONbits.RXFUL = 0;
+    return message;
+}
+
+void CANTXDemo(){
     CANMessage message;
     message.addr = 0b00000000001;
     message.data[0] = 1;
@@ -118,6 +213,21 @@ void CANDemo(){
     while(1){
         CANPut(message);
         __delay_ms(30);
+    }
+}
+
+void CANRXDemo(){
+    CANMessage messages[2];
+    size_t numMessages = CANGet(messages, CANRXMessageIsPending());
+
+    
+    for(int i = 0; i<numMessages; i++){
+        for(int j = 0; j < messages[i].numBytes; j++){
+            putch(messages[i].data[j]);
+        }
+        printf("\n\r");
+
+
     }
 }
 
