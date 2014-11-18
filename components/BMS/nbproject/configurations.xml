@@ -12,6 +12,7 @@
       <itemPath>../../shared/SPI/SPI_Driver.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/BatteryMonitorAndDischarger.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.h</itemPath>
+      <itemPath>../../shared/Timers/Timers.h</itemPath>
       <itemPath>Sources/BMS.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -28,6 +29,7 @@
       <itemPath>../../shared/atod/atod.c</itemPath>
       <itemPath>../../shared/SPI/SPI_Driver.c</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.c</itemPath>
+      <itemPath>../../shared/Timers/Timers.c</itemPath>
       <itemPath>Sources/BMS.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -51,7 +53,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>2</platform>
+        <platform>3</platform>
       </toolsSet>
       <compileType>
         <linkerTool>

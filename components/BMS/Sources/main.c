@@ -26,7 +26,14 @@ void main(void)
 
     //LED Demo
     //LEDDemo();
-    
+
+    //Serial Demo
+   /*/ serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    initPortA0();
+    initAD();
+    lm35Demo();
+    serialDemo(); // A demo of uart. infinitely Blocking.*/
+    inittimer();
     //lm35Demo();
     //serialDemo(); // A demo of uart. infinitely Blocking.
     
