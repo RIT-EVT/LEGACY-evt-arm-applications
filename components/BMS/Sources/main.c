@@ -40,6 +40,6 @@ void main(void)
     //Main program loop
     while(1)
     {
-        LTCDemo();
+        bootloaderTest();
     }
 }

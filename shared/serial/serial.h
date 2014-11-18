@@ -35,5 +35,9 @@ void serialInit();
 ***********************************************************************************/
 void serialDemo();
 
+/* Just a test to make sure the bootloader PC app is working
+ * Remove when the bootloader actually exists
+ */
+void bootloaderTest();
 
 #endif	/* SERIAL_H */

@@ -55,6 +55,30 @@ void serialDemo()
 }
 
 
+void bootloaderTest()
+{
+    char buffer[80];
+    int index = 0;
+    char c; // Used for receiving characters from the computer
+    while(!DataRdy1USART()); //wait for data on serial
+    c = Read1USART();
+    if (c == '?')
+    {
+        putch('r');
+        while(!DataRdy1USART()); //wait for data on serial
+        c = Read1USART();
+        while(c != NULL)
+        {
+            buffer[index] = c;
+            index++;
+            while(!DataRdy1USART());
+            c = Read1USART();
+        }
+        buffer[index] = NULL;
+        printf(buffer);
+    }
+}
+
 
 /***********************************************************************************
 * Name        : putch
