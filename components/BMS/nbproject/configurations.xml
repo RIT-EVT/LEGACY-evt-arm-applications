@@ -12,6 +12,7 @@
       <itemPath>../../shared/SPI/SPI_Driver.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/BatteryMonitorAndDischarger.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.h</itemPath>
+      <itemPath>../../shared/CAN/CANDriver.h</itemPath>
       <itemPath>../../shared/Timers/Timers.h</itemPath>
       <itemPath>Sources/BMS.h</itemPath>
     </logicalFolder>
@@ -29,6 +30,7 @@
       <itemPath>../../shared/atod/atod.c</itemPath>
       <itemPath>../../shared/SPI/SPI_Driver.c</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.c</itemPath>
+      <itemPath>../../shared/CAN/CANDriver.c</itemPath>
       <itemPath>../../shared/Timers/Timers.c</itemPath>
       <itemPath>Sources/BMS.c</itemPath>
     </logicalFolder>
@@ -81,7 +83,7 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger"/>
+                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>

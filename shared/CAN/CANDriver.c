@@ -1,0 +1,124 @@
+/*
+ * File:   CANDriver.c
+ * Author: Wheeler
+ *
+ * Created on November 6, 2014, 8:40 PM
+ */
+
+#include "CANDriver.h"
+
+char CANInit(unsigned char opmode){
+    TRISBbits.TRISB2 = TRIS_WRITE;
+    LATBbits.LATB2 = TRIS_WRITE;
+
+    TRISBbits.TRISB3 = TRIS_READ;
+    LATBbits.LATB3 = TRIS_READ;
+    PIE3 = 0;
+    PIR3 = 0;
+    CANCONbits.REQOP = CONFIG_MODE;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
+    while(CANSTATbits.OPMODE != CONFIG_MODE){
+        /* Wait until config mode is set */
+    }
+
+
+    BRGCON1bits.BRP = BAUD_RATE_PRESCALER;
+    BRGCON1bits.SJW = SYNC_JUMP_WIDTH -1;
+
+    BRGCON2bits.SEG2PHTS = PHASE_SEGMENT_2_SELECT;
+    BRGCON2bits.SAM = NUM_SAMPLES;
+    BRGCON2bits.SEG1PH = PHASE_SEGMENT_1 -1;
+    BRGCON2bits.PRSEG = PROPOGATION_SEGMENT -1;
+
+    BRGCON3bits.WAKDIS = WAKE_UP_DISABLED;
+    BRGCON3bits.WAKFIL = WAKE_UP_FILTER;
+    BRGCON3bits.SEG2PH = PHASE_SEGMENT_2 -1;
+
+    CIOCONbits.CLKSEL = 1;
+
+    ECANCONbits.MDSEL = LEGACY_MODE;
+
+
+    /* Return to normal Mode once all config. registers are set */
+    CANCONbits.REQOP = NORMAL_MODE;	/* i.e. CANCON = '' */
+    while(CANSTATbits.OPMODE != NORMAL_MODE){
+        /* Wait until normal mode is set  */
+    }
+    
+}
+
+char CANPut(CANMessage data){
+    
+    int resubmit = 0;
+
+    do{
+        while(TXB0CONbits.TXBIF == 1){
+        // wait until the previous message has been sent.
+        }
+
+        if(data.numBytes >= 1)
+            TXB0D0 = data.data[0];
+
+        if(data.numBytes >= 2)
+            TXB0D1 = data.data[1];
+
+        if(data.numBytes >= 3)
+            TXB0D2 = data.data[2];
+
+        if(data.numBytes >= 4)
+            TXB0D3 = data.data[3];
+
+        if(data.numBytes >= 5)
+            TXB0D4 = data.data[4];
+
+        if(data.numBytes >= 6)
+            TXB0D5 = data.data[5];
+
+        if(data.numBytes >= 7)
+            TXB0D6 = data.data[6];
+
+        if(data.numBytes >= 8)
+            TXB0D7 = data.data[7];
+
+        TXB0DLCbits.DLC = data.numBytes;
+        TXB0DLCbits.TXRTR = 0;
+
+        TXB0SIDLbits.SID = data.addr0_2;
+        TXB0SIDHbits.SID = data.addr3_10;
+        TXB0SIDLbits.EXIDE = STANDARD_ID;
+
+        TXB0CON = 0x00;
+        TXB0CONbits.TXPRI = data.priority;
+        TXB0CONbits.TXREQ = 1;
+
+        //if(TXB0CONbits.TXLARB == 1){
+         //   resubmit = 1;
+        //    TXB0CONbits.TXREQ = 0;
+      //  }
+    } while(resubmit);
+    
+    return TXB0CONbits.TXERR;
+}
+
+char CANRXMessageIsPending(){}
+
+CANMessage CANGet(){}
+
+void CANDemo(){
+    CANMessage message;
+    message.addr = 0b00000000001;
+    message.data[0] = 1;
+    for(int i = 0; i<8; i++){
+        message.data[i] = i+1;
+    }
+
+    message.numBytes = 8;
+    message.priority = 3;
+
+
+    while(1){
+        CANPut(message);
+        __delay_ms(30);
+    }
+}
+
+

@@ -11,6 +11,7 @@
 #include "serial.h"
 #include "sensors.h"
 #include "SPI_Driver.h"
+#include "CANDriver.h"
 #include "BatteryMonitorAndDischarger.h"
 
 void main(void)
@@ -18,6 +19,8 @@ void main(void)
     //inits
     serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
     SPIInit();
+    CANInit(0);
+
     //initPortA0();
     //initAD();
 
@@ -36,6 +39,8 @@ void main(void)
     inittimer();
     //lm35Demo();
     //serialDemo(); // A demo of uart. infinitely Blocking.
+
+    CANDemo();
     
     //Main program loop
     while(1)
