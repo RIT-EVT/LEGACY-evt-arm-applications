@@ -31,3 +31,5 @@ funclist
 #ignore your build folders and private MPLAB IDE settings
 components/BMS/nbproject/private/
 components/BMS/dist/
+components/Bootloader/nbproject/private/
+components/Bootloader/dist/
