@@ -36,15 +36,16 @@ void main(void)
     initAD();
     lm35Demo();
     serialDemo(); // A demo of uart. infinitely Blocking.*/
-    inittimer();
+    //inittimer();
     //lm35Demo();
     //serialDemo(); // A demo of uart. infinitely Blocking.
 
-    CANDemo();
+    
     
     //Main program loop
     while(1)
     {
-        bootloaderTest();
+        //bootloaderTest();
+        CANRXDemo();
     }
 }

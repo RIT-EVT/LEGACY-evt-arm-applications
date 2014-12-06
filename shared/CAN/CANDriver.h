@@ -88,13 +88,19 @@ typedef struct CANMessage{
 
 
 
-char CANInit(unsigned char opmode);
+void CANInit(unsigned char opmode);
 
 char CANPut(CANMessage data);
 
 char CANRXMessageIsPending();
 
-CANMessage CANGet();
+size_t CANGet(CANMessage* messages, char bufferBitString);
+
+CANMessage CANGetBuffer0();
+CANMessage CANGetBuffer1();
+
+void CANTXDemo();
+void CANRXDemo();
 
 
 #endif	/* CANDRIVER_H */

@@ -98,7 +98,8 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader"/>        <property key="identifier-length" value="255"/>
+                  value="../../shared/serial;../../shared/LED;Sources;../../shared/atod;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader"/>
+        <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
