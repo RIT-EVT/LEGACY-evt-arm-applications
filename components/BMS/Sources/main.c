@@ -4,7 +4,7 @@
  *
  * Created on September 20, 2014, 1:37 PM
  */
-
+#include "adc.h"
 #include "config.h"
 #include <xc.h>
 #include "LED.h"
@@ -17,9 +17,12 @@
 void main(void)
 {
     //inits
+    //int channels[8];
+    int len;
     serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
-    SPIInit();
-    CANInit(0);
+    //SPIInit();
+    //CANInit(0);
+
 
     //initPortA0();
     //initAD();
@@ -40,12 +43,16 @@ void main(void)
     //lm35Demo();
     //serialDemo(); // A demo of uart. infinitely Blocking.
 
-    
-    
+    len = 8;
+    int channels[8] = {0,1,2,3,4,8,9,10};
+    printf("ADC Demo has BEGUN\n\r");
+    initAD(channels, len);
     //Main program loop
     while(1)
     {
         //bootloaderTest();
-        CANRXDemo();
+        //CANRXDemo();
+        //ADCDemo(channels, len);
+        lm35Demo();
     }
 }

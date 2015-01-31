@@ -26,24 +26,24 @@ void main() {
 void bootload() {
     blinkHello();
 
-    // Initialize communication protocol
-    serialInit();
-    while(!DataRdy1USART()); // Wait for data on serial
-
-    // Check for updates
-    char c = Read1USART();
-    if(c == UPDATE_AVAILABLE_FLAG) {
-        Write1USART(UPDATE_ACCEPT_FLAG); // Tell PC to send updates
-        
-        // Write recieved data to program storage
-        unsigned long memaddr;
-        for(memaddr = PROGRAM_START; (c = Read1USART()) != '\0'; memaddr++) {
-            WriteBytesFlash(memaddr, 1, &c);
-        }
-
-        //TODO: Calculate program checksum and compare with recieved checksum
-        
-    }
+//    // Initialize communication protocol
+//    serialInit();
+//    while(!DataRdy1USART()); // Wait for data on serial
+//
+//    // Check for updates
+//    char c = Read1USART();
+//    if(c == UPDATE_AVAILABLE_FLAG) {
+//        Write1USART(UPDATE_ACCEPT_FLAG); // Tell PC to send updates
+//
+//        // Write recieved data to program storage
+//        unsigned long memaddr;
+//        for(memaddr = PROGRAM_START; (c = Read1USART()) != '\0'; memaddr++) {
+//            WriteBytesFlash(memaddr, 1, &c);
+//        }
+//
+//        //TODO: Calculate program checksum and compare with recieved checksum
+//
+//    }
 
     blinkHello();
     blinkHello();

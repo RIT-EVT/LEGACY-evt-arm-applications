@@ -9,16 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "config.h"
-#include "atod.h"
+#include "adc.h"
 
-/***********************************************************************************
-* Name        : initPortA0
-* Description : Initialize AN0 for input
-* Pre         : None
-* @param      : None
-* @return     : None
-***********************************************************************************/
-void initPortA0();
 
 /***********************************************************************************
 * Name        : convertTemp
@@ -27,7 +19,16 @@ void initPortA0();
 * @param      : millivolt value to convert
 * @return     : Temperature in degrees celsius
 ***********************************************************************************/
-float convertTemp(float mV);
+float convertlm35Temp(float mV);
+
+/***********************************************************************************
+* Name        : getTemp
+* Description : Calls an A/D conversion on the passed in channel
+* Pre         : A/D Channel has been initialized
+* @param      : A/D Channel
+* @return     : Temperature in degrees celsius
+***********************************************************************************/
+float getTemp(int channel);
 
 /***********************************************************************************
 * Name        : lm35Demo
