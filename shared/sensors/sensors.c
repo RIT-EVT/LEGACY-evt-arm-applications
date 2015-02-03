@@ -5,22 +5,21 @@
 
 #include "sensors.h"
 
-void initPortA0()
+float convertlm35Temp(float mV)
 {
-	printf("Initializing PORTA");
-
-	// Set AN0 (channel 0) on PORTA as an input
-	TRISAbits.TRISA0 = 1;
+	return (mV / 10);
 }
 
-float convertTemp(float mV)
+float getTemp(int channel)
 {
-	return mV / 10;
+    float mV;
+    mV = convertAD(channel);
+    return convertlm35Temp(mV);
 }
 
 void lm35Demo()
 {
-	printf("Welcome to the EVT BMS!\n\rPress any character to read temperature as mV or Enter to exit.\n\r >");
+    printf("Welcome to the EVT BMS!\n\rPress any character to read temperature as mV or Enter to exit.\n\r >");
     while(1)
     {
         char c; // Used for receiving characters from the computer
@@ -33,8 +32,8 @@ void lm35Demo()
         }
         else
         {
-            float digVal = convertAD();
-            printf("Temperature converted to celsius: %f\n\r", convertTemp(digVal));
+            float temperature = getTemp(c-'0');
+            printf("Temperature converted to celsius: %f\n\r", temperature);
         }
     }
 }
