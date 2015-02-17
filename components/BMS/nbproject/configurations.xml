@@ -19,6 +19,10 @@
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
                    projectFiles="true">
+      <itemPath>../../shared/Microchip/pic18f25k80.h</itemPath>
+      <itemPath>../../shared/Microchip/spi.h</itemPath>
+      <itemPath>../../shared/Microchip/timers.h</itemPath>
+      <itemPath>../../shared/Microchip/usart.h</itemPath>
     </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
@@ -98,7 +102,7 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/adc;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader"/>
+                  value="../../shared/serial;../../shared/LED;Sources;../../shared/adc;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader;../../shared/Microchip"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
