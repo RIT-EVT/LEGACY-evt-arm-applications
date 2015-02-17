@@ -3,61 +3,47 @@
  * Author: MarkSwamy
  *
  * Created on October 20, 2014, 8:00 PM
+ *
+ * Modified: 02/14/15 by Garrett Edwards
  */
+ 
+#include <timers.h>
+#include "Timers_Driver.h"
 
-#include <Timers.h>
-#include <stdio.h>
-#include <math.h>
-#include "Timers.h"
-
-int num_interrupts = 0;
+unsigned long t4_interrupts = 0; //will overflow in 49.7 days
 
 void inittimer(){
-
-    OpenTimer0(T0_PS_1_4 & T0_8BIT & TIMER_INT_ON & T0_EDGE_FALL & T0_SOURCE_INT);
-
+    OpenTimer4( T4_PS_1_4 & T4_POST_1_2 ); // 16 prescale/4 due to input being osc_freq/4
+    PR4bits.PR4 = 250;
     INTCONbits.PEIE = 1;
     INTCONbits.GIE = 1;
-
+    
+    //test LED
+    TRISB1 = 0;
+    LATBbits.LATB1 = 0;
 }
 
 void interrupt ISR(){
-    
-    if (TMR0IF == 1){   //if overflow bit tripped
-    
-        ++interrupts;
-        TMR0IF = 0;
+    if ( TMR4IF == 1 ){     //overflow bit
+        ++t4_interrupts;
+        TMR4IF = 0;
     }
     
-    if (num_interrupts == INTERRUPTS_PER_MS){   //1 ms has passed
-    
-        num_interrupts = 0;
+    if ( ! ( t4_interrupts % FREQ_1 )){
+        LATBbits.LATB1 = !LATBbits.LATB1;   //flip LED
     }
     
-}
-
-int getTimePassed(){
+    /*
+    if ( ! (t4_interrupts % FREQ_2 ) ){ //etc
     
-    return (interrupts / INTERRUPTS_PER_MS);    //exact time in ms
+        //do something every FREQ_2
+    */
 }
+    
 
-    //running 32 MHz clock
-    //3200 cycles = 1 millisecond
-    //at 1:32 prescale, 100 interrupts = 1 ms
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned long getTimePassed(){
+    return t4_interrupts; //time in ms
+}
 
 
 

@@ -19,10 +19,11 @@ void main(void)
     //inits
     //int channels[8];
     //int len;
-    serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    //serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
     //CANInit(0);
 
+    inittimer();
 
     //initPortA0();
     //initAD();
