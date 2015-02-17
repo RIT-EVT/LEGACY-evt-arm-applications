@@ -48,7 +48,7 @@ void SPIRead(unsigned char * data_in, unsigned int data_len);
 * @param      : digVal: digital value to set CS to
 * @return     : None
 ***********************************************************************************/
-void setCS(unsigned int digVal);
+void setCS(unsigned int digVal, unsigned char device);
 
 
 /***********************************************************************************

@@ -13,6 +13,7 @@
 #include "SPI_Driver.h"
 #include "CANDriver.h"
 #include "BatteryMonitorAndDischarger.h"
+#include "ads1158.h"
 
 void main(void)
 {
@@ -20,7 +21,8 @@ void main(void)
     //int channels[8];
     //int len;
     //serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
-    //SPIInit();
+    SPIInit();
+    //serialInit(1);
     //CANInit(0);
 
     inittimer();
@@ -42,7 +44,7 @@ void main(void)
     serialDemo(); // A demo of uart. infinitely Blocking.*/
     //inittimer();
     //lm35Demo();
-    //serialDemo(); // A demo of uart. infinitely Blocking.
+    //serialDemo(1); // A demo of uart. infinitely Blocking.
 
     //len = 8;
     //int channels[8] = {0,1,2,3,4,8,9,10};
@@ -51,10 +53,13 @@ void main(void)
     //Main program loop
     while(1)
     {
-        //bootloaderTest();
+        //bootloaderTest();'
         //CANRXDemo();
         //ADCDemo(channels, len);
         //lm35Demo();
         //serialDemo(2);
+
+        //printf("This is a test derek \r\n");
+        ADSDemo(); //infinitely blocking
     }
 }

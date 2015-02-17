@@ -8,6 +8,12 @@
 #ifndef CONFIG_H
 #define	CONFIG_H
 
+#include <stdbool.h>
+
+//HIGH LOW defines
+#define HIGH (1)
+#define LOW (0)
+
 // Useage defines for the BMS
 #define USART_BAUDRATE (9600)   // Desired BaudRate
 #define FREQUENCY (8000000)     // 8Mhz OSC
@@ -28,6 +34,11 @@
 #define SPI_SAMPLE_MODE SMPMID //no reason this was choosen, seems like a middle sample, will need to verify functionality
 //end SPI defines
 
+//SPI channel Defines
+#define SPI_LINEAR (1)
+#define SPI_ADC1 (2)
+#define SPI_ADC2 (3)
+
 //Defines for Battery monitoring chip
 #define LTC_DEBUG (0)
 
@@ -37,6 +48,10 @@
 #define NUM_BOARDS (1)
 #define NUM_CELLS (12) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
 //end Battery Monitoring chip
+
+//defines for the ADC
+#define ADC_DEBUG (0)
+
 
 // PIC18F25K80 Configuration Bit Settings
 
