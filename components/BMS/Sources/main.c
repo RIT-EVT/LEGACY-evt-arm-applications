@@ -55,8 +55,11 @@ void main(void)
     //Main program loop
     while(1)
     {
-        //bootloaderTest();'
+        //printf("starting shit\n\r");
+        //CANPackMessageDemo();
+        //bootloaderTest();
         //CANRXDemo();
+        CANTXDemo();
         //ADCDemo(channels, len);
         //lm35Demo();
         //serialDemo(2);

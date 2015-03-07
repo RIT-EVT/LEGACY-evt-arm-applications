@@ -81,6 +81,10 @@ typedef struct CANMessage{
 
 void CANInit(unsigned char opmode);
 
+CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex);
+
+char CANSend(unsigned char* in, int len);
+
 char CANPut(CANMessage data);
 
 char CANRXMessageIsPending();
@@ -92,6 +96,7 @@ CANMessage CANGetBuffer1();
 
 void CANTXDemo();
 void CANRXDemo();
+void CANPackMessageDemo();
 
 
 #endif	/* CANDRIVER_H */

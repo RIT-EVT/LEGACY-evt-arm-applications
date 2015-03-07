@@ -49,6 +49,9 @@
 #define NUM_CELLS (12) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
 //end Battery Monitoring chip
 
+//CAN Constants
+#define MAX_NUM_BYTES 8
+
 //defines for the ADC
 #define ADC_DEBUG (0)
 

@@ -64,6 +64,48 @@ void CANInit(unsigned char opmode){
     }
 }
 
+//Create CANMessages from  non-CAN input
+//Addresses will be defined later on: maybe send address along with data
+//Format the data received into struct CANMessage layout
+//send out multiple CANMessages
+CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
+    CANMessage out;
+    int i;
+    out.addr = 2; //this is just a made up CAN ID
+    out.numBytes = numBytes;
+    for(i=0; i<numBytes; i++){
+        out.data[i] = in[inIndex+i];
+    }
+    return out;
+    
+}
+
+//len = length in bytes
+char CANSend(unsigned char* in, int len){
+    int i;
+    int j;
+    char error;
+    unsigned char numBytes;
+    unsigned char remainingBytes;
+    CANMessage out;
+    numBytes = len / 8;
+    remainingBytes = len % 8;
+    //fill up the output CAN Message
+    j=0;
+    for(i=0; i<numBytes;i++){
+        out = packMessage(in, 8, j);
+        //increment by 8 bytes since we are maxing out each output message
+        j+=8;
+        error = CANPut(out);
+    }
+    if(remainingBytes>0){
+        out = packMessage(in, remainingBytes, j );
+        error = CANPut(out);
+    }
+    return error;
+}
+
+
 char CANPut(CANMessage data){
     
     int resubmit = 0;
@@ -72,7 +114,6 @@ char CANPut(CANMessage data){
         while(TXB0CONbits.TXBIF == 1){
         // wait until the previous message has been sent.
         }
-
         if(data.numBytes >= 1)
             TXB0D0 = data.data[0];
 
@@ -180,6 +221,7 @@ CANMessage CANGetBuffer0(){
 
     /* Clear Buffer Full Status bit */
     RXB0CONbits.RXFUL = 0;
+    
     return message;
 }
 
@@ -239,4 +281,16 @@ void CANRXDemo(){
     }
 }
 
+void CANPackMessageDemo(){
+    printf("begin Messaging Packing demo\n\r");
+    
+    unsigned char input[10];
+    int i;
+    unsigned char numBytes = 8;
+    for(i=0; i< numBytes; i++){
+        input[i] = (unsigned char)i;
+    }
+    CANSend(input, numBytes);
+    printf("End Message Packing Demo\n\r");
 
+}
