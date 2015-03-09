@@ -73,6 +73,7 @@ CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
     int i;
     out.addr = 2; //this is just a made up CAN ID
     out.numBytes = numBytes;
+    out.priority = 3;
     for(i=0; i<numBytes; i++){
         out.data[i] = in[inIndex+i];
     }
@@ -80,23 +81,25 @@ CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
     
 }
 
-//len = length in bytes
-char CANSend(unsigned char* in, int len){
+//size = length of *in in bytes
+char CANSend(unsigned char* in, int size){
     int i;
     int j;
     char error;
-    unsigned char numBytes;
+    int numMessages;
     unsigned char remainingBytes;
     CANMessage out;
-    numBytes = len / 8;
-    remainingBytes = len % 8;
+    numMessages = size / 8;
+    //numBytes = len
+    remainingBytes = size % 8;
     //fill up the output CAN Message
     j=0;
-    for(i=0; i<numBytes;i++){
+    for(i=0; i<numMessages;i++){
         out = packMessage(in, 8, j);
         //increment by 8 bytes since we are maxing out each output message
         j+=8;
         error = CANPut(out);
+        __delay_ms(1);
     }
     if(remainingBytes>0){
         out = packMessage(in, remainingBytes, j );
@@ -281,16 +284,13 @@ void CANRXDemo(){
     }
 }
 
-void CANPackMessageDemo(){
-    printf("begin Messaging Packing demo\n\r");
-    
-    unsigned char input[10];
+void CANPackMessageDemo(){    
+    unsigned char input[18];
     int i;
-    unsigned char numBytes = 8;
-    for(i=0; i< numBytes; i++){
-        input[i] = (unsigned char)i;
+    int size = 18;
+    for(i=0; i< size; i++){
+        input[i] = i;
     }
-    CANSend(input, numBytes);
-    printf("End Message Packing Demo\n\r");
+    CANSend(input, size);
 
 }

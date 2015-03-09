@@ -83,7 +83,7 @@ void CANInit(unsigned char opmode);
 
 CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex);
 
-char CANSend(unsigned char* in, int len);
+char CANSend(unsigned char* in, int size);
 
 char CANPut(CANMessage data);
 
