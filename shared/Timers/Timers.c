@@ -3,71 +3,47 @@
  * Author: MarkSwamy
  *
  * Created on October 20, 2014, 8:00 PM
+ *
+ * Modified: 02/14/15 by Garrett Edwards
  */
+ 
+#include <timers.h>
+#include "Timers_Driver.h"
 
-#include <Timers.h>
-#include <stdio.h>
-#include <math.h>
-#include "Timers.h"
-
-
-int i;
+unsigned long t4_interrupts = 0; //will overflow in 49.7 days
 
 void inittimer(){
-
-   // printf("Initializing timer...");
-    //printf(" Choose your prescalar assignment n = 0 to 7 -> 1 : 2^n ")
-
-
-   OpenTimer0(T0_PS_1_1 & T0_8BIT & TIMER_INT_ON & T0_EDGE_FALL & T0_SOURCE_INT);
-
+    OpenTimer4( T4_PS_1_4 & T4_POST_1_2 ); // 16 prescale/4 due to input being osc_freq/4
+    PR4bits.PR4 = 250;
     INTCONbits.PEIE = 1;
     INTCONbits.GIE = 1;
-   
     
-    /*/INTCONbits.TMR0IE = 1;
-    T0CONbits.TMR0ON = 1;
-
-   //RGPU = 1; //PORTB pull-up resistors are disabled
-    //INTEDG = 0; //Set the interupt on the falling edge of clock
-    T0CONbits.T0CS = 0; //Timer0 Clock Source Select Bit (0 is set to internal clock
-    T0CONbits.T0SE = 0;// Use falling edge of clock.
-    T0CONbits.PSA = 0; // Prescalar assignment bit (Prescaler is assigned to the TMR0 timer)
-    T0CONbits.T0PS2 = 1; // Prescaler rate select bit
-    T0CONbits.T0PS1 = 1; // Prescaler rate select bit
-    T0CONbits.T0PS0 = 1; // Prescaler rate select bit*/
-
-
+    //test LED
+    TRISB1 = 0;
+    LATBbits.LATB1 = 0;
 }
 
 void interrupt ISR(){
-    
-    if (TMR0IF == 1){
-        i = i+1; 
-  TMR0IF == 0;
+    if ( TMR4IF == 1 ){     //overflow bit
+        ++t4_interrupts;
+        TMR4IF = 0;
     }
-                 } 
     
+    if ( ! ( t4_interrupts % FREQ_1 )){
+        LATBbits.LATB1 = !LATBbits.LATB1;   //flip LED
+    }
     
+    /*
+    if ( ! (t4_interrupts % FREQ_2 ) ){ //etc
     
+        //do something every FREQ_2
+    */
+}
     
-    //8 MHz default clock
 
-    //TMR0ON = 1;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned long getTimePassed(){
+    return t4_interrupts; //time in ms
+}
 
 
 
