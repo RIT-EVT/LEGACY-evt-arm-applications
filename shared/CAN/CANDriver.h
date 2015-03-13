@@ -79,7 +79,9 @@ typedef struct CANMessage{
 } CANMessage;
 
 
-void CANInit(unsigned char opmode);
+//useAltCAN == 0, use default CAN pins, CANTX->RB2, CANRX->RB3
+//useAltCAN == 1, use default CAN pins, CANTX->RC6, CANRX->RC7
+void CANInit(unsigned char useAltCAN);
 
 CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex);
 

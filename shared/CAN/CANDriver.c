@@ -9,12 +9,21 @@
 #include <stdio.h>
 #include "serial.h"
 
-void CANInit(unsigned char opmode){
-    TRISBbits.TRISB2 = TRIS_WRITE;
-    LATBbits.LATB2 = TRIS_WRITE;
+void CANInit(unsigned char useAltCAN){
+    if(useAltCAN == 0){
+        TRISBbits.TRISB2 = TRIS_WRITE;
+        LATBbits.LATB2 = TRIS_WRITE;
 
-    TRISBbits.TRISB3 = TRIS_READ;
-    LATBbits.LATB3 = TRIS_READ;
+        TRISBbits.TRISB3 = TRIS_READ;
+        LATBbits.LATB3 = TRIS_READ;
+    }
+    else{
+        TRISCbits.TRISC6 = TRIS_WRITE;
+        LATCbits.LATC6 = TRIS_WRITE;
+
+        TRISCbits.TRISC7 = TRIS_READ;
+        LATCbits.LATC7 = TRIS_READ;
+    }
     
     PIE3 = 0;
     PIR3 = 0;
