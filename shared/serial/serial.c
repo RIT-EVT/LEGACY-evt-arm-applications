@@ -5,6 +5,9 @@
  * Created on September 22, 2014, 6:10 PM
  */
 
+
+//look into using PIR1bits.RC1IF for interrupt driven recieve
+
 #include "serial.h"
 
 void serialInit(int channel)

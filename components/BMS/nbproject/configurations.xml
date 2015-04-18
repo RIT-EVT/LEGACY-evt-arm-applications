@@ -15,6 +15,8 @@
       <itemPath>Sources/BMS.h</itemPath>
       <itemPath>../../shared/adc/adc.h</itemPath>
       <itemPath>../../shared/ads1158/ads1158.h</itemPath>
+      <itemPath>../../shared/CANInterface/CANInterface.h</itemPath>
+      <itemPath>../../shared/CANInterface/CANMessages.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
@@ -38,6 +40,7 @@
       <itemPath>Sources/BMS.c</itemPath>
       <itemPath>../../shared/adc/adc.c</itemPath>
       <itemPath>../../shared/ads1158/ads1158.c</itemPath>
+      <itemPath>../../shared/CANInterface/CANInterface.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -103,7 +106,7 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/adc;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader;../../shared/Microchip;../../shared/ads1158"/>
+                  value="../../shared/serial;../../shared/LED;Sources;../../shared/adc;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader;../../shared/Microchip;../../shared/ads1158;../../shared/CANInterface"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
