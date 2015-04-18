@@ -123,25 +123,25 @@ void startADConversion_T(){
 
 void writeCommand(unsigned char command, unsigned char * data, int length)
 {
-    setCS(0); // Toggle CS low
+    setCS(LOW, SPI_LINEAR); // Toggle CS low
     WriteSPI(command); //send the Command
     SPIWrite(data, length); //send the Data
-    setCS(1); // Toggle CS high
+    setCS(HIGH, SPI_LINEAR); // Toggle CS high
 }
 
 void readCommand(unsigned char command, unsigned char * data_return, unsigned int length)
 {
-    setCS(0); // Toggle CS low
+    setCS(LOW, SPI_LINEAR); // Toggle CS low
     WriteSPI(command); //send the Command
     SPIRead(data_return, length); //send the Data
-    setCS(1); // Toggle CS high
+    setCS(HIGH, SPI_LINEAR); // Toggle CS high
 }
 
 void writePollCommand(unsigned char command)
 {
-    setCS(0); // Toggle CS low
+    setCS(LOW, SPI_LINEAR); // Toggle CS low
     WriteSPI(command); //send the Command
-    setCS(1); // Toggle CS high
+    setCS(HIGH, SPI_LINEAR); // Toggle CS high
 }
 
 void LTCDemo(){
