@@ -52,8 +52,6 @@ void main(void)
     //printf("ADC Demo has BEGUN\n\r");
     //initAD(channels, len);
 
-    CANMessage messages[2];
-    Message recievedMessage;
     //Main program loop
     while(1)
     {
@@ -65,16 +63,6 @@ void main(void)
 
         //printf("This is a test derek \r\n");
         //ADSDemo(); //infinitely blocking
-
-        if (CANRXMessageIsPending() != 0)
-        {
-            size_t numMessages = CANGet(messages, CANRXMessageIsPending());
-            for(int i = 0; i<numMessages; i++){
-                recievedMessage.ID = messages[i].addr;
-                recievedMessage.data = messages[i].data;
-                recievedMessage.dataLen = messages[i].numBytes;
-                matchMessage(recievedMessage);
-            }
-        }
+        messageMatchDemo(); //infinitely Blocking
     }
 }

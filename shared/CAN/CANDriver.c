@@ -158,6 +158,7 @@ CANMessage CANGetBuffer0(){
     CANMessage message;
     int numBytes = RXB0DLCbits.DLC;
     message.numBytes = numBytes;
+    message.addr = 0; //derek newline
     message.addr0_2 = RXB0SIDLbits.SID;
     message.addr3_10 = RXB0SIDH;
     message.priority = NULL;

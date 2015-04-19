@@ -43,19 +43,39 @@
 //#define DATA NN						0X(1+N)N
 
 //don't forget structs go LSB first
-typedef struct Message
+/*typedef struct Message
 {
 	unsigned char data[8]; //all the data that we got
-	unsigned char dataLen :4; //the number of data bytes that are valid
+	unsigned int dataLen :4; //the number of data bytes that are valid
     
     union{
     	unsigned int ID; //
     	struct //register bitfield definition
     	{
         	//lsb
-        	unsigned char messageID :7; //The device ID as defined by our CAN wiki page
-        	unsigned char deviceID :4; //The device ID as defined by our CAN wiki page
-        	//msb
+        	//unsigned char messageID :7; //The device ID as defined by our CAN wiki page
+        	//unsigned char deviceID :4; //The device ID as defined by our CAN wiki page
+            unsigned char IDL :3;
+            unsigned char IDH :8;
+            //unsigned char :5;
+                //msb
     	};
     };
+} Message;
+ */
+
+typedef struct Message{
+    union{
+        unsigned int addr;
+        struct{
+            unsigned int addr0_2 :3;
+            unsigned int addr3_10 :8;
+            unsigned int extra :5;
+        };
+    };
+
+    unsigned char data[8];
+    unsigned char numBytes;
+    unsigned char priority;
+
 } Message;

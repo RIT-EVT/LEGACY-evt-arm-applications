@@ -70,13 +70,11 @@
 
 typedef struct CANMessage{
     union{
-        struct{
-            unsigned int addr;
-        };
+        unsigned int addr;
         struct{
             unsigned int addr0_2 :3;
             unsigned int addr3_10 :8;
-            unsigned :5;
+            unsigned int extra :5;
         };
     };
     
