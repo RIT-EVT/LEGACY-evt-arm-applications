@@ -67,27 +67,16 @@
 // 0 = Don't use
 #define WAKE_UP_FILTER 1
 
-
-
-#define BIT_MASK(foo) ((~ 0ULL) >> (64-foo))
-#define PACK_ADDR(low0_2, high3_10, addr) (addr = 10)
+#define PACK_ADDR(low0_2, high3_10) ( (((unsigned int)high3_10) << 3) | (((unsigned int)low0_2) & (unsigned int)(0x7))  )
 
 typedef struct CANMessage{
-    union{
-        unsigned int addr;
-        struct{
-            unsigned int addr0_2 :3;
-            unsigned int addr3_10 :8;
-            unsigned int extra :5;
-        };
-    };
-    
+    unsigned int addr;
+    unsigned char addr0_2;
+    unsigned char addr3_10;
     unsigned char data[8];
     unsigned char numBytes;
     unsigned char priority;
-
 } CANMessage;
-
 
 
 void CANInit(unsigned char opmode);

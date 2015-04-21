@@ -158,9 +158,9 @@ CANMessage CANGetBuffer0(){
     CANMessage message;
     int numBytes = RXB0DLCbits.DLC;
     message.numBytes = numBytes;
-    message.addr = 0; //derek newline
     message.addr0_2 = RXB0SIDLbits.SID;
     message.addr3_10 = RXB0SIDH;
+    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
     message.priority = NULL;
 
     message.data[0] = RXB0D0;
@@ -183,6 +183,7 @@ CANMessage CANGetBuffer1(){
     message.numBytes = numBytes;
     message.addr0_2 = RXB1SIDLbits.SID;
     message.addr3_10 = RXB1SIDH;
+    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
     message.priority = NULL;
 
     message.data[0] = RXB1D0;

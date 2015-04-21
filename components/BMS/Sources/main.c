@@ -52,6 +52,9 @@ void main(void)
     //printf("ADC Demo has BEGUN\n\r");
     //initAD(channels, len);
 
+    unsigned int test;
+    unsigned char low = 0x3;
+    unsigned char high = 0xa;
     //Main program loop
     while(1)
     {

@@ -8,6 +8,9 @@
 #include "CANDriver.h"
 #include "serial.h"
 
+#define EXTRACT_DEVICE_ID(ID) ( (unsigned char)((((unsigned int)ID) >> 7) & ((unsigned int)0b00001111) ) )
+#define EXTRACT_MESSAGE_ID(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0b01111111)) )
+
 //matches the can message against what it is defined
 void matchMessage(Message CANMessage);
 void messageMatchDemo();
