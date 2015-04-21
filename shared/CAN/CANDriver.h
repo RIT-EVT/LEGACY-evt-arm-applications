@@ -68,6 +68,10 @@
 #define WAKE_UP_FILTER 1
 
 
+
+#define BIT_MASK(foo) ((~ 0ULL) >> (64-foo))
+#define PACK_ADDR(low0_2, high3_10, addr) (addr = 10)
+
 typedef struct CANMessage{
     union{
         unsigned int addr;
