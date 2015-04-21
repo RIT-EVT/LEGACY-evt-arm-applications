@@ -10,14 +10,17 @@
 #ifndef TIMERS_H
 #define	TIMERS_H
 
-#include <stdio.h>
+//#include <stdio.h>
 #include "config.h"
+#include "serial.h"
 
 #define FREQ_1                      1
 #define FREQ_2                      500 //millisecond value
 
 void inittimer();
-void interrupt ISR();
+
+void ISR_TMR4IF();
+
 
 /*******************************************************************************
 * Name        : getTimePassed()

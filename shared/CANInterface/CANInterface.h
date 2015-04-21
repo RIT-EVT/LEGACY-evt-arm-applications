@@ -4,6 +4,10 @@
  *
  * Created on April 18, 2015, 1:22 PM
  */
+
+#ifndef CANMESSAGES_H
+#define	CANMESSAGES_H
+
 #include "CANMessages.h"
 #include "CANDriver.h"
 #include "serial.h"
@@ -13,5 +17,9 @@
 
 //matches the can message against what it is defined
 void matchMessage(Message CANMessage);
+void getMessage();
 void messageMatchDemo();
+void ISR_RXB0IF();
+void ISR_RXB1IF();
 
+#endif //CANMESSAGES_H

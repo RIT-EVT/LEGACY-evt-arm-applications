@@ -15,8 +15,15 @@ void CANInit(unsigned char opmode){
 
     TRISBbits.TRISB3 = TRIS_READ;
     LATBbits.LATB3 = TRIS_READ;
+    
     PIE3 = 0;
     PIR3 = 0;
+
+    //Enable both recieve buffer interrupts
+    //look up page 434 of the data sheet
+    PIE5bits.RXB1IE = 1;
+    PIE5bits.RXB0IE = 1;
+
     CANCONbits.REQOP = CONFIG_MODE;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
     while(CANSTATbits.OPMODE != CONFIG_MODE){
         /* Wait until config mode is set */
@@ -55,7 +62,6 @@ void CANInit(unsigned char opmode){
     while(CANSTATbits.OPMODE != NORMAL_MODE){
         /* Wait until normal mode is set  */
     }
-    
 }
 
 char CANPut(CANMessage data){
