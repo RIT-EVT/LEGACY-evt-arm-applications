@@ -12,6 +12,7 @@
       <itemPath>../../shared/BatteryMonitorAndDischarger/BatteryMonitorAndDischarger.h</itemPath>
       <itemPath>../../shared/BatteryMonitorAndDischarger/LTC6802-1.h</itemPath>
       <itemPath>../../shared/CAN/CANDriver.h</itemPath>
+      <itemPath>../../shared/Timers/Timers.h</itemPath>
       <itemPath>Sources/BMS.h</itemPath>
       <itemPath>../../shared/adc/adc.h</itemPath>
       <itemPath>../../shared/ads1158/ads1158.h</itemPath>

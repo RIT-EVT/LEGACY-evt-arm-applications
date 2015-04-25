@@ -9,12 +9,21 @@
 #include <stdio.h>
 #include "serial.h"
 
-void CANInit(unsigned char opmode){
-    TRISBbits.TRISB2 = TRIS_WRITE;
-    LATBbits.LATB2 = TRIS_WRITE;
+void CANInit(unsigned char useAltCAN){
+    if(useAltCAN == 0){
+        TRISBbits.TRISB2 = TRIS_WRITE;
+        LATBbits.LATB2 = TRIS_WRITE;
 
-    TRISBbits.TRISB3 = TRIS_READ;
-    LATBbits.LATB3 = TRIS_READ;
+        TRISBbits.TRISB3 = TRIS_READ;
+        LATBbits.LATB3 = TRIS_READ;
+    }
+    else{
+        TRISCbits.TRISC6 = TRIS_WRITE;
+        LATCbits.LATC6 = TRIS_WRITE;
+
+        TRISCbits.TRISC7 = TRIS_READ;
+        LATCbits.LATC7 = TRIS_READ;
+    }
     
     PIE3 = 0;
     PIR3 = 0;
@@ -64,6 +73,51 @@ void CANInit(unsigned char opmode){
     }
 }
 
+//Create CANMessages from  non-CAN input
+//Addresses will be defined later on: maybe send address along with data
+//Format the data received into struct CANMessage layout
+//send out multiple CANMessages
+CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
+    CANMessage out;
+    int i;
+    out.addr = 2; //this is just a made up CAN ID
+    out.numBytes = numBytes;
+    out.priority = 3;
+    for(i=0; i<numBytes; i++){
+        out.data[i] = in[inIndex+i];
+    }
+    return out;
+    
+}
+
+//size = length of *in in bytes
+char CANSend(unsigned char* in, int size){
+    int i;
+    int j;
+    char error;
+    int numMessages;
+    unsigned char remainingBytes;
+    CANMessage out;
+    numMessages = size / 8;
+    //numBytes = len
+    remainingBytes = size % 8;
+    //fill up the output CAN Message
+    j=0;
+    for(i=0; i<numMessages;i++){
+        out = packMessage(in, 8, j);
+        //increment by 8 bytes since we are maxing out each output message
+        j+=8;
+        error = CANPut(out);
+        __delay_ms(1);
+    }
+    if(remainingBytes>0){
+        out = packMessage(in, remainingBytes, j );
+        error = CANPut(out);
+    }
+    return error;
+}
+
+
 char CANPut(CANMessage data){
     
     int resubmit = 0;
@@ -72,7 +126,6 @@ char CANPut(CANMessage data){
         while(TXB0CONbits.TXBIF == 1){
         // wait until the previous message has been sent.
         }
-
         if(data.numBytes >= 1)
             TXB0D0 = data.data[0];
 
@@ -180,6 +233,7 @@ CANMessage CANGetBuffer0(){
 
     /* Clear Buffer Full Status bit */
     RXB0CONbits.RXFUL = 0;
+    
     return message;
 }
 
@@ -239,4 +293,13 @@ void CANRXDemo(){
     }
 }
 
+void CANPackMessageDemo(){    
+    unsigned char input[18];
+    int i;
+    int size = 18;
+    for(i=0; i< size; i++){
+        input[i] = i;
+    }
+    CANSend(input, size);
 
+}

@@ -49,6 +49,9 @@
 #define NUM_CELLS (12) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
 //end Battery Monitoring chip
 
+//CAN Constants
+#define MAX_NUM_BYTES 8
+
 //defines for the ADC
 #define ADC_DEBUG (0)
 
@@ -91,6 +94,7 @@
 
 // CONFIG3H
 #pragma config CANMX = PORTB    // ECAN Mux bit (ECAN TX and RX pins are located on RB2 and RB3, respectively)
+//#pragma config CANMX = PORTC    // ECAN Mux bit (ECAN TX and RX pins are located on RC6 and RC7, respectively)
 #pragma config MSSPMSK = MSK7   // MSSP address masking (7 Bit address masking mode)
 #pragma config MCLRE = ON       // Master Clear Enable (MCLR Enabled, RE3 Disabled)
 

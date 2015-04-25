@@ -24,7 +24,8 @@ void main(void)
     //int len;
     serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
-    CANInit(0);
+    //CANInit(0);
+    CANInit(1); //CAN init that uses alternate CAN pins
 
     initInterrupts();
 
@@ -55,8 +56,12 @@ void main(void)
     //Main program loop
     while(1)
     {
-        //bootloaderTest();'
+        //printf("starting shit\n\r");
+        CANPackMessageDemo();
+        //__delay_ms(1);
+        //bootloaderTest();
         //CANRXDemo();
+        //CANTXDemo();
         //ADCDemo(channels, len);
         //lm35Demo();
         //serialDemo(2);
