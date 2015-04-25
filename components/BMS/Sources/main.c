@@ -15,6 +15,7 @@
 #include "BatteryMonitorAndDischarger.h"
 #include "ads1158.h"
 #include "CANInterface.h"
+#include "interrupts.h"
 
 void main(void)
 {
@@ -23,10 +24,9 @@ void main(void)
     //int len;
     serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
-    //serialInit(1);
     CANInit(0);
 
-    //inittimer();
+    initInterrupts();
 
     //initPortA0();
     //initAD();
@@ -52,9 +52,6 @@ void main(void)
     //printf("ADC Demo has BEGUN\n\r");
     //initAD(channels, len);
 
-    unsigned int test;
-    unsigned char low = 0x3;
-    unsigned char high = 0xa;
     //Main program loop
     while(1)
     {
@@ -66,6 +63,6 @@ void main(void)
 
         //printf("This is a test derek \r\n");
         //ADSDemo(); //infinitely blocking
-        messageMatchDemo(); //infinitely Blocking
+        //messageMatchDemo(); //infinitely Blocking
     }
 }

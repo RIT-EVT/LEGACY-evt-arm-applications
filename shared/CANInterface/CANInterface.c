@@ -11,7 +11,6 @@
 void matchMessage(Message CANMessage)
 {
     #if MESSAGE_DEBUG
-        printf("ID: 0x%x \r\n", CANMessage.ID);
         printf("Device ID: 0x%x \r\n", CANMessage.deviceID);
         printf("Message ID: 0x%x \r\n", CANMessage.messageID);
     #endif //MESSAGE_DEBUG
@@ -62,14 +61,11 @@ void matchMessage(Message CANMessage)
     }
 }
 
-void messageMatchDemo()
+void getMessage()
 {
     CANMessage messages[2];
     Message recievedMessage;
-    printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
-    while(1)
-    {
-        if (CANRXMessageIsPending() != 0)
+    if (CANRXMessageIsPending() != 0)
         {
             size_t numMessages = CANGet(messages, CANRXMessageIsPending());
             for(int i = 0; i < numMessages; i++)
@@ -81,9 +77,29 @@ void messageMatchDemo()
                 {
                     recievedMessage.data[j] = messages[i].data[j];
                 }
-                
+
                 matchMessage(recievedMessage);
             }
         }
+}
+
+void ISR_RXB0IF()
+{
+    printf("new message derek from RXB0IF! \r\n");
+    getMessage();
+}
+
+void ISR_RXB1IF()
+{
+    printf("new message derek from RXB1IF! \r\n");
+    getMessage();
+}
+
+void messageMatchDemo()
+{
+    printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
+    while(1)
+    {
+        getMessage();
     }
 }
