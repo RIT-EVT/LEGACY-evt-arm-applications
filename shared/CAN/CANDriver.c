@@ -24,7 +24,8 @@ void CANInit(unsigned char useAltCAN){
         TRISCbits.TRISC7 = TRIS_READ;
         LATCbits.LATC7 = TRIS_READ;
     }
-    
+
+    printf("\r\nWelcome to CAN! \r\n");
     PIE3 = 0;
     PIR3 = 0;
 
@@ -32,6 +33,8 @@ void CANInit(unsigned char useAltCAN){
     //look up page 434 of the data sheet
     PIE5bits.RXB1IE = 1;
     PIE5bits.RXB0IE = 1;
+
+    PIE5bits.TXB0IE = 1;
 
     CANCONbits.REQOP = CONFIG_MODE;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
     while(CANSTATbits.OPMODE != CONFIG_MODE){
@@ -56,21 +59,29 @@ void CANInit(unsigned char useAltCAN){
     ECANCONbits.MDSEL = LEGACY_MODE;
 
     /* Initialize RBX0CON*/
-    RXB0CONbits.RXM1 = 1;
+    //Turn the mask/filter on. 
+    //This is needed to stop the the recieve buffer from picking up the transmit's messages
+    RXB0CONbits.RXM1 = 0;
     RXB0CONbits.RXM0 = 1;
     RXB0CONbits.RB0DBEN = 0;
+    //set the mask to 0 to see everything on the bus
+    RXM0SIDH = 0x00;
+    RXM0SIDLbits.SID = 0x00;
 
     /* Initialize RBX1CON */
-    RXB1CONbits.RXM1 = 1;
+    RXB1CONbits.RXM1 = 0;
     RXB1CONbits.RXM0 = 1;
     RXB1CONbits.FILHIT2 = 000;  /* same filter as RXB0CON */
-
+    RXM1SIDH = 0x00;
+    RXM1SIDLbits.SID = 0x00;
 
     /* Return to normal Mode once all config. registers are set */
     CANCONbits.REQOP = NORMAL_MODE;	/* i.e. CANCON = '' */
     while(CANSTATbits.OPMODE != NORMAL_MODE){
         /* Wait until normal mode is set  */
     }
+
+    CAN_transmitData = false;
 }
 
 //Create CANMessages from  non-CAN input
@@ -123,9 +134,9 @@ char CANPut(CANMessage data){
     int resubmit = 0;
 
     do{
-        while(TXB0CONbits.TXBIF == 1){
-        // wait until the previous message has been sent.
-        }
+        //printf("TXREQ: 0x%x \r\n", TXB0CONbits.TXREQ);
+        //printf("first TXREQ: 0x%x \r\n", TXB0CONbits.TXREQ);
+
         if(data.numBytes >= 1)
             TXB0D0 = data.data[0];
 
@@ -153,18 +164,28 @@ char CANPut(CANMessage data){
         TXB0DLCbits.DLC = data.numBytes;
         TXB0DLCbits.TXRTR = 0;
 
-        TXB0SIDLbits.SID = data.addr0_2;
-        TXB0SIDHbits.SID = data.addr3_10;
+        TXB0SIDLbits.SID = EXTRACT_ADDR_LOW0_2(data.addr);      //data.addr0_2;
+        TXB0SIDHbits.SID = EXTRACT_ADDR_HIGH3_10(data.addr);    //data.addr3_10;
         TXB0SIDLbits.EXIDE = STANDARD_ID;
 
+        //GIE = 0;
         TXB0CON = 0x00;
         TXB0CONbits.TXPRI = data.priority;
+        //printf("second TXREQ: 0x%x \r\n", TXB0CONbits.TXREQ);
         TXB0CONbits.TXREQ = 1;
+        
 
         //if(TXB0CONbits.TXLARB == 1){
          //   resubmit = 1;
         //    TXB0CONbits.TXREQ = 0;
       //  }
+        //printf("3 TXREQ: 0x%x \r\n", TXB0CONbits.TXREQ);
+        while(TXB0CONbits.TXREQ == 1){
+        // wait until the message has been sent.
+        }
+        //GIE = 1;
+        //printf("4 TXREQ: 0x%x \r\n", TXB0CONbits.TXREQ);
+        //printf("here?\r\n");
     } while(resubmit);
     
     return TXB0CONbits.TXERR;
@@ -215,13 +236,15 @@ size_t CANGet(CANMessage* messages, char bufferBitString){
 
 CANMessage CANGetBuffer0(){
     CANMessage message;
-    int numBytes = RXB0DLCbits.DLC;
-    message.numBytes = numBytes;
+
+    //disable interrupts while reading the CAN messageso we don't get corrupted data
+    //maybe use PIE instead?
+    GIE = 0;
+
+    message.numBytes = RXB0DLCbits.DLC;
     message.addr0_2 = RXB0SIDLbits.SID;
     message.addr3_10 = RXB0SIDH;
-    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
-    message.priority = NULL;
-
+    //data
     message.data[0] = RXB0D0;
     message.data[1] = RXB0D1;
     message.data[2] = RXB0D2;
@@ -233,19 +256,26 @@ CANMessage CANGetBuffer0(){
 
     /* Clear Buffer Full Status bit */
     RXB0CONbits.RXFUL = 0;
+    //re-enable interrupts now that we are done reading/writing the message from registers
+    GIE = 1;
+
+    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
+    message.priority = NULL;
     
     return message;
 }
 
 CANMessage CANGetBuffer1(){
     CANMessage message;
-    int numBytes = RXB1DLCbits.DLC;
-    message.numBytes = numBytes;
+
+    //disable interrupts while reading the CAN message so we don't get corrupted data
+    //maybe use PIE instead?
+    GIE = 0;
+
+    message.numBytes = RXB1DLCbits.DLC;
     message.addr0_2 = RXB1SIDLbits.SID;
     message.addr3_10 = RXB1SIDH;
-    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
-    message.priority = NULL;
-
+    //data
     message.data[0] = RXB1D0;
     message.data[1] = RXB1D1;
     message.data[2] = RXB1D2;
@@ -257,6 +287,12 @@ CANMessage CANGetBuffer1(){
 
     /* Clear Buffer Full Status bit */
     RXB1CONbits.RXFUL = 0;
+    //re-enable interrupts now that we are done reading/writing the message from registers
+    GIE = 1;
+
+    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
+    message.priority = NULL;
+
     return message;
 }
 

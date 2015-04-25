@@ -29,9 +29,13 @@ void ISR_TMR4IF()
         LATBbits.LATB1 = !LATBbits.LATB1;   //flip LED
     }
 */
-    if ( ! (t4_interrupts % FREQ_2 ) ){ //etc
+    //if ( ! (t4_interrupts % FREQ_2 ) ){ //etc
         //do something every FREQ_2
-        printf("test, made it into TMR4 callback \r\n");
+    //}
+
+    if ( ! (t4_interrupts % MESSAGE_FREQ ) ){ //etc
+        //Transmit a message every Message_freq
+        transmitCells();
     }
 
 }

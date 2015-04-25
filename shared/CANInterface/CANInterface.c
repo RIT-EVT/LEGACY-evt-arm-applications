@@ -21,20 +21,21 @@ void matchMessage(Message CANMessage)
         switch (CANMessage.messageID)
         {
         case REQUEST_STOP_TRANSMIT:
-            //do something
-            printf("Message ID: REQUEST_STOP_TRANSMIT \r\n");
+            requestStopTransmit();
             break;
 
         case REQUEST_TRANSMIT_DATA:
-            //do something
+            requestTransmitData();
             break;
 
         case REQUEST_NAME_FIRMWARE_VERSION:
             //do something
+            reportFirmwareVersion();
             break;
 
         case REQUEST_DEVICE_DATA_TYPES:
             //do something
+            reportDataTypes();
             break;
 
         case RESET_ALL_DATA_SENDERS:
@@ -83,16 +84,96 @@ void getMessage()
         }
 }
 
-void ISR_RXB0IF()
+void sendMessage(unsigned char messageID, char * data, int dataLen)
 {
-    printf("new message derek from RXB0IF! \r\n");
-    getMessage();
+    CANMessage message;
+    message.addr = PACK_ADDR_SEND(BMS_1, messageID);
+    memcpy(message.data, data, dataLen);
+    message.numBytes = dataLen;
+
+    //this is internal, and sets the priority of the CAN transmission. Does not affect the message in any way
+    message.priority = 3;
+
+    /*
+    printf("addr: 0x%x\r\n", message.addr);
+    printf("numBytes: 0x%x\r\n", message.numBytes);
+    for (int i = 0; i < dataLen; i++)
+    {
+        printf("Byte %d: 0x%x\r\n", i, message.data[i]);
+    }
+    */
+    //__delay_ms(10);
+    CANPut(message);
 }
 
-void ISR_RXB1IF()
+void sendValue(unsigned char messageID, int val)
 {
-    printf("new message derek from RXB1IF! \r\n");
-    getMessage();
+    char data[2];
+    intToChar convert;
+    convert.val = val;
+    data[0] = convert.high;
+    data[1] = convert.low;
+    sendMessage(messageID, data, 2);
+}
+
+void reportFirmwareVersion()
+{
+    unsigned char data[9] = "BMS1-1.0\0";
+    sendMessage(NAME_AND_FIRMWARE_VERSION, data, 8);
+}
+
+void reportDataTypes()
+{
+    //right now this only sets up the 12 cells
+    char numCells = 12;
+    unsigned char data[8];
+    unsigned char data2[8];
+    
+    for(char i = 1; i < numCells+1; i++)
+    {
+        //send the name of the field--------------
+        //set pos
+        data[0] = i;
+        //set the name/unit boolean
+        data[1] = 1;
+        //set the name
+        unsigned char name[6] = "Cell";
+        int j;
+        for (j = 0; j < 4; j++)
+        {
+            data[2+j] = name[j];
+        }
+        data[6] = i;
+        //memcpy(data[2], name, 5);
+        sendMessage(DATA_TYPE, data, 7);
+        //----------------------------------------
+
+        //send the unit of the field--------------
+        //set pos
+        data2[0] = 1;
+        //set the name/unit boolean
+        data2[1] = 0;
+        //set the name
+        unsigned char unit[3] = "mV";
+        for (j = 0; j < 2; j++)
+        {
+            data2[2+j] = unit[j];
+        }
+        //memcpy(data[2], name, 5);
+        sendMessage(DATA_TYPE, data2, 4);
+        //----------------------------------------
+
+    }
+}
+
+void requestTransmitData()
+{
+    CAN_transmitData = true;
+}
+
+void requestStopTransmit()
+{
+    CAN_transmitData = false;
 }
 
 void messageMatchDemo()

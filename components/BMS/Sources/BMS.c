@@ -35,3 +35,20 @@ int minVoltage(Cell* battCell) {
     return min;
 }
 
+
+void transmitCells()
+{
+    if (CAN_transmitData) //if the GTW has told us to transmit data
+    {
+        //just init a fake cell array to send data
+        Cell battCell[CELL_COUNT];
+        for(int i = 0; i < CELL_COUNT; i++) {
+            battCell[i].mVolts = i*100;
+        }
+
+        //actually send that data
+        for(int i = 0; i < CELL_COUNT; i++) {
+            sendValue((DATA_01 + i), battCell[i].mVolts);
+        }
+    }
+}

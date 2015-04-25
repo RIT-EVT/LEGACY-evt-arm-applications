@@ -15,6 +15,7 @@
 
 void initInterrupts();
 void interrupt ISR();
+void interruptHandler();
 
 #endif	/* INTERRUPTS_H */
 
