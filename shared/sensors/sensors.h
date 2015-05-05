@@ -10,7 +10,7 @@
 #include <string.h>
 #include "config.h"
 #include "adc.h"
-
+#include "ads1158.h"
 
 /***********************************************************************************
 * Name        : convertTemp
@@ -29,6 +29,10 @@ float convertlm35Temp(float mV);
 * @return     : Temperature in degrees celsius
 ***********************************************************************************/
 float getTemp(int channel);
+
+float convertPressure();
+
+float getPressure();
 
 /***********************************************************************************
 * Name        : lm35Demo

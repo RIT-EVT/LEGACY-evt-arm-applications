@@ -1,6 +1,6 @@
 /*
  * File:   sensors.c
- * Author: mexezero
+ * Authors: mexezero, dgutheil
  */
 
 #include "sensors.h"
@@ -13,9 +13,21 @@ float convertlm35Temp(float mV)
 float getTemp(int channel)
 {
     float mV;
+
     mV = convertAD(channel);
     return convertlm35Temp(mV);
 }
+
+float convertThermister(float mV)
+{
+    
+}
+
+float getPressure()
+{
+    
+}
+
 
 void lm35Demo()
 {
