@@ -10,7 +10,9 @@
 #include <string.h>
 #include "config.h"
 #include "adc.h"
+#include "ads1158.h"
 
+#define PRESSURE1 AIN0
 
 /***********************************************************************************
 * Name        : convertTemp
@@ -29,6 +31,15 @@ float convertlm35Temp(float mV);
 * @return     : Temperature in degrees celsius
 ***********************************************************************************/
 float getTemp(int channel);
+
+//returns the temp in Kelvins
+float convertThermister(float mV);
+//returns the temp in Kelvins
+float getThermister(char thermisterChan);
+
+//Only returns the resistance of the pressure sensor for now
+float convertPressure(float mV);
+float getPressure(char pressureChan);
 
 /***********************************************************************************
 * Name        : lm35Demo

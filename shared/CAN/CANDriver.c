@@ -8,11 +8,23 @@
 #include "CANDriver.h"
 
 void CANInit(){
+
+
+#if (ALT_CAN_PINS)
+    TRISCbits.TRISC6 = TRIS_WRITE;
+    LATCbits.LATC6 = TRIS_WRITE;
+
+    TRISCbits.TRISC7 = TRIS_READ;
+    LATCbits.LATC7 = TRIS_READ;
+
+#else
     TRISBbits.TRISB2 = TRIS_WRITE;
     LATBbits.LATB2 = TRIS_WRITE;
 
     TRISBbits.TRISB3 = TRIS_READ;
     LATBbits.LATB3 = TRIS_READ;
+#endif
+
 
     PIE3 = 0;
     PIR3 = 0;

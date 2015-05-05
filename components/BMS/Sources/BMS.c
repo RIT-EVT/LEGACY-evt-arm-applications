@@ -3,6 +3,13 @@
  * Author: James Moretti
  */
 #include "BMS.h"
+#include "LTC6802-1.h"
+#include "Timers_Driver.h"
+
+/* Global Variables ------------------------*/
+Cell batteryCells[CELL_COUNT];
+cellV cellVoltages[CELL_COUNT];
+unsigned short dcc;
 
 void balanceCells(Cell* battCell) {
     int i;
@@ -11,13 +18,13 @@ void balanceCells(Cell* battCell) {
     // Find cells with high voltage. Stop discharging cells that have gone beyond discharge time
     for(i = 0; i < CELL_COUNT; i++) {
         if(battCell[i].discharge) { // Stop discharging cells
-            if(getClockTime() - battCell[i].timeStarted > DISCHARGE_TIME_TICK) {
+            if(getTimePassed() - battCell[i].timeStarted > DISCHARGE_TIME_MS) { //todo: convert DISCHARGE_TIME_MS to a variable to make it easier for josh to tune params
                 battCell[i].discharge = 0;
             }
         }
         else { // Start discharging high voltage cells
-            if(battCell[i].mVolts > lowMV + THRESHOLD_MV) {
-                battCell[i].timeStarted = getClockTime();
+            if(battCell[i].mVolts > lowMV + THRESHOLD_MV) { //todo: convert to param for tuning for Josh
+                battCell[i].timeStarted = getTimePassed();
                 battCell[i].discharge = 1;
             }
         }
@@ -41,14 +48,37 @@ void transmitCells()
     if (CAN_transmitData) //if the GTW has told us to transmit data
     {
         //just init a fake cell array to send data
-        Cell battCell[CELL_COUNT];
+#if (DEBUG_BMS_CAN)
+        Cell batteryCells[CELL_COUNT];
         for(int i = 0; i < CELL_COUNT; i++) {
-            battCell[i].mVolts = i*100;
+            batteryCells[i].mVolts = i*100;
         }
-
+#endif
         //actually send that data
         for(int i = 0; i < CELL_COUNT; i++) {
-            sendValue((DATA_01 + i), battCell[i].mVolts);
+            sendValue((DATA_01 + i), batteryCells[i].mVolts);
         }
     }
+}
+
+void runBalance()
+{
+    dcc = 0; //clear the dcc
+
+    readCells(cellVoltages); //LTC function
+    //transfer cell voltage value from the struct returned by the LTC to the Battery cells struct
+    for (int i = 0; i < CELL_COUNT; i++)
+    {
+        batteryCells[i].mVolts = cellVoltages[i].Value;
+    }
+    balanceCells(batteryCells);
+
+    //build the dcc from the battery cells struct
+    for (int i = 0; i < CELL_COUNT; i++)
+    {
+        dcc |= (unsigned short)(batteryCells[i].discharge << i);
+    }
+
+    //write the new dcc to the LTC to begin discharging
+    void writeConfig(short dcc);
 }

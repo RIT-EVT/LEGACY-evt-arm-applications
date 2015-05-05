@@ -72,6 +72,7 @@ void matchMessage(Message CANMessage)
 
 void receiveMessages()
 {
+    printf("I got a message \r\n");
     Message receivedMessage;
     bool newMessage = getMessage(&receivedMessage);
     while(newMessage)
@@ -97,6 +98,7 @@ bool getMessage(Message* receivedMessage)
 
 void sendMessage(unsigned char messageID, char * data, int dataLen)
 {
+#if (CAN_EN)
     CANMessage message;
     message.addr = PACK_ADDR_SEND(BMS_1, messageID);
     memcpy(message.data, data, dataLen);
@@ -106,6 +108,7 @@ void sendMessage(unsigned char messageID, char * data, int dataLen)
     message.priority = 3;
     
     CANPut(message);
+#endif
 }
 
 void sendValue(unsigned char messageID, int val)
@@ -158,7 +161,7 @@ void reportDataTypes()
 
         //send the unit of the field--------------
         //set pos
-        data2[0] = 1;
+        data2[0] = i;
         //set the name/unit boolean
         data2[1] = 0;
         //set the name

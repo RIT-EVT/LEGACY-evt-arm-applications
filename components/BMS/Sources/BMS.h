@@ -53,6 +53,10 @@ void balanceCells(Cell*);
  **********************************************************************************/
 int minVoltage(Cell*);
 
+//Transmits cell voltages from the stored data structure over CAN using the message ID DATA_XX
 void transmitCells();
+
+//Collects new cell data from the LTC, balances the cells, and writes discharge values to the LTC
+void runBalance();
 
 #endif	/* BMS_H */
