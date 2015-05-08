@@ -12,6 +12,8 @@
 #include "adc.h"
 #include "ads1158.h"
 
+#define PRESSURE1 AIN0
+
 /***********************************************************************************
 * Name        : convertTemp
 * Description : Converts a mV value to a temperature
@@ -30,9 +32,14 @@ float convertlm35Temp(float mV);
 ***********************************************************************************/
 float getTemp(int channel);
 
-float convertPressure();
+//returns the temp in Kelvins
+float convertThermister(float mV);
+//returns the temp in Kelvins
+float getThermister(char thermisterChan);
 
-float getPressure();
+//Only returns the resistance of the pressure sensor for now
+float convertPressure(float mV);
+float getPressure(char pressureChan);
 
 /***********************************************************************************
 * Name        : lm35Demo
