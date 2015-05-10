@@ -27,10 +27,11 @@
 
 //Data Sender Message IDs	 
 #define ERROR_FLAGS				0x05
-#define NAME_AND_FIRMWARE_VERSION               0x06
-#define DATA_TYPE				0x07
-#define UPDATE_CLEAR_TO_SEND			0x08
-#define UPDATE_CHECKSUM				0x09
+#define NAME                                    0x06
+#define FIRMWARE_VERSION                        0x07
+#define DATA_TYPE				0x08
+#define UPDATE_CLEAR_TO_SEND			0x09
+#define UPDATE_CHECKSUM				0x0A
 #define DATA_01					0x11
 #define DATA_02 				0x12
 #define DATA_03					0x13
