@@ -217,7 +217,7 @@ size_t CANGetBuffers(CANMessage* messages, char bufferBitString){
     size_t numMessages = 0;
     switch(bufferBitString){
         case 1:
-            messages[0] = CANGetBuffer0();
+            CANGetBuffer0(&messages[0]);
             numMessages = 1;
             break;
         case 2:
@@ -225,7 +225,7 @@ size_t CANGetBuffers(CANMessage* messages, char bufferBitString){
             numMessages = 1;
             break;
         case 3:
-            messages[0] = CANGetBuffer0();
+            CANGetBuffer0(&messages[0]);
             messages[1] = CANGetBuffer1();
             numMessages = 2;
             break;
@@ -236,35 +236,31 @@ size_t CANGetBuffers(CANMessage* messages, char bufferBitString){
     return numMessages;
 }
 
-CANMessage CANGetBuffer0(){
-    CANMessage message;
-
+void CANGetBuffer0(CANMessage* message){
     //disable interrupts while reading the CAN messageso we don't get corrupted data
     //maybe use PIE instead?
     GIE = 0;
 
-    message.numBytes = RXB0DLCbits.DLC;
-    message.addr0_2 = RXB0SIDLbits.SID;
-    message.addr3_10 = RXB0SIDH;
+    message->numBytes = RXB0DLCbits.DLC;
+    message->addr0_2 = RXB0SIDLbits.SID;
+    message->addr3_10 = RXB0SIDH;
     //data
-    message.data[0] = RXB0D0;
-    message.data[1] = RXB0D1;
-    message.data[2] = RXB0D2;
-    message.data[3] = RXB0D3;
-    message.data[4] = RXB0D4;
-    message.data[5] = RXB0D5;
-    message.data[6] = RXB0D6;
-    message.data[7] = RXB0D7;
+    message->data[0] = RXB0D0;
+    message->data[1] = RXB0D1;
+    message->data[2] = RXB0D2;
+    message->data[3] = RXB0D3;
+    message->data[4] = RXB0D4;
+    message->data[5] = RXB0D5;
+    message->data[6] = RXB0D6;
+    message->data[7] = RXB0D7;
 
     /* Clear Buffer Full Status bit */
     RXB0CONbits.RXFUL = 0;
     //re-enable interrupts now that we are done reading/writing the message from registers
     GIE = 1;
 
-    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
-    message.priority = NULL;
-    
-    return message;
+    message->addr = PACK_ADDR(message->addr0_2, message->addr3_10); //derek newline
+    message->priority = NULL;
 }
 
 CANMessage CANGetBuffer1(){

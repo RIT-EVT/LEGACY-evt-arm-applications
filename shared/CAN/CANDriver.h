@@ -102,7 +102,7 @@ char CANRXMessageIsPending();
 
 size_t CANGetBuffers(CANMessage* messages, char bufferBitString);
 
-CANMessage CANGetBuffer0();
+void CANGetBuffer0(CANMessage* message);
 CANMessage CANGetBuffer1();
 
 int CANGetMessage(CANMessage* message);
