@@ -13,9 +13,11 @@
 //#include <stdio.h>
 #include "config.h"
 #include "serial.h"
+#include "BMS.h"
 
 #define FREQ_1                      1
 #define FREQ_2                      500 //millisecond value
+#define MESSAGE_FREQ                1000 //ms value
 
 void inittimer();
 

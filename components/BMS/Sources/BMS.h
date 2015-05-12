@@ -8,6 +8,7 @@
 
 #include "config.h"
 #include "../../../shared/timer/timer.h"
+#include "CANInterface.h"
 
 /*
  * Struct to represent a single cell of a battery
@@ -52,5 +53,6 @@ void balanceCells(Cell*);
  **********************************************************************************/
 int minVoltage(Cell*);
 
+void transmitCells();
 
 #endif	/* BMS_H */

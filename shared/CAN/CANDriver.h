@@ -68,6 +68,9 @@
 #define WAKE_UP_FILTER 1
 
 #define PACK_ADDR(low0_2, high3_10) ( (((unsigned int)high3_10) << 3) | (((unsigned int)low0_2) & (unsigned int)(0x7))  )
+#define EXTRACT_ADDR_LOW0_2(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0x7) ) )
+#define EXTRACT_ADDR_HIGH3_10(ID) ( (unsigned char)(((unsigned int)ID) >> 3) )
+
 
 typedef struct CANMessage{
     unsigned int addr;
@@ -78,6 +81,8 @@ typedef struct CANMessage{
     unsigned char priority;
 } CANMessage;
 
+//This bool is used to determine whether we should be sending BMS data over CAN or not
+bool CAN_transmitData;
 
 //useAltCAN == 0, use default CAN pins, CANTX->RB2, CANRX->RB3
 //useAltCAN == 1, use default CAN pins, CANTX->RC6, CANRX->RC7

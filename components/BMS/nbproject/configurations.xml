@@ -18,6 +18,7 @@
       <itemPath>../../shared/CANInterface/CANInterface.h</itemPath>
       <itemPath>../../shared/CANInterface/CANMessages.h</itemPath>
       <itemPath>../../shared/interrupts/interrupts.h</itemPath>
+      <itemPath>../../shared/Timers/Timers_Driver.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"

@@ -14,12 +14,29 @@
 
 #define EXTRACT_DEVICE_ID(ID) ( (unsigned char)((((unsigned int)ID) >> 7) & ((unsigned int)0b00001111) ) )
 #define EXTRACT_MESSAGE_ID(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0b01111111)) )
+#define PACK_ADDR_SEND(deviceID, messageID) ( (((unsigned int)deviceID) << 7) | (((unsigned int)messageID) & (unsigned int)(0x7F))  )
 
 //matches the can message against what it is defined
 void matchMessage(Message CANMessage);
 void getMessage();
+void sendMessage(unsigned char messageID, char * data, int dataLen);
+void reportFirmwareVersion();
+void reportDataTypes();
+void sendValue(unsigned char messageID, int val);
+void requestTransmitData();
+void requestStopTransmit();
 void messageMatchDemo();
 void ISR_RXB0IF();
 void ISR_RXB1IF();
+
+//don't forget structs go LSB first
+typedef union intToChar
+{
+    int val;
+    struct {
+        char low;
+        char high;
+    };
+} intToChar;
 
 #endif //CANMESSAGES_H
