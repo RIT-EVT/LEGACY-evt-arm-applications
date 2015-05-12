@@ -21,6 +21,7 @@ void matchMessage(Message CANMessage);
 void getMessage();
 void sendMessage(unsigned char messageID, char * data, int dataLen);
 void reportFirmwareVersion();
+void reportDeviceName();
 void reportDataTypes();
 void sendValue(unsigned char messageID, int val);
 void requestTransmitData();

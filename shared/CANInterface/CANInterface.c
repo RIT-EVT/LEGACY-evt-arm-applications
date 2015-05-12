@@ -30,6 +30,7 @@ void matchMessage(Message CANMessage)
 
         case REQUEST_NAME_FIRMWARE_VERSION:
             //do something
+            reportDeviceName();
             reportFirmwareVersion();
             break;
 
@@ -118,8 +119,14 @@ void sendValue(unsigned char messageID, int val)
 
 void reportFirmwareVersion()
 {
-    unsigned char data[9] = "BMS1-1.0\0";
-    sendMessage(NAME_AND_FIRMWARE_VERSION, data, 8);
+    unsigned char data[4] = "1.0\0";
+    sendMessage(FIRMWARE_VERSION, data, 3);
+}
+
+void reportDeviceName()
+{
+    unsigned char data[5] = "BMS1\0";
+    sendMessage(NAME, data, 4);
 }
 
 void reportDataTypes()
