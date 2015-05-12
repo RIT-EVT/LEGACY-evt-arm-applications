@@ -66,7 +66,7 @@ void interruptHandler()
         if (CANReceive_f > 0)
         {
             CANReceive_f--; //decrement CANReceiver flag
-            getMessage();
+            receiveMessage();
         }
 
         //CAN Transmit flag

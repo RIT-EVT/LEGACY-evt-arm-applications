@@ -301,10 +301,10 @@ CANMessage CANGetBuffer1(){
 int CANGetMessage(CANMessage* message)
 {
     CANMessage messages[2];
-
+    
     if (CAN_bufferIndex == 0)
     {
-        int returnSize = CANGet(messages, CANRXMessageIsPending());
+        int returnSize = CANGetBuffers(messages, CANRXMessageIsPending());
         for (int i = 0; i < returnSize; i++)
         {
             CAN_bufferIndex += i;
@@ -314,12 +314,18 @@ int CANGetMessage(CANMessage* message)
 
     CAN_bufferIndex--; //decrement index
     //return CAN_messageBuffer[CAN_bufferIndex];
+    CANMessageCopy(&CAN_messageBuffer[CAN_bufferIndex], message);
     return CAN_bufferIndex;
 }
 
-void CANMessageCopy(CANMessage* message1, CANMessage* message2)
+void CANMessageCopy(CANMessage* source, CANMessage* dest)
 {
-    
+    dest->addr = source->addr;
+    dest->addr0_2 = source->addr0_2;
+    dest->addr3_10 = source->addr3_10;
+    dest->numBytes = source->numBytes;
+    dest->priority = source->priority;
+    memcpy(dest->data, source->data, source->numBytes);
 }
 
 

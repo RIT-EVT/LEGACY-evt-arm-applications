@@ -85,8 +85,8 @@ typedef struct CANMessage{
 bool CAN_transmitData;
 //The message buffer. This size is just an optimization thing.
 //We should theoretically never really fill this thing, so it shouldn't be an issue to keep it reasonably small
-CANMessage messageBuffer[6];
-int CAN_buffer_index;
+CANMessage CAN_messageBuffer[6];
+int CAN_bufferIndex;
 
 //useAltCAN == 0, use default CAN pins, CANTX->RB2, CANRX->RB3
 //useAltCAN == 1, use default CAN pins, CANTX->RC6, CANRX->RC7
@@ -100,10 +100,13 @@ char CANPut(CANMessage data);
 
 char CANRXMessageIsPending();
 
-size_t CANGet(CANMessage* messages, char bufferBitString);
+size_t CANGetBuffers(CANMessage* messages, char bufferBitString);
 
 CANMessage CANGetBuffer0();
 CANMessage CANGetBuffer1();
+
+int CANGetMessage(CANMessage* message);
+void CANMessageCopy(CANMessage* source, CANMessage* dest);
 
 void CANTXDemo();
 void CANRXDemo();

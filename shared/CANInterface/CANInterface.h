@@ -18,7 +18,11 @@
 
 //matches the can message against what it is defined
 void matchMessage(Message CANMessage);
-void getMessage();
+void receiveMessage();
+
+//Fills out the Message with the most recent message in our message queue
+//Returns the number of messages left in the queue
+int getMessage(Message* recievedMessage);
 void sendMessage(unsigned char messageID, char * data, int dataLen);
 void reportFirmwareVersion();
 void reportDeviceName();

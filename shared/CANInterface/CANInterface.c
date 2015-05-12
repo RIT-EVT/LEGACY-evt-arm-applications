@@ -63,26 +63,36 @@ void matchMessage(Message CANMessage)
     }
 }
 
-void getMessage(Message* recievedMessage)
+void receiveMessage()
 {
-    CANMessage messages[2];
+    Message receivedMessage;
+    int numMessagesBuffer = 0;
+    do
+    {
+        numMessagesBuffer = getMessage(&receivedMessage);
+        matchMessage(receivedMessage);
+    }
+    while(numMessagesBuffer > 0);
+}
+
+int getMessage(Message* receivedMessage)
+{
+    CANMessage message;
     //Message recievedMessage;
     if (CANRXMessageIsPending() != 0)
-        {
-            size_t numMessages = CANGet(messages, CANRXMessageIsPending());
-            for(int i = 0; i < numMessages; i++)
-            {
-                recievedMessage.deviceID = EXTRACT_DEVICE_ID(messages[i].addr);
-                recievedMessage.messageID = EXTRACT_MESSAGE_ID(messages[i].addr);
-                recievedMessage.dataLen = messages[i].numBytes;
-                for(int j = 0; j<recievedMessage.dataLen; j++)
-                {
-                    recievedMessage.data[j] = messages[i].data[j];
-                }
-
-                matchMessage(recievedMessage);
-            }
-        }
+    {
+        int numMessages = CANGetMessage(&message);
+        
+        receivedMessage->deviceID = EXTRACT_DEVICE_ID(message.addr);
+        receivedMessage->messageID = EXTRACT_MESSAGE_ID(message.addr);
+        receivedMessage->dataLen = message.numBytes;
+        memcpy(receivedMessage->data, message.data, message.numBytes);
+        return numMessages;
+    }
+    else
+    {
+        return (-1);
+    }
 }
 
 void sendMessage(unsigned char messageID, char * data, int dataLen)
@@ -188,6 +198,6 @@ void messageMatchDemo()
     printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
     while(1)
     {
-        getMessage();
+        receiveMessage();
     }
 }
