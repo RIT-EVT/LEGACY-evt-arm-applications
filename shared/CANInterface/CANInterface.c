@@ -63,10 +63,10 @@ void matchMessage(Message CANMessage)
     }
 }
 
-void getMessage()
+void getMessage(Message* recievedMessage)
 {
     CANMessage messages[2];
-    Message recievedMessage;
+    //Message recievedMessage;
     if (CANRXMessageIsPending() != 0)
         {
             size_t numMessages = CANGet(messages, CANRXMessageIsPending());

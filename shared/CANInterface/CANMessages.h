@@ -30,8 +30,8 @@
 #define NAME                                    0x06
 #define FIRMWARE_VERSION                        0x07
 #define DATA_TYPE				0x08
-#define UPDATE_CLEAR_TO_SEND			0x09
-#define UPDATE_CHECKSUM				0x0A
+#define BOOTLOAD_SEND_NEXT_RECORD       	0x09
+#define BOOTLOAD_RESEND_RECORD  		0x0A
 #define DATA_01					0x11
 #define DATA_02 				0x12
 #define DATA_03					0x13

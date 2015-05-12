@@ -81,7 +81,9 @@ void CANInit(unsigned char useAltCAN){
         /* Wait until normal mode is set  */
     }
 
+    //init global CAN variables
     CAN_transmitData = false;
+    CAN_bufferIndex = 0;
 }
 
 //Create CANMessages from  non-CAN input
@@ -211,7 +213,7 @@ char CANRXMessageIsPending(){
     return messagePending;
 }
 
-size_t CANGet(CANMessage* messages, char bufferBitString){
+size_t CANGetBuffers(CANMessage* messages, char bufferBitString){
     size_t numMessages = 0;
     switch(bufferBitString){
         case 1:
@@ -295,6 +297,31 @@ CANMessage CANGetBuffer1(){
 
     return message;
 }
+
+int CANGetMessage(CANMessage* message)
+{
+    CANMessage messages[2];
+
+    if (CAN_bufferIndex == 0)
+    {
+        int returnSize = CANGet(messages, CANRXMessageIsPending());
+        for (int i = 0; i < returnSize; i++)
+        {
+            CAN_bufferIndex += i;
+            CAN_messageBuffer[CAN_bufferIndex] = messages[i];
+        }
+    }
+
+    CAN_bufferIndex--; //decrement index
+    //return CAN_messageBuffer[CAN_bufferIndex];
+    return CAN_bufferIndex;
+}
+
+void CANMessageCopy(CANMessage* message1, CANMessage* message2)
+{
+    
+}
+
 
 void CANTXDemo(){
     CANMessage message;
