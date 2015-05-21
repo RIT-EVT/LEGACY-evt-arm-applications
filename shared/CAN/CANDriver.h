@@ -36,11 +36,11 @@
 // baud rate configuration registers.
 
 // 250 kb/s
-#define BITRATE 250000
+#define CAN_BITRATE 250000
 #define NUM_Tq 16
-#define NOMINAL_BIT_TIME 1/BITRATE
+#define NOMINAL_BIT_TIME 1/CAN_BITRATE
 
-#define BAUD_RATE_PRESCALER (FREQUENCY/(2*BITRATE*NUM_Tq)) - 1
+#define BAUD_RATE_PRESCALER (FREQUENCY/(2*CAN_BITRATE*NUM_Tq)) - 1
 #define Tq (2*(BAUD_RATE_PRESCALER + 1))/FREQUENCY
 
 // The following are all relative to Tq
@@ -86,37 +86,155 @@ typedef struct CANMessage{
 
 //This bool is used to determine whether we should be sending BMS data over CAN or not
 bool CAN_transmitData;
+//move to CANInterface
+
+
 //The message buffer. This size is just an optimization thing.
 //We should theoretically never really fill this thing, so it shouldn't be an issue to keep it reasonably small
 CANMessage CAN_messageBuffer[6];
 //The buffer index points to the next open spot to put a message into
 int CAN_bufferIndex;
 
-//useAltCAN == 0, use default CAN pins, CANTX->RB2, CANRX->RB3
-//useAltCAN == 1, use default CAN pins, CANTX->RC6, CANRX->RC7
-void CANInit(unsigned char useAltCAN);
+/***********************************************************************************
+* Name        : CANInit
+* Description : initializes the CAN on pins RB2 (TX) and RB3 (RX) at the buad rate specified by CAN_BITRATE
+* Pre         : CAN_BITRATE is set
+* @param      : None
+* @return     : None
+***********************************************************************************/
+void CANInit();
 
-CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex);
+/***********************************************************************************
+* Name        : CANPackMessage
+* Description : Returns a packed CANMessage from a char array input up to size numBytes offset by inIndex
+* Pre         : None
+* @param      : in : The pointer to the data array to be packed into the CANMessage
+*               numBytes: How many bytes you want packed into this CANMessage
+*               addr: The CANMessage's addr
+*               inIndex: Index into the *in* data array to start packing from
+* @return     : fully packed CANMessage
+***********************************************************************************/
+CANMessage CANPackMessage(unsigned char* in, unsigned char numBytes, unsigned char addr, int inIndex);
 
-char CANSend(unsigned char* in, int size);
 
+/***********************************************************************************
+* Name        : CANSend
+* Description : Sends as many CANMessages as it needs to to transmit the data array you give it
+* Pre         : CANInit
+* @param      : in : The pointer to the data array to be sent on the CAN bus
+*               addr: The addr for the each CANMessage for this data
+*               size: the size of the data array *in*
+* @return     : Should return 0 if there is no error
+***********************************************************************************/
+char CANSend(unsigned char* in, unsigned char addr, int size);
+
+/***********************************************************************************
+* Name        : CANPut
+* Description : Transmits a single CANMessage on the CAN bus
+* Pre         : CANInit
+* @param      : data: the CANMessage to be transmitted
+* @return     : Should return 0 if there is no error
+***********************************************************************************/
 char CANPut(CANMessage data);
 
+/***********************************************************************************
+* Name        : CANRXMessageIsPending
+* Description : Returns if there is a CAN message waiting in a hardware register to be read
+* Pre         : CANInit
+* @param      : None
+* @return     : Returns: 0 -> No messages waiting
+*                        1 -> RXB0 has a message to get
+*                        2 -> RXB1 has a message to get
+*                        3 -> RXB0 and RXB1 have messages to get
+***********************************************************************************/
 char CANRXMessageIsPending();
 
+/***********************************************************************************
+* Name        : CANGetBuffers
+* Description : Gets the buffers and puts them at messages
+* Pre         : CANInit
+* @param      : messages: a pointer to a message array to be filled out from the hardware buffers
+*               bufferBitString: a bitString defining which registers to check.
+*                                Use the output of CANRXMessageIsPending() for this
+* @return     : Size_t how many messages it got back
+***********************************************************************************/
 size_t CANGetBuffers(CANMessage* messages, char bufferBitString);
 
+/***********************************************************************************
+* Name        : CANGetBuffer0
+* Description : Gets the RXB0 buffer and puts it at message
+* Pre         : CANInit
+* @param      : messages: a pointer to a message to be filled out from RXB0
+* @return     : None
+***********************************************************************************/
 void CANGetBuffer0(CANMessage* message);
-CANMessage CANGetBuffer1();
 
+/***********************************************************************************
+* Name        : CANGetBuffer1
+* Description : Gets the RXB1 buffer and puts it at message
+* Pre         : CANInit
+* @param      : messages: a pointer to a message to be filled out from RXB1
+* @return     : None
+***********************************************************************************/
+void CANGetBuffer1(CANMessage* message);
+
+/***********************************************************************************
+* Name        : CANRetrieveMessage
+* Description : If there is a new message in hardware buffers, it moves it to the software buffer
+* Pre         : CANInit
+* @param      : None
+* @return     : bool: false if there was no new message, true of there was and it was moved to the buffer
+***********************************************************************************/
 bool CANRetrieveMessage();
+
+/***********************************************************************************
+* Name        : CANGetMessage
+* Description : Returns the newest message from the message buffer. Retrieves any new messages from hardware first
+* Pre         : CANInit
+* @param      : message: pointer to message to get populated by the buffer
+* @return     : bool: false if there was no message in the buffer, true of there was and it was returned
+***********************************************************************************/
 bool CANGetMessage(CANMessage* message);
+
+/***********************************************************************************
+* Name        : CANMessageCopy
+* Description : Internal function to copy a CANMessage from one mem location to another
+* Pre         : None
+* @param      : dest: location to be populated with by source
+*               source: location to copy the message from
+* @return     : None
+***********************************************************************************/
 void CANMessageCopy(CANMessage* dest, CANMessage* source);
 
+/***********************************************************************************
+* Name        : CANTXDemo
+* Description : Demo function to show how to send a message.
+*               Makes a message full of incrementing data and sends it
+* Pre         : CANInit
+* @param      : None
+* @return     : None
+***********************************************************************************/
 void CANTXDemo();
-void CANRXDemo();
-void CANPackMessageDemo();
 
+/***********************************************************************************
+* Name        : CANRXDemo
+* Description : Demo function to show how to receive a message.
+*               Simply replies to any CAN message with a duplicate
+*               if CAN_DEBUG is 1, it will also print the message to serial
+* Pre         : CANInit
+* @param      : None
+* @return     : None
+***********************************************************************************/
+void CANRXDemo();
+
+/***********************************************************************************
+* Name        : CANPackMessageDemo
+* Description : Demo function to show how easy it is to send a message with CANSend, even if it is larger than 8 bytes.
+* Pre         : CANInit
+* @param      : None
+* @return     : None
+***********************************************************************************/
+void CANPackMessageDemo();
 
 #endif	/* CANDRIVER_H */
 

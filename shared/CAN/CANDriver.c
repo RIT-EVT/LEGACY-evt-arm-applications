@@ -7,21 +7,12 @@
 
 #include "CANDriver.h"
 
-void CANInit(unsigned char useAltCAN){
-    if(useAltCAN == 0){
-        TRISBbits.TRISB2 = TRIS_WRITE;
-        LATBbits.LATB2 = TRIS_WRITE;
+void CANInit(){
+    TRISBbits.TRISB2 = TRIS_WRITE;
+    LATBbits.LATB2 = TRIS_WRITE;
 
-        TRISBbits.TRISB3 = TRIS_READ;
-        LATBbits.LATB3 = TRIS_READ;
-    }
-    else{
-        TRISCbits.TRISC6 = TRIS_WRITE;
-        LATCbits.LATC6 = TRIS_WRITE;
-
-        TRISCbits.TRISC7 = TRIS_READ;
-        LATCbits.LATC7 = TRIS_READ;
-    }
+    TRISBbits.TRISB3 = TRIS_READ;
+    LATBbits.LATB3 = TRIS_READ;
 
     PIE3 = 0;
     PIR3 = 0;
@@ -87,14 +78,11 @@ void CANInit(unsigned char useAltCAN){
     #endif
 }
 
-//Create CANMessages from  non-CAN input
-//Addresses will be defined later on: maybe send address along with data
-//Format the data received into struct CANMessage layout
-//send out multiple CANMessages
-CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
+
+CANMessage CANPackMessage(unsigned char* in, unsigned char numBytes, unsigned char addr, int inIndex){
     CANMessage out;
     int i;
-    out.addr = 2; //this is just a made up CAN ID
+    out.addr = addr;
     out.numBytes = numBytes;
     out.priority = 3;
     for(i=0; i<numBytes; i++){
@@ -105,7 +93,7 @@ CANMessage packMessage(unsigned char* in, unsigned char numBytes, int inIndex){
 }
 
 //size = length of *in in bytes
-char CANSend(unsigned char* in, int size){
+char CANSend(unsigned char* in, unsigned char addr, int size){
     int i;
     int j;
     char error;
@@ -118,14 +106,14 @@ char CANSend(unsigned char* in, int size){
     //fill up the output CAN Message
     j=0;
     for(i=0; i<numMessages;i++){
-        out = packMessage(in, 8, j);
+        out = CANPackMessage(in, 8, addr, j);
         //increment by 8 bytes since we are maxing out each output message
         j+=8;
         error = CANPut(out);
         __delay_ms(1);
     }
     if(remainingBytes>0){
-        out = packMessage(in, remainingBytes, j );
+        out = CANPackMessage(in, remainingBytes, addr, j );
         error = CANPut(out);
     }
     return error;
@@ -222,12 +210,12 @@ size_t CANGetBuffers(CANMessage* messages, char bufferBitString){
             numMessages = 1;
             break;
         case 2:
-            messages[0] = CANGetBuffer1();
+            CANGetBuffer1(&messages[0]);
             numMessages = 1;
             break;
         case 3:
             CANGetBuffer0(&messages[0]);
-            messages[1] = CANGetBuffer1();
+            CANGetBuffer1(&messages[1]);
             numMessages = 2;
             break;
         default:
@@ -260,39 +248,35 @@ void CANGetBuffer0(CANMessage* message){
     //re-enable interrupts now that we are done reading/writing the message from registers
     GIE = 1;
 
-    message->addr = PACK_ADDR(message->addr0_2, message->addr3_10); //derek newline
+    message->addr = PACK_ADDR(message->addr0_2, message->addr3_10);
     message->priority = NULL;
 }
 
-CANMessage CANGetBuffer1(){
-    CANMessage message;
-
+void CANGetBuffer1(CANMessage* message){
     //disable interrupts while reading the CAN message so we don't get corrupted data
     //maybe use PIE instead?
     GIE = 0;
 
-    message.numBytes = RXB1DLCbits.DLC;
-    message.addr0_2 = RXB1SIDLbits.SID;
-    message.addr3_10 = RXB1SIDH;
+    message->numBytes = RXB1DLCbits.DLC;
+    message->addr0_2 = RXB1SIDLbits.SID;
+    message->addr3_10 = RXB1SIDH;
     //data
-    message.data[0] = RXB1D0;
-    message.data[1] = RXB1D1;
-    message.data[2] = RXB1D2;
-    message.data[3] = RXB1D3;
-    message.data[4] = RXB1D4;
-    message.data[5] = RXB1D5;
-    message.data[6] = RXB1D6;
-    message.data[7] = RXB1D7;
+    message->data[0] = RXB1D0;
+    message->data[1] = RXB1D1;
+    message->data[2] = RXB1D2;
+    message->data[3] = RXB1D3;
+    message->data[4] = RXB1D4;
+    message->data[5] = RXB1D5;
+    message->data[6] = RXB1D6;
+    message->data[7] = RXB1D7;
 
     /* Clear Buffer Full Status bit */
     RXB1CONbits.RXFUL = 0;
     //re-enable interrupts now that we are done reading/writing the message from registers
     GIE = 1;
 
-    message.addr = PACK_ADDR(message.addr0_2, message.addr3_10); //derek newline
-    message.priority = NULL;
-
-    return message;
+    message->addr = PACK_ADDR(message->addr0_2, message->addr3_10);
+    message->priority = NULL;
 }
 
 bool CANRetrieveMessage()
@@ -382,6 +366,6 @@ void CANPackMessageDemo(){
     for(i=0; i< size; i++){
         input[i] = i;
     }
-    CANSend(input, size);
+    CANSend(input, 0x02, size);
 
 }

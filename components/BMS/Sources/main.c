@@ -24,9 +24,8 @@ void main(void)
     //int len;
     serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
-    CANInit(0);
-    //CANInit(1); //CAN init that uses alternate CAN pins
-
+    CANInit();
+    
     //inittimer();
     //initInterrupts();
 
