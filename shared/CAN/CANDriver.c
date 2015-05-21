@@ -6,8 +6,6 @@
  */
 
 #include "CANDriver.h"
-#include <stdio.h>
-#include "serial.h"
 
 void CANInit(unsigned char useAltCAN){
     if(useAltCAN == 0){
@@ -25,7 +23,6 @@ void CANInit(unsigned char useAltCAN){
         LATCbits.LATC7 = TRIS_READ;
     }
 
-    printf("\r\nWelcome to CAN! \r\n");
     PIE3 = 0;
     PIR3 = 0;
 
@@ -84,6 +81,10 @@ void CANInit(unsigned char useAltCAN){
     //init global CAN variables
     CAN_transmitData = false;
     CAN_bufferIndex = 0;
+
+    #if CAN_DEBUG
+        printf("\r\nWelcome to CAN debugging! CANInit has just finished\r\n");
+    #endif
 }
 
 //Create CANMessages from  non-CAN input
@@ -294,27 +295,44 @@ CANMessage CANGetBuffer1(){
     return message;
 }
 
-int CANGetMessage(CANMessage* message)
+bool CANRetrieveMessage()
 {
-    CANMessage messages[2];
-    
-    if (CAN_bufferIndex == 0)
+    bool status = false;
+    //if there is a new message or 2, put them in the software buffer
+    if (CANRXMessageIsPending != 0)
     {
+        CANMessage messages[2];
         int returnSize = CANGetBuffers(messages, CANRXMessageIsPending());
         for (int i = 0; i < returnSize; i++)
         {
-            CAN_bufferIndex += i;
             CAN_messageBuffer[CAN_bufferIndex] = messages[i];
+            CAN_bufferIndex += 1;
         }
+        //return true if there was a new message
+        status = true;
     }
-
-    CAN_bufferIndex--; //decrement index
-    //return CAN_messageBuffer[CAN_bufferIndex];
-    CANMessageCopy(&CAN_messageBuffer[CAN_bufferIndex], message);
-    return CAN_bufferIndex;
+    return status;
 }
 
-void CANMessageCopy(CANMessage* source, CANMessage* dest)
+bool CANGetMessage(CANMessage* message)
+{
+    bool status = false;
+
+    //fill the buffer with new messages if there are any
+    CANRetrieveMessage();
+
+    //if the buffer is not empty
+    if (CAN_bufferIndex > 0)
+    {
+        CAN_bufferIndex--; //decrement index
+        CANMessageCopy(message, &CAN_messageBuffer[CAN_bufferIndex]);
+        //return true if there is a message being returned
+        status = true;
+    }
+    return status;
+}
+
+void CANMessageCopy(CANMessage* dest, CANMessage* source)
 {
     dest->addr = source->addr;
     dest->addr0_2 = source->addr0_2;
@@ -336,7 +354,6 @@ void CANTXDemo(){
     message.numBytes = 8;
     message.priority = 3;
 
-
     while(1){
         CANPut(message);
         __delay_ms(30);
@@ -344,17 +361,17 @@ void CANTXDemo(){
 }
 
 void CANRXDemo(){
-    CANMessage messages[2];
-    size_t numMessages = CANGet(messages, CANRXMessageIsPending());
-
-    
-    for(int i = 0; i<numMessages; i++){
-        for(int j = 0; j < messages[i].numBytes; j++){
-            putch(messages[i].data[j]);
-        }
-        printf("\n\r");
-
-
+    CANMessage message;
+    bool newMessage = CANGetMessage(&message);
+    if (newMessage)
+    {
+        //respond
+        CANPut(message);
+        #if CAN_DEBUG
+            for(int i = 0; i < message.numBytes; i++){
+                printf("data %d: 0x%x\r\n", i, message.data[i]);
+            }
+        #endif
     }
 }
 

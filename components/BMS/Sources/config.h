@@ -51,6 +51,7 @@
 
 //CAN Constants
 #define MAX_NUM_BYTES 8
+#define CAN_DEBUG (1)
 
 //defines for the ADC
 #define ADC_DEBUG (0)

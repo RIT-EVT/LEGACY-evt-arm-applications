@@ -27,8 +27,8 @@ void main(void)
     CANInit(0);
     //CANInit(1); //CAN init that uses alternate CAN pins
 
-    inittimer();
-    initInterrupts();
+    //inittimer();
+    //initInterrupts();
 
     //initPortA0();
     //initAD();
@@ -55,14 +55,15 @@ void main(void)
     //initAD(channels, len);
 
     //Main program loop
+    printf("Welcome derek!\r\n");
     while(1)
     {
-        interruptHandler();
+        //interruptHandler();
         //printf("starting shit\n\r");
         //CANPackMessageDemo();
         //__delay_ms(1);
         //bootloaderTest();
-        //CANRXDemo();
+        CANRXDemo();
         //CANTXDemo();
         //ADCDemo(channels, len);
         //lm35Demo();

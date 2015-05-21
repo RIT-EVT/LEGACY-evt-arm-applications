@@ -9,6 +9,9 @@
 #define	CANDRIVER_H
 
 #include "config.h"
+#include <stdio.h>
+#include <stdbool.h>
+#include "serial.h"
 
 #define TRIS_READ 1
 #define TRIS_WRITE 0
@@ -86,6 +89,7 @@ bool CAN_transmitData;
 //The message buffer. This size is just an optimization thing.
 //We should theoretically never really fill this thing, so it shouldn't be an issue to keep it reasonably small
 CANMessage CAN_messageBuffer[6];
+//The buffer index points to the next open spot to put a message into
 int CAN_bufferIndex;
 
 //useAltCAN == 0, use default CAN pins, CANTX->RB2, CANRX->RB3
@@ -105,8 +109,9 @@ size_t CANGetBuffers(CANMessage* messages, char bufferBitString);
 void CANGetBuffer0(CANMessage* message);
 CANMessage CANGetBuffer1();
 
-int CANGetMessage(CANMessage* message);
-void CANMessageCopy(CANMessage* source, CANMessage* dest);
+bool CANRetrieveMessage();
+bool CANGetMessage(CANMessage* message);
+void CANMessageCopy(CANMessage* dest, CANMessage* source);
 
 void CANTXDemo();
 void CANRXDemo();
