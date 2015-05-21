@@ -22,9 +22,9 @@ void main(void)
     //inits
     //int channels[8];
     //int len;
-    serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    //serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
-    CANInit();
+    CANInterfaceInit();
     
     //inittimer();
     //initInterrupts();
@@ -54,15 +54,15 @@ void main(void)
     //initAD(channels, len);
 
     //Main program loop
-    printf("Welcome derek!\r\n");
     while(1)
     {
+        getMessagePollingDemo();
         //interruptHandler();
         //printf("starting shit\n\r");
         //CANPackMessageDemo();
         //__delay_ms(1);
         //bootloaderTest();
-        CANRXDemo();
+        //CANRXDemo();
         //CANTXDemo();
         //ADCDemo(channels, len);
         //lm35Demo();

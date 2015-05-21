@@ -8,6 +8,13 @@
 #include "CANInterface.h"
 #include <stdio.h>
 
+void CANInterfaceInit()
+{
+    CANInit();
+    //init CAN_transmitData to false, so it only starts sending once the GTW requests it
+    CAN_transmitData = false;
+}
+
 void matchMessage(Message CANMessage)
 {
     #if MESSAGE_DEBUG
@@ -63,36 +70,29 @@ void matchMessage(Message CANMessage)
     }
 }
 
-void receiveMessage()
+void receiveMessages()
 {
     Message receivedMessage;
-    int numMessagesBuffer = 0;
-    do
+    bool newMessage = getMessage(&receivedMessage);
+    while(newMessage)
     {
-        numMessagesBuffer = getMessage(&receivedMessage);
         matchMessage(receivedMessage);
+        newMessage = getMessage(&receivedMessage);
     }
-    while(numMessagesBuffer > 0);
 }
 
-int getMessage(Message* receivedMessage)
+bool getMessage(Message* receivedMessage)
 {
     CANMessage message;
-    //Message recievedMessage;
-    if (CANRXMessageIsPending() != 0)
+    bool newMessage = CANGetMessage(&message);
+    if (newMessage)
     {
-        int numMessages = CANGetMessage(&message);
-        
         receivedMessage->deviceID = EXTRACT_DEVICE_ID(message.addr);
         receivedMessage->messageID = EXTRACT_MESSAGE_ID(message.addr);
         receivedMessage->dataLen = message.numBytes;
         memcpy(receivedMessage->data, message.data, message.numBytes);
-        return numMessages;
     }
-    else
-    {
-        return (-1);
-    }
+    return newMessage;
 }
 
 void sendMessage(unsigned char messageID, char * data, int dataLen)
@@ -198,6 +198,25 @@ void messageMatchDemo()
     printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
     while(1)
     {
-        receiveMessage();
+        receiveMessages();
+    }
+}
+
+void getMessagePollingDemo()
+{
+    TRISB0 = 0;
+    Message receivedMessage;
+    bool newMessage = getMessage(&receivedMessage);
+    if (newMessage)
+    {
+        //just reply with it for now
+        sendMessage(receivedMessage.messageID, receivedMessage.data, receivedMessage.dataLen);
+
+        //just run some more tests
+        if (receivedMessage.messageID == GTW_UPDATE_CHECKSUM)
+        {
+            //Toggle RB0 on if we get this specific message
+            LATBbits.LATB0 = !LATBbits.LATB0;
+        }
     }
 }

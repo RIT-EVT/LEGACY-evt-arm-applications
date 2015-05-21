@@ -84,11 +84,6 @@ typedef struct CANMessage{
     unsigned char priority;
 } CANMessage;
 
-//This bool is used to determine whether we should be sending BMS data over CAN or not
-bool CAN_transmitData;
-//move to CANInterface
-
-
 //The message buffer. This size is just an optimization thing.
 //We should theoretically never really fill this thing, so it shouldn't be an issue to keep it reasonably small
 CANMessage CAN_messageBuffer[6];

@@ -70,7 +70,6 @@ void CANInit(){
     }
 
     //init global CAN variables
-    CAN_transmitData = false;
     CAN_bufferIndex = 0;
 
     #if CAN_DEBUG
