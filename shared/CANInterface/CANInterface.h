@@ -13,7 +13,6 @@
 #include "serial.h"
 #include <stdbool.h>
 
-
 #define EXTRACT_DEVICE_ID(ID) ( (unsigned char)((((unsigned int)ID) >> 7) & ((unsigned int)0b00001111) ) )
 #define EXTRACT_MESSAGE_ID(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0b01111111)) )
 #define PACK_ADDR_SEND(deviceID, messageID) ( (((unsigned int)deviceID) << 7) | (((unsigned int)messageID) & (unsigned int)(0x7F))  )
@@ -34,10 +33,28 @@ void CANInterfaceInit();
 void matchMessage(Message CANMessage);
 void receiveMessages();
 
-//Fills out the Message with the most recent message in our message queue
-//Returns the number of messages left in the queue
+
+/***********************************************************************************
+* Name        : getMessage
+* Description : Fills out the passed in Message with the newest message in the software buffer.
+*               Checks hardware buffer first to fill the software buffer if it can
+* Pre         : CANInit
+* @param      : message: pointer to message to get populated by the buffer
+* @return     : bool: false if there was no new message, true if there was
+***********************************************************************************/
 bool getMessage(Message* receivedMessage);
+
+/***********************************************************************************
+* Name        : sendMessage
+* Description : Creates a message from the info passed in and sends it
+* Pre         : CANInit
+* @param      : MessageID: The message ID of the message you want to send
+*               data: Pointer to the data array to send in the message
+*               dataLen: the length of the data array
+* @return     : None
+***********************************************************************************/
 void sendMessage(unsigned char messageID, char * data, int dataLen);
+
 void reportFirmwareVersion();
 void reportDeviceName();
 void reportDataTypes();

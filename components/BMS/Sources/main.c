@@ -26,8 +26,8 @@ void main(void)
     //SPIInit();
     CANInterfaceInit();
     
-    //inittimer();
-    //initInterrupts();
+    inittimer();
+    initInterrupts();
 
     //initPortA0();
     //initAD();
@@ -56,8 +56,8 @@ void main(void)
     //Main program loop
     while(1)
     {
-        getMessagePollingDemo();
-        //interruptHandler();
+        //getMessagePollingDemo();
+        interruptHandler();
         //printf("starting shit\n\r");
         //CANPackMessageDemo();
         //__delay_ms(1);

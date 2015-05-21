@@ -104,16 +104,7 @@ void sendMessage(unsigned char messageID, char * data, int dataLen)
 
     //this is internal, and sets the priority of the CAN transmission. Does not affect the message in any way
     message.priority = 3;
-
-    /*
-    printf("addr: 0x%x\r\n", message.addr);
-    printf("numBytes: 0x%x\r\n", message.numBytes);
-    for (int i = 0; i < dataLen; i++)
-    {
-        printf("Byte %d: 0x%x\r\n", i, message.data[i]);
-    }
-    */
-    //__delay_ms(10);
+    
     CANPut(message);
 }
 

@@ -57,7 +57,7 @@
 #define ADC_DEBUG (0)
 
 //defines for the CAN message Interface
-#define MESSAGE_DEBUG (1)
+#define MESSAGE_DEBUG (0)
 
 // PIC18F25K80 Configuration Bit Settings
 
