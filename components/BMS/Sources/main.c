@@ -22,13 +22,12 @@ void main(void)
     //inits
     //int channels[8];
     //int len;
-    serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
+    //serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
     //SPIInit();
-    CANInit(0);
-    //CANInit(1); //CAN init that uses alternate CAN pins
-
-    inittimer();
-    initInterrupts();
+    CANInterfaceInit();
+    
+    //inittimer();
+    //initInterrupts();
 
     //initPortA0();
     //initAD();
@@ -57,7 +56,8 @@ void main(void)
     //Main program loop
     while(1)
     {
-        interruptHandler();
+        getMessagePollingDemo();
+        //interruptHandler();
         //printf("starting shit\n\r");
         //CANPackMessageDemo();
         //__delay_ms(1);

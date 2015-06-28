@@ -8,6 +8,13 @@
 #include "CANInterface.h"
 #include <stdio.h>
 
+void CANInterfaceInit()
+{
+    CANInit();
+    //init CAN_transmitData to false, so it only starts sending once the GTW requests it
+    CAN_transmitData = false;
+}
+
 void matchMessage(Message CANMessage)
 {
     #if MESSAGE_DEBUG
@@ -63,26 +70,29 @@ void matchMessage(Message CANMessage)
     }
 }
 
-void getMessage()
+void receiveMessages()
 {
-    CANMessage messages[2];
-    Message recievedMessage;
-    if (CANRXMessageIsPending() != 0)
-        {
-            size_t numMessages = CANGet(messages, CANRXMessageIsPending());
-            for(int i = 0; i < numMessages; i++)
-            {
-                recievedMessage.deviceID = EXTRACT_DEVICE_ID(messages[i].addr);
-                recievedMessage.messageID = EXTRACT_MESSAGE_ID(messages[i].addr);
-                recievedMessage.dataLen = messages[i].numBytes;
-                for(int j = 0; j<recievedMessage.dataLen; j++)
-                {
-                    recievedMessage.data[j] = messages[i].data[j];
-                }
+    Message receivedMessage;
+    bool newMessage = getMessage(&receivedMessage);
+    while(newMessage)
+    {
+        matchMessage(receivedMessage);
+        newMessage = getMessage(&receivedMessage);
+    }
+}
 
-                matchMessage(recievedMessage);
-            }
-        }
+bool getMessage(Message* receivedMessage)
+{
+    CANMessage message;
+    bool newMessage = CANGetMessage(&message);
+    if (newMessage)
+    {
+        receivedMessage->deviceID = EXTRACT_DEVICE_ID(message.addr);
+        receivedMessage->messageID = EXTRACT_MESSAGE_ID(message.addr);
+        receivedMessage->dataLen = message.numBytes;
+        memcpy(receivedMessage->data, message.data, message.numBytes);
+    }
+    return newMessage;
 }
 
 void sendMessage(unsigned char messageID, char * data, int dataLen)
@@ -94,16 +104,7 @@ void sendMessage(unsigned char messageID, char * data, int dataLen)
 
     //this is internal, and sets the priority of the CAN transmission. Does not affect the message in any way
     message.priority = 3;
-
-    /*
-    printf("addr: 0x%x\r\n", message.addr);
-    printf("numBytes: 0x%x\r\n", message.numBytes);
-    for (int i = 0; i < dataLen; i++)
-    {
-        printf("Byte %d: 0x%x\r\n", i, message.data[i]);
-    }
-    */
-    //__delay_ms(10);
+    
     CANPut(message);
 }
 
@@ -188,6 +189,25 @@ void messageMatchDemo()
     printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
     while(1)
     {
-        getMessage();
+        receiveMessages();
+    }
+}
+
+void getMessagePollingDemo()
+{
+    TRISB0 = 0;
+    Message receivedMessage;
+    bool newMessage = getMessage(&receivedMessage);
+    if (newMessage)
+    {
+        //just reply with it for now
+        sendMessage(receivedMessage.messageID, receivedMessage.data, receivedMessage.dataLen);
+
+        //just run some more tests
+        if (receivedMessage.messageID == GTW_UPDATE_CHECKSUM)
+        {
+            //Toggle RB0 on if we get this specific message
+            LATBbits.LATB0 = !LATBbits.LATB0;
+        }
     }
 }
