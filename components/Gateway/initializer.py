@@ -1,15 +1,11 @@
 #!/usr/bin/env python
 
+import can
 import cHeaderParser
 import datetime
-import socket
-import struct
 import sys
 import threading
 
-# CAN frame packing/unpacking (see `struct can_frame` in <linux/can.h>)
-# https://docs.python.org/2/library/struct.html#format-characters
-CAN_FRAME_FMT = "=IB3x8s"
 # BMS_1 Device ID
 BMS_1 = 0x6
 # Cell_01 Message ID
@@ -23,26 +19,6 @@ LOG_NAME = "log.csv"
 data_buffer = []
 # Row count for the data buffer
 rows = 0
-
-def build_message(msgId):
-    """
-    CAN message contains 11 bit ID, 4 bit data length code, 8 bytes data
-    """
-    can_id = ['0'] * 11
-    bin_msg_id_list = [str(x) for x in bin(msgId)[2:]]
-    can_id[10-len(bin_msg_id_list):] = bin_msg_id_list
-    can_id[3] = '1'
-    result = "".join(can_id)
-    return build_can_frame(result, b'\x01')
-
-def build_can_frame(can_id, data):
-    can_dlc = len(data)
-#    data = data.ljust(8, b'\x01\x02\x03\x04\x05')
-    return struct.pack(CAN_FRAME_FMT, can_id, can_dlc, data)
-
-def dissect_can_frame(frame):
-    can_id, can_dlc, data = struct.unpack(CAN_FRAME_FMT, frame)
-    return (can_id, can_dlc, data[:can_dlc])
 
 def store_message(line, buffer, rows):
     """
@@ -73,10 +49,15 @@ def flush_buffer(buffer):
         file.write(line + "\n")
     file.close()
 
+can_interface = None
+if len(sys.argv) == 2:
+    can_interface = sys.argv[1]
+else:
+    can_interface =  can.DEFAULT_CAN_IFACE
+    print('CAN device name (can0, slcan0, etc.) not provided, default is %s' %
+        can_interface)
 
-# create a raw socket and bind it to the given CAN interface
-s = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
-s.bind((sys.argv[1],))
+driver = CanDriver(can_interface)
 
 # Parse C Header to get message dictionary
 devToHex, hexToDev, msgToHex, hexToMsg = cHeaderParser.parse('../../shared/CANInterface/CANMessages.h')
@@ -85,9 +66,9 @@ devToHex, hexToDev, msgToHex, hexToMsg = cHeaderParser.parse('../../shared/CANIn
 line = ["timestamp", "devId", "msgId", "data"]
 while True:
     print('Waiting for next device message')
-    cf, addr = s.recvfrom(16)
+    cf, addr = driver.sock.recvfrom(16)
     print("Received frame: {0} from address: {1}".format(cf, addr))
-    can_id, can_dlc, data = dissect_can_frame(cf)
+    can_id, can_dlc, data = can.dissect_can_frame(cf)
     print("CAN_Id_hex: {0}".format(hex(can_id)))
     devId = can_id
     devId = devId >> 7
