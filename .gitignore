@@ -16,6 +16,7 @@ funclist
 *.sym
 *.p1*
 *.pre
+*.pyc
 
 #ignore makefile extras
 *.properties
