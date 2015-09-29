@@ -1,24 +1,45 @@
+import abc
 import shutil
 import socket
 import sys
+import queue
 
-fpath = 'log.txt'
+class Logger:
+	"""
+	Interface for a logger class. Provides one method called log_message() that
+	stores a CAN message.
+	"""
+	__metaclass__ = abc.ABCMeta
 
-def storeToFlash(sdfname):
-	sdfname = '/media/card/' + sdfname
-	shutil.copy(fpath, sdfname)
-	return
+	def __init__(self):
+		self.messages = queue.Queue()
 
-def initLogger(fpath,s)
-	print("Intializing Logger")
-	global fname = argv[1]
-	return
+	@abc.abstractmethod
+	def log_message(self, message):
+		pass
 
-def send(s, msg):
-	print("sending")
-	return s.send(msg)
+class LocalLogger(Logger):
+	"""
+	Implementation of Logger that stores messages on disk locally.
+	"""
 
-def receive(s, buf_size):
-	print("receiving")
-	msg, addr = s.recvfrom(buf_size)
-	return msg, addr
+	def __init__(self, filename):
+		self.f = open(filename, "w")
+		super().__init__()
+
+	def log_message(self, message):
+		timestamp = str(datetime.datetime.now())
+		line = timestamp + "," + message
+		self.f.write(line + "\n")
+
+
+class NetworkLogger(Logger):
+	"""
+	Implementation of Logger that sends messages to a server.
+	"""
+
+	def __init__(self):
+		super().__init__()
+
+	def log_message(self, message):
+		pass

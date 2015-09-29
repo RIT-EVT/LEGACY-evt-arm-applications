@@ -10,6 +10,7 @@ import sys
 
 import can_driver
 import cHeaderParser
+import logger
 
 from collections import defaultdict
 
@@ -142,6 +143,17 @@ def request_transmit_data(can, gtw_device_id, msg_dict):
     can_id = can_driver.build_can_id(gtw_device_id, message_id)
     can.send(can_id)
 
+def poll_can(can, inv_dev_dict, inv_msg_dict):
+    can.sock.settimeout(None)
+    local_logger = logger.LocalLogger("./log.csv")
+    while True:
+        can_id, _, data = can.receive()
+        device_id, message_id = can_driver.dissect_can_id(can_id)
+        device = inv_dev_dict[device_id]
+        message_name = inv_msg_dict[message_id]
+        message = "%s,%s,%s" % (device, message_name, list(data))
+        local_logger.log_message(message)
+
 def main():
     header_parser = cHeaderParser.CHeaderParser()
     (
@@ -152,6 +164,7 @@ def main():
     ) = header_parser.parse(CAN_MESSAGES_HEADER_PATH)
     can = init_can()
     init_bus(can, dev_dict, msg_dict)
+    poll_can(can, inv_dev_dict, inv_msg_dict)
     return 0
 
 if __name__ == '__main__':
