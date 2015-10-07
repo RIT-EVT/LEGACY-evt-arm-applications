@@ -18,6 +18,7 @@
 #define FREQ_1                      1
 #define FREQ_2                      500 //millisecond value
 #define MESSAGE_FREQ                1000 //ms value
+#define BMS_FREQ                    10 //ms value for time between running BMS algorithm
 
 void inittimer();
 

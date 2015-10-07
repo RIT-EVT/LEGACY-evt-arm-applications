@@ -17,11 +17,13 @@ void SPIInit()
 
 void SPIWrite(unsigned char * data_out, unsigned int data_len)
 {
+#if (SPI_EN)
     int i;
     for(i = 0; i < data_len; i++)
     {
         WriteSPI(data_out[i]);
     }
+#endif
 }
 
 void SPIRead(unsigned char * data_in, unsigned int data_len)

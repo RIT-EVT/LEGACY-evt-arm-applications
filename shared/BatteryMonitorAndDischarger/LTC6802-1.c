@@ -151,12 +151,12 @@ void LTCDemo(){
     unsigned short dcc = 1;
 
     //demo writeConfig to discharge cells
-    for (int i = 0; i < NUM_CELLS; i++){
+    for (int i = 0; i < CELL_COUNT; i++){
         writeConfig(dcc);
         dcc = dcc << 1;
         __delay_ms(20);
     }
-    for (int i = 0; i < NUM_CELLS; i++){
+    for (int i = 0; i < CELL_COUNT; i++){
         dcc = dcc >> 1;
         writeConfig(dcc);
         __delay_ms(20);

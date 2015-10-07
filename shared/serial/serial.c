@@ -27,6 +27,7 @@ void serialInit(int channel)
     // Configure UART
     const unsigned int SPBRG = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
     OpenUSART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG, channel);
+    printf("UART is initialized. Welcome to the EVT BMS \r\n");
 }
 
 void serialDemo(int channel)
@@ -96,8 +97,10 @@ void bootloaderTest(int channel)
 ***********************************************************************************/
 void putch(unsigned char byte)
 {
+#if (UART_EN)
     while(BusyUSART(1)); // wait for the clear to send
     WriteUSART(byte, 1);
+#endif
 }
 
 
