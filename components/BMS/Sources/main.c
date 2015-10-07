@@ -17,59 +17,45 @@
 #include "CANInterface.h"
 #include "interrupts.h"
 
+void init();
+
 void main(void)
 {
-    //inits
-    //int channels[8];
-    //int len;
-    //serialInit(1); // Initializes serial to the baud rate specified by USART_BAUDRATE
-    //SPIInit();
-    CANInterfaceInit();
-    
-    //inittimer();
-    //initInterrupts();
-
-    //initPortA0();
-    //initAD();
-
-    //Demos that show the hardware that we currently have working
-    //Comment out the ones you don't want
-
-    //LED Demo
-    //LEDDemo();
-
-    //Serial Demo
-   /*/ serialInit(); // Initializes serial to the baud rate specified by USART_BAUDRATE
-    initPortA0();
-    initAD();
-    lm35Demo();
-    serialDemo(); // A demo of uart. infinitely Blocking.*/
-    //inittimer();
-    //lm35Demo();
-    //serialDemo(1); // A demo of uart. infinitely Blocking.
-
-    //len = 8;
-    //int channels[8] = {0,1,2,3,4,8,9,10};
-    //printf("ADC Demo has BEGUN\n\r");
-    //initAD(channels, len);
+    /* Call all initialization functions */
+    init();
 
     //Main program loop
     while(1)
     {
-        getMessagePollingDemo();
-        //interruptHandler();
-        //printf("starting shit\n\r");
-        //CANPackMessageDemo();
-        //__delay_ms(1);
-        //bootloaderTest();
-        //CANRXDemo();
-        //CANTXDemo();
-        //ADCDemo(channels, len);
-        //lm35Demo();
-        //serialDemo(2);
+        //run the interrupt handler
+        interruptHandler();
+        //getMessagePollingDemo();
+        //messageMatchDemo();
 
-        //printf("This is a test derek \r\n");
-        //ADSDemo(); //infinitely blocking
-        //messageMatchDemo(); //infinitely Blocking
     }
+}
+
+void init()
+{
+    /* For now, UART can only be on if SPI is NOT on. See config.h for the SPI checking logic*/
+#if (UART_EN)
+    serialInit(1);
+#endif
+
+#if (SPI_EN)
+    //initialize SPI, the LTC chip needs no initialization other than SPI being on
+    SPIInit();
+#endif
+
+#if (CAN_EN)
+    //initialize the CAN interface
+    CANInterfaceInit();
+#endif
+
+    //turn the timer on
+    inittimer();
+
+    //enable interrupts
+    initInterrupts();
+    
 }

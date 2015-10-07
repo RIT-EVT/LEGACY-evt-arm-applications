@@ -54,6 +54,7 @@ void interruptHandler()
 {
     if (interruptFlag > 0)
     {
+        printf("--- in interrupt handler --- \r\n");
         interruptFlag--; //decrement interruptFlag
         
         //Timer4 overflow flag

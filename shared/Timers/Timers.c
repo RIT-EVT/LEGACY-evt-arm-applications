@@ -33,6 +33,11 @@ void ISR_TMR4IF()
         //do something every FREQ_2
     //}
 
+    if ( ! (t4_interrupts % BMS_FREQ ) ){ //etc
+        //Run the BMS algorithm every BMS_freq
+        runBalance();
+    }
+
     if ( ! (t4_interrupts % MESSAGE_FREQ ) ){ //etc
         //Transmit a message every Message_freq
         transmitCells();

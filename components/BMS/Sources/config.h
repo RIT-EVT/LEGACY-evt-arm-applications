@@ -10,6 +10,49 @@
 
 #include <stdbool.h>
 
+
+/* Comms Enables ==================================== */
+/* Enable prints and debugging over UART*/
+#define __UART_EN (1)
+
+#define SPI_EN (1)
+#define CAN_EN (1)
+
+/* For now, UART can only be on if SPI is NOT on*/
+#define UART_EN (__UART_EN && !SPI_EN)
+/* ================================================== */
+
+
+/* Debug Enables ====================================== */
+/* Enable ADC debug print statements */
+#define ADC_DEBUG (0)
+
+/* Enable CAN message print statements */
+#define MESSAGE_DEBUG (1)
+
+/* Enable CAN Driver debug print statements */
+#define CAN_DEBUG (0)
+/*====================================================== */
+
+//JOSH JONES: Tune here:
+#define DISCHARGE_TIME_MS (45000)// Time (in milisec) a cell should discharge for.
+#define THRESHOLD_MV (2)       // Threshold above lowest cell voltage (in mV) that a cell starts discharging at.
+
+
+//Defines for Battery monitoring chip
+#define CELL_COUNT (12)         // //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
+#define NUM_BOARDS (1)
+
+#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
+#define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
+
+#define LTC_DEBUG (0)
+#define DEBUG_BMS_CAN (0)
+
+#define LTC6802DASH1 (1)
+//end Battery Monitoring chip
+
+
 //HIGH LOW defines
 #define HIGH (1)
 #define LOW (0)
@@ -18,14 +61,14 @@
 #define USART_BAUDRATE (9600)   // Desired BaudRate
 #define FREQUENCY (8000000)     // 8Mhz OSC
 #define _XTAL_FREQ FREQUENCY    // Needed for __delay_ms()/__delay_us() to work
+
+// Derek: I think James put these in for his unit testing of the BMS
 #define SYSTEM_CLOCK_SCALE (256)// Incremenet system clock once for this many CPU ticks
-#define DISCHARGE_TIME_MS (10000)// Time (in milisec) a cell should discharge for.
 #define CYCLE_TIME_MS (50)      // Time (in milisec) each balancing cycle should take.
-#define THRESHOLD_MV (30)       // Threshold above lowest cell voltage (in mV) that a cell starts discharging at.
-#define CELL_COUNT (12)         // Number of battery cells
 
 #define TICK_TO_MS (1000.0f * SYSTEM_CLOCK_SCALE / FREQUENCY) // Conversion from Ticks to seconds
 #define DISCHARGE_TIME_TICK (DISCHARGE_TIME_MS / TICK_TO_MS) // Convert dischage time from ms to ticks at compile time.
+
 //defines for SPI
 //SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
 #define SPI_FOSC_8    0b00001010
@@ -39,25 +82,9 @@
 #define SPI_ADC1 (2)
 #define SPI_ADC2 (3)
 
-//Defines for Battery monitoring chip
-#define LTC_DEBUG (0)
-
-#define LTC6802DASH1 (1)
-#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
-#define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
-#define NUM_BOARDS (1)
-#define NUM_CELLS (12) //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
-//end Battery Monitoring chip
-
 //CAN Constants
 #define MAX_NUM_BYTES 8
-#define CAN_DEBUG (0)
-
-//defines for the ADC
-#define ADC_DEBUG (0)
-
-//defines for the CAN message Interface
-#define MESSAGE_DEBUG (0)
+#define ALT_CAN_PINS (0)
 
 // PIC18F25K80 Configuration Bit Settings
 
@@ -94,8 +121,13 @@
 #pragma config WDTPS = 1048576  // Watchdog Postscaler (1:1048576)
 
 // CONFIG3H
+
+#if (ALT_CAN_PINS)
+#pragma config CANMX = PORTC    // ECAN Mux bit (ECAN TX and RX pins are located on RC6 and RC7, respectively)
+#else
 #pragma config CANMX = PORTB    // ECAN Mux bit (ECAN TX and RX pins are located on RB2 and RB3, respectively)
-//#pragma config CANMX = PORTC    // ECAN Mux bit (ECAN TX and RX pins are located on RC6 and RC7, respectively)
+#endif
+
 #pragma config MSSPMSK = MSK7   // MSSP address masking (7 Bit address masking mode)
 #pragma config MCLRE = ON       // Master Clear Enable (MCLR Enabled, RE3 Disabled)
 
