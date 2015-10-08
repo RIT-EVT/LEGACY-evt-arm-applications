@@ -2,14 +2,14 @@
 
 """
 This is the main entry file for the Gateway. It performs all initialization
-required and begins the program loop.
+required and begins the application.
 """
 
 import os
 import sys
 
 import can_driver
-import cHeaderParser
+import c_header_parser
 import logger
 
 from collections import defaultdict
@@ -33,27 +33,27 @@ DATA_TYPE_MSG = "DATA_TYPE"
 def init_can():
     return can_driver.CanDriver()
 
-def init_bus(can, dev_dict, msg_dict):
+def init_bus(can, header):
     """
     https://wiki.rit.edu/display/EVT/CAN+Bus#CANBus-Exampleflow:
     """
     # TODO move these to separate file, either bus_initializer or bus_master, or both
 
-    gtw_device_id = dev_dict[GTW_DEV]
+    gtw_device_id = header.get_device_id[GTW_DEV]
 
     # Request name and firmware version of devices on bus.
     (
         device_names,
         device_versions
-    ) = request_name_firmware_version(can, gtw_device_id, msg_dict)
+    ) = request_name_firmware_version(can, gtw_device_id, header)
 
     # Request name and units of data of devices on bus.
-    device_data_types = request_data_types(can, gtw_device_id, msg_dict)
+    device_data_types = request_data_types(can, gtw_device_id, header)
 
     # Tell devices they can start transmitting.
-    request_transmit_data(can, gtw_device_id, msg_dict)
+    request_transmit_data(can, gtw_device_id, header)
 
-def request_name_firmware_version(can, gtw_device_id, msg_dict):
+def request_name_firmware_version(can, gtw_device_id, header):
     """
     Sends a request for device names and firmware versions and waits for the
     responses from every device on the bus.
@@ -64,9 +64,9 @@ def request_name_firmware_version(can, gtw_device_id, msg_dict):
     device_names = {}
     device_versions = {}
 
-    message_id = msg_dict[REQUEST_NAME_FIRMWARE_VERSION_MSG]
-    version_id = msg_dict[FIRMWARE_VERSION_MSG]
-    name_id = msg_dict[NAME_MSG]
+    message_id = header.get_message_id(REQUEST_NAME_FIRMWARE_VERSION_MSG)
+    version_id = header.get_message_id(FIRMWARE_VERSION_MSG)
+    name_id = header.get_message_id(NAME_MSG)
 
     can_id = can_driver.build_can_id(gtw_device_id, message_id)
     can.send(can_id)
@@ -92,7 +92,7 @@ def request_name_firmware_version(can, gtw_device_id, msg_dict):
 
     return device_names, device_versions
 
-def request_data_types(can, gtw_device_id, msg_dict):
+def request_data_types(can, gtw_device_id, header):
     """
     Sends a request for device data types and waits for the responses from every
     device on the bus. Data types include name and unit for each position.
@@ -101,8 +101,8 @@ def request_data_types(can, gtw_device_id, msg_dict):
     """
     device_data_types = defaultdict(dict)
 
-    message_id = msg_dict[REQUEST_DEVICE_DATA_TYPES_MSG]
-    data_type_id = msg_dict[DATA_TYPE_MSG]
+    message_id = header.get_message_id(REQUEST_DEVICE_DATA_TYPES_MSG)
+    data_type_id = header.get_message_id(DATA_TYPE_MSG)
 
     can_id = can_driver.build_can_id(gtw_device_id, message_id)
     can.send(can_id)
@@ -134,37 +134,32 @@ def request_data_types(can, gtw_device_id, msg_dict):
 
     return device_data_types
 
-def request_transmit_data(can, gtw_device_id, msg_dict):
+def request_transmit_data(can, gtw_device_id, header):
     """
     Send a message telling all devices to begin transmitting their data.
     """
-    message_id = msg_dict[REQUEST_TRANSMIT_DATA_MSG]
+    message_id = header.get_message_id(REQUEST_TRANSMIT_DATA_MSG)
 
     can_id = can_driver.build_can_id(gtw_device_id, message_id)
     can.send(can_id)
 
-def poll_can(can, inv_dev_dict, inv_msg_dict):
+def poll_can(can, header):
     can.sock.settimeout(None)
     local_logger = logger.LocalLogger("./log.csv")
     while True:
         can_id, _, data = can.receive()
         device_id, message_id = can_driver.dissect_can_id(can_id)
-        device = inv_dev_dict[device_id]
-        message_name = inv_msg_dict[message_id]
-        message = "%s,%s,%s" % (device, message_name, list(data))
+        device_name = header.get_device_name(device_id)
+        message_name = header.get_message_name(message_id)
+        message = "%s,%s,%s" % (device_name, message_name, list(data))
         local_logger.log_message(message)
 
 def main():
-    header_parser = cHeaderParser.CHeaderParser()
-    (
-        dev_dict,
-        inv_dev_dict,
-        msg_dict,
-        inv_msg_dict,
-    ) = header_parser.parse(CAN_MESSAGES_HEADER_PATH)
+    header = c_header_parser.CHeaderParser()
+    header.parse(CAN_MESSAGES_HEADER_PATH)
     can = init_can()
-    init_bus(can, dev_dict, msg_dict)
-    poll_can(can, inv_dev_dict, inv_msg_dict)
+    init_bus(can, header)
+    poll_can(can, header)
     return 0
 
 if __name__ == '__main__':

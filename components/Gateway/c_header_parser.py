@@ -7,7 +7,7 @@ END_DEV_ID_PATTERN = "^//end DEVIDs"
 # Regex pattern to find #define macros
 DEFINE_MACRO_PATTERN = "^#define\s+([A-Z0-9_]+)\s+([a-zA-Z0-9_]+)"
 
-class CHeaderParser:
+class CHeader:
 
     def __init__(self):
         self.reset()
@@ -31,23 +31,30 @@ class CHeaderParser:
                 if match:
                     _, name, value = match.group().split()
                     if dev_id_section:
-                        self.dev_dict[name] = int(value, 16);
+                        self.dev_name_to_id[name] = int(value, 16);
                     else:
-                        self.msg_dict[name] = int(value, 16);
+                        self.msg_name_to_id[name] = int(value, 16);
 
-        self.inv_dev_dict = {v: k for k, v in self.dev_dict.items()}
-        self.inv_msg_dict = {v: k for k, v in self.msg_dict.items()}
+        self.dev_id_to_name = {v: k for k, v in self.dev_name_to_id.items()}
+        self.msg_id_to_name = {v: k for k, v in self.msg_name_to_id.items()}
 
-        return self.get_results()
+    def get_device_id(name):
+        return self.dev_name_to_id[name]
+
+    def get_device_name(number):
+        return self.dev_id_to_name[number]
+
+    def get_message_id(name):
+        return self.msg_name_to_id[name]
+
+    def get_message_name(number):
+        return self.msg_id_to_name[number]
 
     def reset(self):
-        self.dev_dict = {}
-        self.msg_dict = {}
-        self.inv_dev_dict = {}
-        self.inv_msg_dict = {}
-
-    def get_results(self):
-        return self.dev_dict, self.inv_dev_dict, self.msg_dict, self.inv_msg_dict
+        self.dev_name_to_id = {}
+        self.msg_name_to_id = {}
+        self.dev_id_to_name = {}
+        self.msg_id_to_name = {}
 
 
 def main():
@@ -61,13 +68,13 @@ def main():
     parser = CHeaderParser()
     parser.parse(header_filename)
 
-    for k,v in parser.dev_dict.items():
+    for k,v in parser.dev_name_to_id.items():
         print(k, v)
-    for k,v in parser.msg_dict.items():
+    for k,v in parser.msg_name_to_id.items():
         print(k, v)
-    for k,v in parser.inv_dev_dict.items():
+    for k,v in parser.dev_id_to_name.items():
         print(k, v)
-    for k,v in parser.inv_msg_dict.items():
+    for k,v in parser.msg_id_to_name.items():
         print(k, v)
 
 if __name__ == "__main__":
