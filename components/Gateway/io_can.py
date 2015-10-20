@@ -5,8 +5,6 @@ import socket
 import struct
 import sys
 
-#from encoder import convert_to_bytes
-
 # Hardware CAN interface defaults to can0
 DEFAULT_CAN_IFACE = "can0"
 
@@ -20,12 +18,7 @@ DEFAULT_SOCKET_TIMEOUT = 1
 # https://docs.python.org/3/library/struct.html#format-characters
 CAN_FRAME_FMT = "=IB3x8s"
 
-# 11 bit CAN ID field composed of 4 bit Device ID and 7 bit Message ID
-CAN_ID_BITS = 11
-DEVICE_ID_BITS = 4
-MESSAGE_ID_BITS = 7
-
-class CanDriver:
+class IOCan:
     """
     Abstracts away the IO layer of CAN on the BeagleBone Black.
     Currently this only supports the standard frame format (11 bit ID).
@@ -84,41 +77,6 @@ def dissect_can_frame(frame):
     can_id, can_dlc, data = struct.unpack(CAN_FRAME_FMT, frame)
     return (can_id, can_dlc, data[:can_dlc])
 
-def build_can_id(dev_id, msg_id):
-    """
-    Merges our 4 bit device ID with the 7 bit message ID to create an 11 bit ID.
-
-    Returns a number equal to the 11 bit binary string.
-    """
-    dev_id_bin_str = bin(dev_id)[2:]
-    msg_id_bin_str = bin(msg_id)[2:]
-    msg_id_bin_str = msg_id_bin_str.zfill(MESSAGE_ID_BITS)
-    combined_str = dev_id_bin_str + msg_id_bin_str
-
-    can_id = int(combined_str, 2)
-    return can_id
-
-def dissect_can_id(can_id):
-    """
-    Splits an 11 bit CAN ID into a 4 bit device ID and 7 bit message ID.
-
-    Returns tuple of 4 bit device ID and 7 bit message ID as numbers.
-    """
-    if isinstance(can_id, int):
-        can_id_str = bin(can_id)[2:]
-    elif can_id.startswith("0b"):
-        can_id_str = can_id[2:]
-    else:
-        can_id_str = can_id
-
-    can_id_str = can_id_str.zfill(CAN_ID_BITS)
-
-    dev_id_str = can_id_str[:4]
-    msg_id_str = can_id_str[4:]
-    dev_id = int(dev_id_str, 2)
-    msg_id = int(msg_id_str, 2)
-
-    return dev_id, msg_id
 
 def main():
     """
@@ -132,7 +90,7 @@ def main():
         print('CAN device name (can0, slcan0, etc.) not provided, default is %s' %
             DEFAULT_CAN_IFACE)
 
-    can = CanDriver(can_interface, timeout = None)
+    can = IOCan(can_interface, timeout = None)
 
     while True:
         print('Waiting to receive CAN frame')

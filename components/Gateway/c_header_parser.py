@@ -38,16 +38,16 @@ class CHeader:
         self.dev_id_to_name = {v: k for k, v in self.dev_name_to_id.items()}
         self.msg_id_to_name = {v: k for k, v in self.msg_name_to_id.items()}
 
-    def get_device_id(name):
+    def get_device_id(self, name):
         return self.dev_name_to_id[name]
 
-    def get_device_name(number):
+    def get_device_name(self, number):
         return self.dev_id_to_name[number]
 
-    def get_message_id(name):
+    def get_message_id(self, name):
         return self.msg_name_to_id[name]
 
-    def get_message_name(number):
+    def get_message_name(self, number):
         return self.msg_id_to_name[number]
 
     def reset(self):
@@ -65,7 +65,7 @@ def main():
         header_filename = "../../shared/CANInterface/CANMessages.h"
         print('Header file not provided, default is %s' % header_filename)
 
-    parser = CHeaderParser()
+    parser = CHeader()
     parser.parse(header_filename)
 
     for k,v in parser.dev_name_to_id.items():
