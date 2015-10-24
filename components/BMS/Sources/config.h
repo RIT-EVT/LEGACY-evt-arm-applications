@@ -13,10 +13,10 @@
 
 /* Comms Enables ==================================== */
 /* Enable prints and debugging over UART*/
-#define __UART_EN (1)
+#define __UART_EN (0)
 
 #define SPI_EN (1)
-#define CAN_EN (1)
+#define CAN_EN (0)
 
 /* For now, UART can only be on if SPI is NOT on*/
 #define UART_EN (__UART_EN && !SPI_EN)
@@ -47,7 +47,7 @@
 
 
 //Defines for Battery monitoring chip
-#define CELL_COUNT (12)         // //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
+#define CELL_COUNT (24)         // //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
 #define NUM_BOARDS (1)
 
 #define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags

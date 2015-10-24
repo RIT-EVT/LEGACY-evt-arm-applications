@@ -89,7 +89,7 @@ void readTemp(temperature_Array Temperatures);
 * @param      : dcc: a short with a binary representation of the cells to be discharged
 * @return     : None
 ***********************************************************************************/
-void writeConfig(short dcc);
+void writeConfig(long dcc);
 
 /***********************************************************************************
 * Name        : LTCDemo
@@ -103,6 +103,7 @@ void LTCDemo();
 
 /******************************Internal Functions***************************************/
 void writeCommand(unsigned char command, unsigned char * data, int length);
+void writeCommand2(unsigned char command, unsigned char * data, int length);
 void readCommand(unsigned char command, unsigned char * data_return, unsigned int length);
 void writePollCommand(unsigned char command);
 void startADConversion();

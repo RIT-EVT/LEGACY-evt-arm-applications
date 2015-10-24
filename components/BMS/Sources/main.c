@@ -28,7 +28,8 @@ void main(void)
     while(1)
     {
         //run the interrupt handler
-        interruptHandler();
+        //interruptHandler();
+        LTCDemo();
         //getMessagePollingDemo();
         //messageMatchDemo();
 
@@ -53,9 +54,9 @@ void init()
 #endif
 
     //turn the timer on
-    inittimer();
+    //inittimer();
 
     //enable interrupts
-    initInterrupts();
+    //initInterrupts();
     
 }
