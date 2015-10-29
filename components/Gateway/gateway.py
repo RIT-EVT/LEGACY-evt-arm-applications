@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 """
 This is the main entry file for the Gateway. It performs all initialization
@@ -36,6 +36,8 @@ def init_bus(can, header):
 
     # Tell devices they can start transmitting.
     request_transmit_data(can, header)
+
+    print(device_names, device_versions, device_data_types)
 
 def request_name_firmware_version(can, header):
     """
@@ -130,6 +132,7 @@ def poll_can(can, header):
         device_name = header.get_device_name(device_id)
         message_name = header.get_message_name(message_id)
         message = "%s,%s,%s" % (device_name, message_name, list(data))
+        print(message)
         local_logger.log_message(message)
 
 def main():
