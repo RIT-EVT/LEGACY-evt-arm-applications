@@ -44,7 +44,9 @@ void readTemp(temperature_Array Temperatures)
 void writeConfig(long dcc){
     unsigned char configuration[CONFIG_ARR_SIZE];
     unsigned char configuration2[CONFIG_ARR_SIZE];
-    
+    unsigned char dccArray[NUM_BOARDS*2];
+
+
     configuration[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
     configuration[1] = (char)(0x0);
     configuration[2] = (char)(0x0);
@@ -59,25 +61,40 @@ void writeConfig(long dcc){
     configuration2[4] = UNDER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
     configuration2[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
 
-    if (dcc < 4096)
+
+//    configuration[1] = (unsigned char)(dcc & 0x00FF);
+//    configuration[2] = (unsigned char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
+
+
+    for (unsigned int i = 0; i < (NUM_BOARDS*2); i+=2)
     {
-        //configuration[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
-        configuration[1] = (char)(dcc & 0x00FF);
-        configuration[2] = (char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
-        //configuration[3] = (char)((MCI>>4) & 0x00FF);
-        //configuration[4] = UNDER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
-        //configuration[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
-    }
-    else
-    {
+        dccArray[i] = (unsigned char)(dcc & 0x00FF);
+        dccArray[i+1] = (unsigned char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
         dcc = dcc >> 12;
-        //configuration2[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
-        configuration2[1] = (char)(dcc & 0x00FF);
-        configuration2[2] = (char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
-        //configuration2[3] = (char)((MCI>>4) & 0x00FF);
-        //configuration2[4] = UNDER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
-        //configuration2[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
     }
+
+
+    //configuration[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
+    configuration[1] = dccArray[0];
+    configuration[2] = dccArray[1];
+
+    //configuration[1] = (unsigned char)(dcc & 0x00FF);
+    //configuration[2] = (unsigned char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
+
+    //configuration[3] = (char)((MCI>>4) & 0x00FF);
+    //configuration[4] = UNDER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
+    //configuration[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
+
+//    dcc = dcc >> 12;
+    //configuration2[0] = GPIO_2 | GPIO_1 | LEVEL_POLL_MODE | CELL_10 | CDC;
+    configuration2[1] = dccArray[2];
+    configuration2[2] = dccArray[3];
+
+//    configuration2[1] = (unsigned char)(dcc & 0x00FF);
+//    configuration2[2] = (unsigned char)(((dcc & 0x0F00)>>8) | ((MCI<<4)& 0x00F0));
+    //configuration2[3] = (char)((MCI>>4) & 0x00FF);
+    //configuration2[4] = UNDER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
+    //configuration2[5] = OVER_VOLTAGE/24; //This is according to an algorithm shown in page 26 of the datasheet
 
 
     setCS(LOW, SPI_LINEAR); // Toggle CS low

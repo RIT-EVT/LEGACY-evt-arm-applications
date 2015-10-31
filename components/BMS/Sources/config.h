@@ -48,7 +48,7 @@
 
 //Defines for Battery monitoring chip
 #define CELL_COUNT (24)         // //number of cells we are monitoring. This should be a total value (needs to be confirmed, may need to handle on a per-board basis)
-#define NUM_BOARDS (1)
+#define NUM_BOARDS (2)
 
 #define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
 #define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
