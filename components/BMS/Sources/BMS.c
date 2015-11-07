@@ -80,5 +80,5 @@ void runBalance()
     }
 
     //write the new dcc to the LTC to begin discharging
-    void writeConfig(short dcc);
+    writeConfig(dcc);
 }

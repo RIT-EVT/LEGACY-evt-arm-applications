@@ -34,7 +34,7 @@
 #define ADC_DEBUG (0)
 
 /* Enable CAN message print statements */
-#define MESSAGE_DEBUG (1)
+#define MESSAGE_DEBUG (0)
 
 /* Enable CAN Driver debug print statements */
 #define CAN_DEBUG (0)
