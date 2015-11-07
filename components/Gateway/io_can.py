@@ -5,6 +5,8 @@ import socket
 import struct
 import sys
 
+from can_message import CANMessage
+
 # Hardware CAN interface defaults to can0
 DEFAULT_CAN_IFACE = "can0"
 
@@ -25,8 +27,8 @@ class IOCan:
     """
 
     def __init__(self,
-        iface=DEFAULT_CAN_IFACE,
-        sock=None,
+        iface = DEFAULT_CAN_IFACE,
+        sock = None,
         timeout = DEFAULT_SOCKET_TIMEOUT,
     ):
         """
@@ -40,26 +42,52 @@ class IOCan:
 
         self.sock.settimeout(timeout)
 
-    def send(self, id, data = 0):
+    def send(self, message):
         """
         Construct a CAN frame out of the id and data and send it.
         """
-        #TODO ensure that all data has been sent and redeliver if not (see https://docs.python.org/2/howto/sockets.html#socket-howto)
-        #  or use sendall but that doesn't let us know how much was sent on error
-        bytes_sent = self.sock.send(build_can_frame(id, data))
+        #TODO ensure that all data has been sent and redeliver if not
+        # (see https://docs.python.org/2/howto/sockets.html#socket-howto)
+        # or use sendall but that doesn't let us know how much was sent on error
+        can_frame = build_can_frame(message.can_id, message.data)
+        bytes_sent = self.sock.send(can_frame)
 
-    def receive(self, bufsize=DEFAULT_RECV_BUFSIZE):
+    def receive(self,
+        bufsize = DEFAULT_RECV_BUFSIZE,
+        timeout = None,
+    ):
         """
-        Blocks execution until a message is received over the CAN interface.
-        This message is then dissected into its id, data length, and data.
-        If the socket's timeout is set then it won't block longer than that.
+        Block execution until a message is received over the CAN interface. This
+        message is then dissected into its id, data length, and data, and
+        returned as a message object.
+
+        If the socket's timeout is set then it won't block longer than that. An
+        optional timeout can be given that will only apply to a single call.
         """
-        cf = self.sock.recv(bufsize)
+
+        original_timeout = self.get_timeout()
+        if timeout and timeout != original_timeout:
+            self.set_timeout(timeout)
+
+        can_frame = self.sock.recv(bufsize)
+
+        self.set_timeout(original_timeout)
         # TODO test for can frame receiving nothing, meaning other end closed
         # TODO wrap socket timeout with a custom one
         # that also includes receiving nothing; maybe called receive_failed
-        can_id, can_dlc, data = dissect_can_frame(cf)
-        return (can_id, can_dlc, data)
+        can_id, can_dlc, data = dissect_can_frame(can_frame)
+        message = CANMessage(can_id, data)
+
+        return message
+
+    def set_timeout(self, timeout):
+        """
+        Time in seconds. Zero is non-blocking, None is permanently blocking.
+        """
+        self.sock.settimeout(timeout)
+
+    def get_timeout(self):
+        return self.sock.gettimeout()
 
 
 def build_can_frame(can_id, data):
@@ -105,16 +133,6 @@ def main():
         print('message id: %s; hex: %s' % (msgId, hex(msgId)))
         print('data length: %s; hex: %s' % (can_dlc, hex(can_dlc)))
         print('data: %s; decimal: %s' % (data, list(data)))
-
-        # Parse C Header to get msg dictionary
-        # import cHeaderParser
-        # devToHex, hexToDev, msgToHex, hexToMsg = cHeaderParser.parse(
-        #     '../../shared/CANInterface/CANMessages.h')
-        #
-        # plainTextDev = hexToDev[devId]
-        # plainTextMsg = hexToMsg[msgId]
-        # print('Received: %s from %s', plainTextMsg, plainTextDev)
-        # print('Received: can_id=%x, can_dlc=%x, data=%s' % dissect_can_frame(cf))
 
         try:
             print('Forwarding received CAN frame')

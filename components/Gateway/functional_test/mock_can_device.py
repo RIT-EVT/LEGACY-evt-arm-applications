@@ -18,8 +18,9 @@ PARENT_FOLDER = os.path.join(
 )
 sys.path.append(PARENT_FOLDER)
 
-import dev_can
+import io_can
 import c_header_parser
+import can_message
 
 from message_constants import *
 
@@ -30,24 +31,24 @@ MOCK_DATA_NAME = b'\x01\x01test0'
 MOCK_DATA_UNIT = b'\x01\x00testmV'
 DATA_MESSAGE_NAME = "DS_DATA_START"
 
-def init_can(device_id):
-    return dev_can.DeviceCan(device_id)
+def init_can():
+    return io_can.IOCan(timeout = None)
 
-def init_bus(can, header):
+def init_bus(can, header, message_factory):
     """
     https://wiki.rit.edu/display/EVT/CAN+Bus#CANBus-Exampleflow:
     """
 
     # Send name and firmware version of this device.
-    send_name_firmware_version(can, header)
+    send_name_firmware_version(can, header, message_factory)
 
     # Send name and units of data for this device.
-    send_data_types(can, header)
+    send_data_types(can, header, message_factory)
 
     # Continuously transmit data.
-    transmit_data(can, header)
+    transmit_data(can, header, message_factory)
 
-def send_name_firmware_version(can, header):
+def send_name_firmware_version(can, header, message_factory):
     """
     After receiving a request for the device name and firmware version, sends
     the name and version of this device.
@@ -59,18 +60,20 @@ def send_name_firmware_version(can, header):
     version_id = header.get_message_id(FIRMWARE_VERSION_MSG)
 
     while True:
-        _, message_id, _, _ = can.receive()
+        message = can.receive()
 
-        if message_id != request_message_id:
+        if message.message_id != request_message_id:
             continue
 
         print("Sending name")
-        can.send(name_id, MOCK_NAME)
+        name_message = message_factory.create_message(name_id, MOCK_NAME)
+        can.send(name_message)
         print("Sending version")
-        can.send(version_id, MOCK_VERSION)
+        version_message = message_factory.create_message(version_id, MOCK_VERSION)
+        can.send(version_message)
         return
 
-def send_data_types(can, header):
+def send_data_types(can, header, message_factory):
     """
     Sends data types after receiving the request for them.
     """
@@ -80,18 +83,20 @@ def send_data_types(can, header):
     data_type_id = header.get_message_id(DATA_TYPE_MSG)
 
     while True:
-        _, message_id, _, _ = can.receive()
+        message = can.receive()
 
-        if message_id != request_message_id:
+        if message.message_id != request_message_id:
             continue
 
         print("Sending data name")
-        can.send(data_type_id, MOCK_DATA_NAME)
+        name_message = message_factory.create_message(data_type_id, MOCK_DATA_NAME)
+        can.send(name_message)
         print("Sending data unit")
-        can.send(data_type_id, MOCK_DATA_UNIT)
+        unit_message = message_factory.create_message(data_type_id, MOCK_DATA_UNIT)
+        can.send(unit_message)
         return
 
-def transmit_data(can, header):
+def transmit_data(can, header, message_factory):
     """
     Wait until there is a request to start transmitting data, then transmit
     random test data from this device continuously.
@@ -100,9 +105,9 @@ def transmit_data(can, header):
     request_message_id = header.get_message_id(REQUEST_TRANSMIT_DATA_MSG)
 
     while True:
-        _, incoming_message_id, _, _ = can.receive()
+        message = can.receive()
 
-        if incoming_message_id == request_message_id:
+        if message.message_id == request_message_id:
             break
 
     message_id = header.get_message_id(DATA_MESSAGE_NAME)
@@ -111,15 +116,16 @@ def transmit_data(can, header):
         data = random.randint(0, 511)
 
         print("Sending data: %d" % data)
-        can.send(message_id, data)
+        message = message_factory.create_message(message_id, data)
+        can.send(message)
         time.sleep(1) # 1 second
 
 def main():
     header = c_header_parser.CHeader()
     header.parse(CAN_MESSAGES_HEADER_PATH)
-    can = init_can(MOCK_DEVICE_ID)
-    can.io.sock.settimeout(None)
-    init_bus(can, header)
+    can = init_can()
+    message_factory = can_message.MessageFactory(MOCK_DEVICE_ID)
+    init_bus(can, header, message_factory)
     return 0
 
 if __name__ == '__main__':

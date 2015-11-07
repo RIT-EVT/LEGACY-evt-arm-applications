@@ -1,6 +1,4 @@
 
-import io_can
-
 # 11 bit CAN ID field composed of 4 bit Device ID and 7 bit Message ID
 CAN_ID_BITS = 11
 DEVICE_ID_BITS = 4
@@ -9,24 +7,28 @@ MESSAGE_ID_BITS = 7
 # Message ID mask, AND to erase all but least 7 bits 00001111111
 MESSAGE_ID_MASK = 127
 
-class DeviceCan():
+class CANMessage():
     """
-    Abstracts away the Device layer of CAN for the Gateway.
+    Represents a CAN message.
     """
 
-    def __init__(self, device_id, io_layer = None):
+    def __init__(self, can_id, data):
+        self.can_id = can_id
+        self.data = data
+        self.device_id, self.message_id = dissect_can_id(can_id)
+
+
+class MessageFactory():
+    """
+    Factory that creates CAN messages. Simplifies ID creation.
+    """
+
+    def __init__(self, device_id):
         self.device_id = device_id
-        self.io = io_layer if io_layer else io_can.IOCan()
 
-    def send(self, message_id, data = 0):
-        # TODO split messages that are too large for one frame
+    def create_message(self, message_id, data = 0):
         can_id = build_can_id(self.device_id, message_id)
-        self.io.send(can_id, data)
-
-    def receive(self):
-        can_id, dlc, data = self.io.receive()
-        dev_id, msg_id = dissect_can_id(can_id)
-        return dev_id, msg_id, dlc, data
+        return CANMessage(can_id, data)
 
 
 def build_can_id(dev_id, msg_id):
