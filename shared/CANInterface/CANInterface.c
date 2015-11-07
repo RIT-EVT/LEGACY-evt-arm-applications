@@ -24,7 +24,8 @@ void matchMessage(Message CANMessage)
 
     if (CANMessage.deviceID == GTW)
     {
-        printf("Device ID: Gateway \r\n");
+
+        //printf("Device ID: Gateway \r\n");
         switch (CANMessage.messageID)
         {
         case GTW_REQUEST_STOP_TRANSMIT:
@@ -52,7 +53,7 @@ void matchMessage(Message CANMessage)
 
         case GTW_UPDATE_NOTIFIER:
             //do something
-            printf("Message ID: gtw update notifier \r\n");
+            //printf("Message ID: gtw update notifier \r\n");
             break;
         
         case GTW_UPDATE_DATA:
@@ -72,7 +73,7 @@ void matchMessage(Message CANMessage)
 
 void receiveMessages()
 {
-    printf("I got a message \r\n");
+    //printf("I got a message \r\n");
     Message receivedMessage;
     bool newMessage = getMessage(&receivedMessage);
     while(newMessage)
@@ -189,7 +190,7 @@ void requestStopTransmit()
 
 void messageMatchDemo()
 {
-    printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
+    //printf("Welcome to the CAN demo. Send a CAN message and we will try to match it! \r\n");
     while(1)
     {
         receiveMessages();
