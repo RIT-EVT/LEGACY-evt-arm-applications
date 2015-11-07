@@ -13,7 +13,7 @@ class BusMaster:
         self.header = header
         self.logger = logger
 
-        self.can = io_can.IOCAN()
+        self.can = io_can.IOCan()
         self.message_factory = can_message.MessageFactory(id)
 
     def init_bus(self):
@@ -23,16 +23,16 @@ class BusMaster:
             self.message_factory
         )
 
-        for _, device in devices.items():
+        for _, device in self.devices.items():
             print(device)
 
     def listen(self):
-        can.set_timeout(None)
+        self.can.set_timeout(None)
 
         while True:
-            message = can.receive()
-            device_name = header.get_device_name(message.device_id)
-            message_name = header.get_message_name(message.message_id)
+            message = self.can.receive()
+            device_name = self.header.get_device_name(message.device_id)
+            message_name = self.header.get_message_name(message.message_id, message.device_id)
             line = "%s,%s,%s" % (device_name, message_name, list(message.data))
             print(line)
             self.logger.log_message(line)
