@@ -27,26 +27,26 @@ void matchMessage(Message CANMessage)
         printf("Device ID: Gateway \r\n");
         switch (CANMessage.messageID)
         {
-        case REQUEST_STOP_TRANSMIT:
+        case GTW_REQUEST_STOP_TRANSMIT:
             requestStopTransmit();
             break;
 
-        case REQUEST_TRANSMIT_DATA:
+        case GTW_REQUEST_TRANSMIT_DATA:
             requestTransmitData();
             break;
 
-        case REQUEST_NAME_FIRMWARE_VERSION:
+        case GTW_REQUEST_NAME_FIRMWARE_VERSION:
             //do something
             reportDeviceName();
             reportFirmwareVersion();
             break;
 
-        case REQUEST_DEVICE_DATA_TYPES:
+        case GTW_REQUEST_DEVICE_DATA_TYPES:
             //do something
             reportDataTypes();
             break;
 
-        case RESET_ALL_DATA_SENDERS:
+        case GTW_RESET_ALL_DATA_SENDERS:
             //do something
             break;
 
@@ -124,13 +124,13 @@ void sendValue(unsigned char messageID, int val)
 void reportFirmwareVersion()
 {
     unsigned char data[4] = "1.0\0";
-    sendMessage(FIRMWARE_VERSION, data, 3);
+    sendMessage(DS_FIRMWARE_VERSION, data, 3);
 }
 
 void reportDeviceName()
 {
     unsigned char data[5] = "BMS1\0";
-    sendMessage(NAME, data, 4);
+    sendMessage(DS_NAME, data, 4);
 }
 
 void reportDataTypes()
@@ -156,7 +156,7 @@ void reportDataTypes()
         }
         data[6] = i;
         //memcpy(data[2], name, 5);
-        sendMessage(DATA_TYPE, data, 7);
+        sendMessage(DS_DATA_TYPE, data, 7);
         //----------------------------------------
 
         //send the unit of the field--------------
@@ -171,7 +171,7 @@ void reportDataTypes()
             data2[2+j] = unit[j];
         }
         //memcpy(data[2], name, 5);
-        sendMessage(DATA_TYPE, data2, 4);
+        sendMessage(DS_DATA_TYPE, data2, 4);
         //----------------------------------------
 
     }

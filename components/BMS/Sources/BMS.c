@@ -56,7 +56,7 @@ void transmitCells()
 #endif
         //actually send that data
         for(int i = 0; i < CELL_COUNT; i++) {
-            sendValue((DATA_01 + i), batteryCells[i].mVolts);
+            sendValue((DS_DATA_START + i), batteryCells[i].mVolts);
         }
     }
 }
