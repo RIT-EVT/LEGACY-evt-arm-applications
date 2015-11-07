@@ -22,6 +22,12 @@
 #define UART_EN (__UART_EN && !SPI_EN)
 /* ================================================== */
 
+/* Device =========================================== */
+/*Pick a device that the program is running on*/
+#define DEV_BOARD (0)
+#define BMS_REV_3_0 (1)
+/* ================================================== */
+
 
 /* Debug Enables ====================================== */
 /* Enable ADC debug print statements */
@@ -84,7 +90,13 @@
 
 //CAN Constants
 #define MAX_NUM_BYTES 8
+
+#if (BMS_REV_3_0)
+#define ALT_CAN_PINS (1)
+#else
 #define ALT_CAN_PINS (0)
+#endif
+
 
 // PIC18F25K80 Configuration Bit Settings
 
