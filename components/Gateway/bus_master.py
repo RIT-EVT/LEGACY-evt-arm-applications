@@ -1,0 +1,38 @@
+
+import bus_initializer
+import can_message
+import io_can
+
+class BusMaster:
+    """
+    Manages the CAN bus and all communications across it.
+    """
+
+    def __init__(self, id, header, logger = None):
+        self.id = id
+        self.header = header
+        self.logger = logger
+
+        self.can = io_can.IOCAN()
+        self.message_factory = can_message.MessageFactory(id)
+
+    def init_bus(self):
+        self.devices = bus_initializer.bus_initialization_sequence(
+            self.can,
+            self.header,
+            self.message_factory
+        )
+
+        for _, device in devices.items():
+            print(device)
+
+    def listen(self):
+        can.set_timeout(None)
+
+        while True:
+            message = can.receive()
+            device_name = header.get_device_name(message.device_id)
+            message_name = header.get_message_name(message.message_id)
+            line = "%s,%s,%s" % (device_name, message_name, list(message.data))
+            print(line)
+            self.logger.log_message(line)
