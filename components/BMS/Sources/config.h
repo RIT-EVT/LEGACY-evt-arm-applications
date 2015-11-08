@@ -28,6 +28,7 @@
 #define BMS_REV_3_0 (1)
 /* ================================================== */
 
+#define BALANCE_DISABLE (0)
 
 /* Debug Enables ====================================== */
 /* Enable ADC debug print statements */
