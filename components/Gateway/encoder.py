@@ -9,7 +9,7 @@ def convert_to_bytes(data):
     elif isinstance(data, str):
         result = str.encode(data)
     elif isinstance(data, int):
-        stripped_hex_str = hex(data)[2:]
-        result = str.encode(stripped_hex_str)
+        import struct
+        result = struct.pack('>I', data)
 
     return result

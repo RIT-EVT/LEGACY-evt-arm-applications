@@ -25,10 +25,10 @@ import can_message
 from message_constants import *
 
 MOCK_DEVICE_ID = 0xF
-MOCK_NAME = "MOCK_DEV"
+MOCK_NAME = "BMS_MOCK"
 MOCK_VERSION = "1.00"
-MOCK_DATA_NAME = b'\x01\x01test0'
-MOCK_DATA_UNIT = b'\x01\x00testmV'
+MOCK_DATA_NAME = b'\x00\x01test0'
+MOCK_DATA_UNIT = b'\x00\x00testmV'
 DATA_MESSAGE_NAME = "DS_DATA_START"
 
 def init_can():

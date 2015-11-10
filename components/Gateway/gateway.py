@@ -8,14 +8,9 @@ required and begins the application.
 import os
 import sys
 
-import bus_initializer
 import bus_master
 import c_header_parser
-import can_message
-import io_can
 import logger
-
-from collections import defaultdict
 
 from message_constants import CAN_MESSAGES_HEADER_PATH, GTW_DEV
 

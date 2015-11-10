@@ -1,4 +1,6 @@
 
+import socket
+
 from device import Device
 from message_constants import *
 
@@ -46,7 +48,7 @@ def request_name_firmware_version(can, header, message_factory):
             elif message.message_id == version_id:
                 devices[device_id].set_version(message.data)
 
-    except:
+    except socket.timeout:
         # Break out of while loop on timeout, no more devices sending on bus.
         pass
 
@@ -81,7 +83,7 @@ def request_data_types(can, header, devices, message_factory):
                 continue
 
             # 1st byte is position, 2nd is name (1) or unit (0), 3-8 are value.
-            data_bytes = list(message.data)
+            data_bytes = message.data
             position = data_bytes[0]
             name_vs_unit = data_bytes[1]
             value = data_bytes[2:]
@@ -89,11 +91,11 @@ def request_data_types(can, header, devices, message_factory):
             # True for name, false for unit.
             # Name should always come before the corresponding unit.
             if name_vs_unit:
-                devices[message.device_id].add_data_name(value)
+                devices[message.device_id].add_data_name(position, value)
             else:
-                devices[message.device_id].add_unit_name(value)
+                devices[message.device_id].add_data_unit(position, value)
 
-    except:
+    except socket.timeout:
         # Break out of while loop on timeout, no more devices sending on bus.
         pass
 

@@ -8,7 +8,7 @@ import sys
 class Logger:
 	"""
 	Interface for a logger class. Provides one method called log_message() that
-	stores a CAN message.
+	stores a CAN message. A logger only handles format and storage location.
 	"""
 	__metaclass__ = abc.ABCMeta
 
