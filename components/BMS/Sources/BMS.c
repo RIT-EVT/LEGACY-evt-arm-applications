@@ -71,6 +71,8 @@ void runBalance()
     {
         batteryCells[i].mVolts = cellVoltages[i].Value;
     }
+
+#if !(BALANCE_DISABLE)
     balanceCells(batteryCells);
 
     //build the dcc from the battery cells struct
@@ -78,6 +80,7 @@ void runBalance()
     {
         dcc |= (unsigned short)(batteryCells[i].discharge << i);
     }
+#endif
 
     //write the new dcc to the LTC to begin discharging
     writeConfig(dcc);
