@@ -24,6 +24,13 @@ void balanceCells(Cell* battCell) {
         }
         else { // Start discharging high voltage cells
             if(battCell[i].mVolts > lowMV + THRESHOLD_MV) { //todo: convert to param for tuning for Josh
+                /*sendValue((i), 0xde);
+                sendValue((i), lowMV);
+                sendValue((i), THRESHOLD_MV);
+                sendValue((i), lowMV + THRESHOLD_MV);
+                sendValue((i), battCell[i].mVolts);
+                sendValue((i), 0xed);
+                */
                 battCell[i].timeStarted = getTimePassed();
                 battCell[i].discharge = 1;
             }
@@ -57,6 +64,7 @@ void transmitCells()
         //actually send that data
         for(int i = 0; i < CELL_COUNT; i++) {
             sendValue((DS_DATA_START + i), batteryCells[i].mVolts);
+            //sendValue((DS_DATA_START + i), i);
         }
     }
 }
