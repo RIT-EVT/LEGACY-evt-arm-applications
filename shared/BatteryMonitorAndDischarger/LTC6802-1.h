@@ -105,6 +105,7 @@ void LTCDemo();
 void writeCommand(unsigned char command, unsigned char * data, int length);
 void writeCommand2(unsigned char command, unsigned char * data, int length);
 void readCommand(unsigned char command, unsigned char * data_return, unsigned int length);
+void readCommand2(unsigned char command, unsigned char * data_return, unsigned char * data_return2, unsigned int length);
 void writePollCommand(unsigned char command);
 void startADConversion();
 void startADConversion_T();

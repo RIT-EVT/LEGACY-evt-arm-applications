@@ -21,12 +21,21 @@ void readConfig(char * configRead)
 void readCells(cellV * cellVoltages)
 {
     unsigned char cellVoltReg[VOLTAGE_REG_SIZE];
+    unsigned char cellVoltReg2[VOLTAGE_REG_SIZE];
+    cellV cellVoltages2[((CELL_COUNT)/2)];
 
     startADConversion();
     __delay_ms(15); //wait for AD to do conversions. TODO: the linear supports an interrupt for this?
-    readCommand(READ_V, cellVoltReg ,VOLTAGE_REG_SIZE);
+    readCommand2(READ_V, cellVoltReg, cellVoltReg2, VOLTAGE_REG_SIZE);
 
     storeCells(cellVoltReg, cellVoltages);
+    storeCells(cellVoltReg2, cellVoltages2);
+
+    //put the values from the Second BMS into the same data structure as the ones from BMS 1
+    for (int i = 0; i < ((CELL_COUNT)/2); i++)
+    {
+        cellVoltReg[i+((CELL_COUNT)/2)] = cellVoltReg2[i];
+    }
 }
 
 void readTemp(temperature_Array Temperatures)
@@ -193,6 +202,15 @@ void readCommand(unsigned char command, unsigned char * data_return, unsigned in
     setCS(LOW, SPI_LINEAR); // Toggle CS low
     WriteSPI(command); //send the Command
     SPIRead(data_return, length); //send the Data
+    setCS(HIGH, SPI_LINEAR); // Toggle CS high
+}
+
+void readCommand2(unsigned char command, unsigned char * data_return, unsigned char * data_return2, unsigned int length)
+{
+    setCS(LOW, SPI_LINEAR); // Toggle CS low
+    WriteSPI(command); //send the Command
+    SPIRead(data_return, length); //read the Data
+    SPIRead(data_return2, length); //read the Data
     setCS(HIGH, SPI_LINEAR); // Toggle CS high
 }
 
