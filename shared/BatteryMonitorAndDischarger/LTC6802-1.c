@@ -1,5 +1,4 @@
 #include "LTC6802-1.h"
-#include "CANInterface.h"
 
 void readConfig(char * configRead)
 {
@@ -26,14 +25,7 @@ void readCells(cellV * cellVoltages)
     startADConversion();
     __delay_ms(15); //wait for AD to do conversions. TODO: the linear supports an interrupt for this?
     readCommand(READ_V, cellVoltReg ,VOLTAGE_REG_SIZE);
-/*
-    for (int i = 0; i < VOLTAGE_REG_SIZE; i++)
-    {
-        sendValue((i), 0xde);
-        sendValue((i), cellVoltReg[i]);
-        sendValue((i), 0xed);
-    }
-*/
+
     storeCells(cellVoltReg, cellVoltages);
 }
 
@@ -84,14 +76,6 @@ void storeCells(unsigned char * cellVoltReg, cellV* cellVoltages){
         cellVoltages[wordcount].char1 = cellVoltReg[i+2];
         cellVoltages[wordcount].Value = cellVoltages[wordcount].Value >> 4;
         wordcount += 1;
-
-/*
-        sendValue((i), 0xde);
-        sendValue((i), cellVoltages[wordcount].char0);
-        sendValue((i), cellVoltages[wordcount].char1);
-        sendValue((i), cellVoltages[wordcount].Value);
-        sendValue((i), 0xed);
-*/
     }
     interpretCells(cellVoltages);
 }
