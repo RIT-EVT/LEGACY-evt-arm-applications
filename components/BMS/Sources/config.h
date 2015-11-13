@@ -16,7 +16,7 @@
 #define __UART_EN (0)
 
 #define SPI_EN (1)
-#define CAN_EN (0)
+#define CAN_EN (1)
 
 /* For now, UART can only be on if SPI is NOT on*/
 #define UART_EN (__UART_EN && !SPI_EN)
