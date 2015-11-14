@@ -32,9 +32,9 @@ void readCells(cellV * cellVoltages)
     storeCells(cellVoltReg2, cellVoltages2);
 
     //put the values from the Second BMS into the same data structure as the ones from BMS 1
-    for (int i = 0; i < ((CELL_COUNT)/2); i++)
+    for (int i = 0; i < 12; i++)
     {
-        cellVoltReg[i+((CELL_COUNT)/2)] = cellVoltReg2[i];
+        cellVoltages[i+12] = cellVoltages2[i];
     }
 }
 
