@@ -1,11 +1,11 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import encoder
 import socket
 import struct
 import sys
 
-#from encoder import convert_to_bytes
+from can_message import CANMessage
 
 # Hardware CAN interface defaults to can0
 DEFAULT_CAN_IFACE = "can0"
@@ -20,20 +20,15 @@ DEFAULT_SOCKET_TIMEOUT = 1
 # https://docs.python.org/3/library/struct.html#format-characters
 CAN_FRAME_FMT = "=IB3x8s"
 
-# 11 bit CAN ID field composed of 4 bit Device ID and 7 bit Message ID
-CAN_ID_BITS = 11
-DEVICE_ID_BITS = 4
-MESSAGE_ID_BITS = 7
-
-class CanDriver:
+class IOCan:
     """
     Abstracts away the IO layer of CAN on the BeagleBone Black.
     Currently this only supports the standard frame format (11 bit ID).
     """
 
     def __init__(self,
-        iface=DEFAULT_CAN_IFACE,
-        sock=None,
+        iface = DEFAULT_CAN_IFACE,
+        sock = None,
         timeout = DEFAULT_SOCKET_TIMEOUT,
     ):
         """
@@ -47,26 +42,52 @@ class CanDriver:
 
         self.sock.settimeout(timeout)
 
-    def send(self, id, data = 0):
+    def send(self, message):
         """
         Construct a CAN frame out of the id and data and send it.
         """
-        #TODO ensure that all data has been sent and redeliver if not (see https://docs.python.org/2/howto/sockets.html#socket-howto)
-        #  or use sendall but that doesn't let us know how much was sent on error
-        bytes_sent = self.sock.send(build_can_frame(id, data))
+        #TODO ensure that all data has been sent and redeliver if not
+        # (see https://docs.python.org/2/howto/sockets.html#socket-howto)
+        # or use sendall but that doesn't let us know how much was sent on error
+        can_frame = build_can_frame(message.can_id, message.data)
+        bytes_sent = self.sock.send(can_frame)
 
-    def receive(self, bufsize=DEFAULT_RECV_BUFSIZE):
+    def receive(self,
+        bufsize = DEFAULT_RECV_BUFSIZE,
+        timeout = None,
+    ):
         """
-        Blocks execution until a message is received over the CAN interface.
-        This message is then dissected into its id, data length, and data.
-        If the socket's timeout is set then it won't block longer than that.
+        Block execution until a message is received over the CAN interface. This
+        message is then dissected into its id, data length, and data, and
+        returned as a message object.
+
+        If the socket's timeout is set then it won't block longer than that. An
+        optional timeout can be given that will only apply to a single call.
         """
-        cf = self.sock.recv(bufsize)
+
+        original_timeout = self.get_timeout()
+        if timeout and timeout != original_timeout:
+            self.set_timeout(timeout)
+
+        can_frame = self.sock.recv(bufsize)
+
+        self.set_timeout(original_timeout)
         # TODO test for can frame receiving nothing, meaning other end closed
         # TODO wrap socket timeout with a custom one
         # that also includes receiving nothing; maybe called receive_failed
-        can_id, can_dlc, data = dissect_can_frame(cf)
-        return (can_id, can_dlc, data)
+        can_id, can_dlc, data = dissect_can_frame(can_frame)
+        message = CANMessage(can_id, data)
+
+        return message
+
+    def set_timeout(self, timeout):
+        """
+        Time in seconds. Zero is non-blocking, None is permanently blocking.
+        """
+        self.sock.settimeout(timeout)
+
+    def get_timeout(self):
+        return self.sock.gettimeout()
 
 
 def build_can_frame(can_id, data):
@@ -84,41 +105,6 @@ def dissect_can_frame(frame):
     can_id, can_dlc, data = struct.unpack(CAN_FRAME_FMT, frame)
     return (can_id, can_dlc, data[:can_dlc])
 
-def build_can_id(dev_id, msg_id):
-    """
-    Merges our 4 bit device ID with the 7 bit message ID to create an 11 bit ID.
-
-    Returns a number equal to the 11 bit binary string.
-    """
-    dev_id_bin_str = bin(dev_id)[2:]
-    msg_id_bin_str = bin(msg_id)[2:]
-    msg_id_bin_str = msg_id_bin_str.zfill(MESSAGE_ID_BITS)
-    combined_str = dev_id_bin_str + msg_id_bin_str
-
-    can_id = int(combined_str, 2)
-    return can_id
-
-def dissect_can_id(can_id):
-    """
-    Splits an 11 bit CAN ID into a 4 bit device ID and 7 bit message ID.
-
-    Returns tuple of 4 bit device ID and 7 bit message ID as numbers.
-    """
-    if isinstance(can_id, int):
-        can_id_str = bin(can_id)[2:]
-    elif can_id.startswith("0b"):
-        can_id_str = can_id[2:]
-    else:
-        can_id_str = can_id
-
-    can_id_str = can_id_str.zfill(CAN_ID_BITS)
-
-    dev_id_str = can_id_str[:4]
-    msg_id_str = can_id_str[4:]
-    dev_id = int(dev_id_str, 2)
-    msg_id = int(msg_id_str, 2)
-
-    return dev_id, msg_id
 
 def main():
     """
@@ -132,7 +118,7 @@ def main():
         print('CAN device name (can0, slcan0, etc.) not provided, default is %s' %
             DEFAULT_CAN_IFACE)
 
-    can = CanDriver(can_interface, timeout = None)
+    can = IOCan(can_interface, timeout = None)
 
     while True:
         print('Waiting to receive CAN frame')
@@ -147,16 +133,6 @@ def main():
         print('message id: %s; hex: %s' % (msgId, hex(msgId)))
         print('data length: %s; hex: %s' % (can_dlc, hex(can_dlc)))
         print('data: %s; decimal: %s' % (data, list(data)))
-
-        # Parse C Header to get msg dictionary
-        # import cHeaderParser
-        # devToHex, hexToDev, msgToHex, hexToMsg = cHeaderParser.parse(
-        #     '../../shared/CANInterface/CANMessages.h')
-        #
-        # plainTextDev = hexToDev[devId]
-        # plainTextMsg = hexToMsg[msgId]
-        # print('Received: %s from %s', plainTextMsg, plainTextDev)
-        # print('Received: can_id=%x, can_dlc=%x, data=%s' % dissect_can_frame(cf))
 
         try:
             print('Forwarding received CAN frame')
