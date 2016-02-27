@@ -137,7 +137,7 @@ void reportDeviceName()
 void reportDataTypes()
 {
     //right now this only sets up the 12 cells
-    char numCells = 12;
+    char numCells = 24;
     unsigned char data[8];
     unsigned char data2[8];
     

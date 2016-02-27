@@ -29,6 +29,7 @@ void main(void)
     {
         //run the interrupt handler
         interruptHandler();
+        //LTCDemo();
         //getMessagePollingDemo();
         //messageMatchDemo();
 

@@ -9,7 +9,7 @@
 /* Global Variables ------------------------*/
 Cell batteryCells[CELL_COUNT];
 cellV cellVoltages[CELL_COUNT];
-unsigned short dcc;
+unsigned long dcc;
 
 void balanceCells(Cell* battCell) {
     int i;
