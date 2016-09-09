@@ -8,15 +8,16 @@
 #include "interruptHandler.h"
 #include "taskManager.h"
 #include "IO_CAN.h"
-#include <pic18.h>
+#include <xc.h>
+#include <timers.h>
 
 void init_interruptHandler()
 {
-    //inittimer();
+    //Enable Peripheral Interrupts
     INTCONbits.PEIE = 1;
+    //Enable Global Interrupts
     INTCONbits.GIE = 1;
 }
-
 
 void interrupt interruptHandler()
 {
