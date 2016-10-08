@@ -6,7 +6,7 @@
  */
 
 #ifndef IO_H
-#define	IO_H
+#define    IO_H
 
 /* Called automatically from taskManager on boot */
 void IO_init();
@@ -20,4 +20,4 @@ void IO_10ms();
 /* Called automatically from taskManager on a 100ms period */
 void IO_100ms();
 
-#endif	/* IO_H */
+#endif    /* IO_H */

@@ -6,7 +6,7 @@
  */
 #include "taskManager.h"
 #include "interruptHandler.h"
-#include "HW.h"
+#include "MC.h"
 #include "IO.h"
 #include "dev.h"
 #include "app.h"
@@ -15,7 +15,7 @@ unsigned long milliseconds = 0; //will overflow in 49.7 days
 
 void taskManager_init()
 {
-    HW_init();
+    MC_init();
     IO_init();
     dev_init();
     app_init();
@@ -28,7 +28,7 @@ void taskManager()
     if ( ! (milliseconds % 1 ) )
     {
         //switch case to get to a 1ms period
-        HW_1ms();
+        MC_1ms();
         IO_1ms();
         dev_1ms();
         app_1ms();
@@ -37,7 +37,7 @@ void taskManager()
     if ( ! (milliseconds % 10 ) )
     {
         //switch case to get to a 10ms period
-        HW_10ms();
+        MC_10ms();
         IO_10ms();
         dev_10ms();
         app_10ms();
@@ -46,7 +46,7 @@ void taskManager()
     if ( ! (milliseconds % 100 ) )
     {
         //switch case to get to a 100ms period
-        HW_100ms();
+        MC_100ms();
         IO_100ms();
         dev_100ms();
         app_100ms();

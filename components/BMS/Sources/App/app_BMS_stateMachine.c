@@ -1,19 +1,19 @@
 /* 
- * File:   app_stateMachine.c
+ * File:   app_BMS_stateMachine.c
  * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 8, 2016, 8:07 PM
  */
 
-#include "app_stateMachine.h"
+#include "app_BMS_stateMachine.h"
 
-void app_stateMachine_init()
+void app_BMS_stateMachine_init()
 {
     
 }
 
 
-void app_stateMachine_1ms()
+void app_BMS_stateMachine_1ms()
 {
     switch(current_app_state)
     {
@@ -47,7 +47,7 @@ void app_stateMachine_1ms()
     } //End of state machine 
 }
 
-void app_stateMachine_10ms()
+void app_BMS_stateMachine_10ms()
 {
     switch(current_app_state)
     {
@@ -72,7 +72,7 @@ void app_stateMachine_10ms()
     } //End of state machine 
 }
 
-void app_stateMachine_100ms()
+void app_BMS_stateMachine_100ms()
 {
     switch(current_app_state)
     {

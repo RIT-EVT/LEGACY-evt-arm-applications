@@ -6,12 +6,12 @@
  */
 
 #ifndef TASKMANAGER_H
-#define	TASKMANAGER_H
+#define    TASKMANAGER_H
 
 /*First thing to get called from boot*/
 void taskManager_init();
 
 void taskManager();
 
-#endif	/* TASKMANAGER_H */
+#endif    /* TASKMANAGER_H */
 

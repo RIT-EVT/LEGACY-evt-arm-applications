@@ -6,7 +6,7 @@
  */
 
 #ifndef INTERRUPTHANDLER_H
-#define	INTERRUPTHANDLER_H
+#define    INTERRUPTHANDLER_H
 
 /* Turns on global and peripheral interrupts */
 void init_interruptHandler();
@@ -14,5 +14,5 @@ void init_interruptHandler();
 /* DO NOT CALL. Automatically called by the processor whenever any interrupt occurs */
 void interrupt interruptHandler();
 
-#endif	/* INTERRUPTHANDLER_H */
+#endif    /* INTERRUPTHANDLER_H */
 

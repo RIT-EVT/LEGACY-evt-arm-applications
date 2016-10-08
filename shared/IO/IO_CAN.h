@@ -6,9 +6,9 @@
  */
 
 #ifndef IO_CAN_H
-#define	IO_CAN_H
+#define    IO_CAN_H
 
 void IO_CAN_messageQueue();
 
-#endif	/* IO_CAN_H */
+#endif    /* IO_CAN_H */
 

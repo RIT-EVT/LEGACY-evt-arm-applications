@@ -6,11 +6,11 @@
  */
 
 #ifndef DEV_H
-#define	DEV_H
+#define    DEV_H
 
 void dev_init();
 void dev_1ms();
 void dev_10ms();
 void dev_100ms();
 
-#endif	/* DEV_H */
+#endif    /* DEV_H */

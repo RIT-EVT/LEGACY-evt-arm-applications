@@ -10,22 +10,22 @@
 
 void IO_init()
 {
-	//Initialize the IO layer
+    //Initialize the IO layer
     
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
 }
 
 void IO_1ms()
 {
-	//Run any IO specific 1ms cyclic tasks
+    //Run any IO specific 1ms cyclic tasks
 }
 
 void IO_10ms()
 {
-	//Run any IO specific 10ms cyclic tasks
+    //Run any IO specific 10ms cyclic tasks
 }
 
 void IO_100ms()
 {
-	//Run any IO specific 100ms cyclic tasks
+    //Run any IO specific 100ms cyclic tasks
 }

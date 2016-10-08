@@ -4,30 +4,43 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
+      <logicalFolder name="shared" displayName="shared" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>Sources/App/app.h</itemPath>
-          <itemPath>Sources/App/app_stateMachine.h</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.h</itemPath>
-        </logicalFolder>
-        <logicalFolder name="HW" displayName="HW" projectFiles="true">
-          <itemPath>Sources/HW/HW.h</itemPath>
-          <itemPath>Sources/HW/HW_timer.h</itemPath>
         </logicalFolder>
         <logicalFolder name="interruptHandler"
                        displayName="interruptHandler"
                        projectFiles="true">
-          <itemPath>Sources/interruptHandler/interruptHandler.h</itemPath>
+          <itemPath>../../shared/interruptHandler/interruptHandler.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="IO" displayName="IO" projectFiles="true">
+          <itemPath>../../shared/IO/IO_CAN.h</itemPath>
+          <itemPath>../../shared/IO/IO_timer.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
+            <itemPath>../../shared/MC/PIC/EVT_Types.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_timer.h</itemPath>
+          </logicalFolder>
+        </logicalFolder>
+        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
+          <itemPath>../../shared/taskManager/taskManager.h</itemPath>
+        </logicalFolder>
+      </logicalFolder>
+      <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
+        <logicalFolder name="App" displayName="App" projectFiles="true">
+          <itemPath>Sources/App/app.h</itemPath>
+          <itemPath>Sources/App/app_BMS_stateMachine.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
+          <itemPath>Sources/Dev/dev.h</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.h</itemPath>
-          <itemPath>Sources/IO/IO_CAN.h</itemPath>
-          <itemPath>Sources/IO/IO_timer.h</itemPath>
         </logicalFolder>
-        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
-          <itemPath>Sources/taskManager/taskManager.h</itemPath>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <itemPath>Sources/MC/MC.h</itemPath>
         </logicalFolder>
         <itemPath>Sources/config.h</itemPath>
       </logicalFolder>
@@ -35,37 +48,48 @@
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
                    projectFiles="true">
-      <itemPath>../../shared/Microchip/pic18f25k80.h</itemPath>
     </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
+      <logicalFolder name="shared" displayName="shared" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>Sources/App/app.c</itemPath>
-          <itemPath>Sources/App/app_stateMachine.c</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.c</itemPath>
-        </logicalFolder>
-        <logicalFolder name="HW" displayName="HW" projectFiles="true">
-          <itemPath>Sources/HW/HW.c</itemPath>
-          <itemPath>Sources/HW/HW_timer.c</itemPath>
         </logicalFolder>
         <logicalFolder name="interruptHandler"
                        displayName="interruptHandler"
                        projectFiles="true">
-          <itemPath>Sources/interruptHandler/interruptHandler.c</itemPath>
+          <itemPath>../../shared/interruptHandler/interruptHandler.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="IO" displayName="IO" projectFiles="true">
+          <itemPath>../../shared/IO/IO_CAN.c</itemPath>
+          <itemPath>../../shared/IO/IO_timer.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
+            <itemPath>../../shared/MC/PIC/MC_timer.c</itemPath>
+          </logicalFolder>
+        </logicalFolder>
+        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
+          <itemPath>../../shared/taskManager/taskManager.c</itemPath>
+        </logicalFolder>
+        <itemPath>../../shared/main.c</itemPath>
+      </logicalFolder>
+      <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
+        <logicalFolder name="App" displayName="App" projectFiles="true">
+          <itemPath>Sources/App/app.c</itemPath>
+          <itemPath>Sources/App/app_BMS_stateMachine.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
+          <itemPath>Sources/Dev/dev.c</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.c</itemPath>
-          <itemPath>Sources/IO/IO_CAN.c</itemPath>
-          <itemPath>Sources/IO/IO_timer.c</itemPath>
         </logicalFolder>
-        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
-          <itemPath>Sources/taskManager/taskManager.c</itemPath>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <itemPath>Sources/MC/MC.c</itemPath>
         </logicalFolder>
-        <itemPath>Sources/main.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -75,8 +99,8 @@
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
-    <Elem>Sources</Elem>
     <Elem>../../shared</Elem>
+    <Elem>.</Elem>
   </sourceRootList>
   <projectmakefile>Makefile</projectmakefile>
   <confs>
@@ -132,7 +156,7 @@
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
         <property key="extra-include-directories"
-                  value="../../shared/serial;../../shared/LED;Sources;../../shared/adc;../../shared/sensors;../../shared/SPI;../../shared/BatteryMonitorAndDischarger;../../shared/CAN;../../shared/Bootloader;../../shared/Microchip;../../shared/ads1158;../../shared/CANInterface;../../shared/Timers;../../shared/interrupts;Sources/app;Sources/dev;Sources/IO;Sources/HW;Sources\interruptHandler;Sources\taskManager"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>

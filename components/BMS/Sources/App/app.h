@@ -6,11 +6,11 @@
  */
 
 #ifndef APP_H
-#define	APP_H
+#define    APP_H
 
 void app_init();
 void app_1ms();
 void app_10ms();
 void app_100ms();
 
-#endif	/* APP_H */
+#endif    /* APP_H */

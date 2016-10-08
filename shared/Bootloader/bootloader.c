@@ -4,6 +4,7 @@
  */
 
 #include "bootloader.h"
+#include "config.h"
 
 // Offset application interrupt entry points. Ignore these warnings
 #asm

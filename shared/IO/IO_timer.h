@@ -6,7 +6,7 @@
  */
 
 #ifndef IO_TIMER_H
-#define	IO_TIMER_H
+#define    IO_TIMER_H
 
 typedef enum {
   IO_TIMER_1 = 0,
@@ -36,4 +36,4 @@ typedef enum {
  * */
 void IO_timer_init(IO_timers timer, IO_timer_interrupt_periods interrupt_value);
 
-#endif	/* IO_TIMER_H */
+#endif    /* IO_TIMER_H */
