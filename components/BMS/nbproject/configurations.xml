@@ -6,6 +6,8 @@
                    projectFiles="true">
       <logicalFolder name="shared" displayName="shared" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
+          <itemPath>../../shared/App/app_network.h</itemPath>
+          <itemPath>../../shared/App/app_network_stateMachine.h</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
         </logicalFolder>
@@ -53,6 +55,8 @@
                    projectFiles="true">
       <logicalFolder name="shared" displayName="shared" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
+          <itemPath>../../shared/App/app_network.c</itemPath>
+          <itemPath>../../shared/App/app_network_stateMachine.c</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
         </logicalFolder>
