@@ -8,7 +8,7 @@
 #ifndef APP_NETWORK_STATEMACHINE_H
 #define APP_NETWORK_STATEMACHINE_H
 
-#include <EVT_types.h>
+#include <EVT_includes.h>
 
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -47,6 +47,10 @@ typedef enum app_network_state_transition_E //Available transitions
  * ===========================================================================================================================
 */
 void app_network_stateMachine();
+void app_network_initState();
+void app_network_processState();
+void app_network_exitState();
+
 app_network_state_E app_network_getState();
 app_network_state_transition_E app_network_getTransition();
 int app_network_setTransition(app_network_state_E transition);

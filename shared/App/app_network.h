@@ -8,7 +8,7 @@
 #ifndef APP_NETWORK_H
 #define APP_NETWORK_H
 
-#include <EVT_types.h>
+#include <EVT_includes.h>
 
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -22,17 +22,17 @@
 */
 
 
-
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
 */
 void app_network_init();
-void app_network_isolated();
-void app_network_negotiations();
-void app_network_networked();
-void app_network_quiet();
 
 
+
+bool app_network_getInitSuccess();
+bool app_network_isGTWPresent();
+bool app_network_getTransmitStatus();
+bool app_network_getQuietStatus();
 
 #endif    /* APP_NETWORK_H */

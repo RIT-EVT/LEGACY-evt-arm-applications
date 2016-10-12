@@ -6,10 +6,13 @@
  */
 
 #include "app.h"
+#include "app_network.h"
+
 
 void app_init()
 {
     //Initialize the app layer
+    app_network_init();
 }
 
 void app_1ms()
@@ -22,10 +25,13 @@ void app_10ms()
 {
     //Run any app specific 10ms cyclic tasks
 
+    app_network();
 }
 
 void app_100ms()
 {
+    //Run the networkManager state machine
+    app_network_stateMachine();
     //Run any app specific 100ms cyclic tasks
 
 }

@@ -9,10 +9,27 @@
 #include "app_network_stateMachine.h"
  
 /* ===========================================================================================================================
+ * Public Enumerated type definitions
+ * ===========================================================================================================================
+*/
+typedef enum app_network_GTWStatus_E
+{
+	APP_NETWORK_GTW_NO_CONTACT  = 0,
+	APP_NETWORK_GTW_CONTACT     = 1,
+	APP_NETWORK_GTW_TIMEDOUT    = 2,
+	APP_NETWORK_NUM_STATES
+} app_network_GTWStatus_E;
+
+
+/* ===========================================================================================================================
  * Private module variables
  * ===========================================================================================================================
 */
+bool initSuccess = false;
+app_network_GTWStatus_E GTWStatus = APP_NETWORK_GTW_NO_CONTACT;
 
+bool GTW_transmit = false;
+bool GTW_quiet = false;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -28,56 +45,54 @@ void app_network_init()
 {
     //do stuff for the network init state here!
     //such as Initializing CAN communications (HW set up, data structures, etc.)
-    //once all that is done...
-    app_network_setTransition(APP_NETWORK_TRANSITION_INIT_SUCCESS);
+    
+    //if this has been done, lets set a flag saying so
+    initSuccess = true;
 }
-void app_network_isolated()
+
+void app_network()
 {
-    //do stuff for the network isolated state here!
+    //listen for the GTW
+    //if (IO_Network_isGTWPresent())
+    //{
+    GTWStatus == APP_NETWORK_GTW_CONTACT;
+    //}
     
-    //check to see if the GTW has made contact with us
-    //if so...
-    app_network_setTransition(APP_NETWORK_TRANSITION_GTW_CONT);
+    //check to see the transmit status
+    
+    //if (IO_Network_transmit())
+        GTW_transmit = true;
+        GTW_quiet = false;
+    //else if (IO_Network_transmit() == false)
+        GTW_transmit = false;
+        GTW_quiet = true;
 }
-void app_network_negotiations()
+
+
+
+bool app_network_getInitSuccess()
 {
-    //do stuff for the network negotiations state here!
-    
-    //Talk with the GTW about my data types...
-
-    //Did the GTW tell me to start transmitting?
-    //if so...
-    app_network_setTransition(APP_NETWORK_TRANSITION_GTW_TRANS);
-    
-    //what if the GTW told me to be quiet?
-    //app_network_setTransition(APP_NETWORK_TRANSITION_GTW_QUIET);
-
-    //actually I haven't heard from the GTW in some time...
-    //app_network_setTransition(APP_NETWORK_TRANSITION_TIME_OUT);
-
+    return initSuccess;
 }
-void app_network_networked()
-{
-    //do stuff for the networked state here!
-    
-    //check if the other apps if they have data they want me to send...
-    
-    //Did the GTW tell me to be quiet?
-    app_network_setTransition(APP_NETWORK_TRANSITION_GTW_QUIET);
 
-    //actually I haven't heard from the GTW in some time...
-    //app_network_setTransition(APP_NETWORK_TRANSITION_TIME_OUT);
-}
-void app_network_quiet()
+bool app_network_isGTWPresent()
 {
-    //do stuff for the networked state here!
-    
-    //Actually this state pretty much does nothing
-    
-    //Did the GTW tell me to start transmitting?
-    //if so...
-    //app_network_setTransition(APP_NETWORK_TRANSITION_GTW_TRANS);
-   
-    //actually I haven't heard from the GTW in some time...
-    app_network_setTransition(APP_NETWORK_TRANSITION_TIME_OUT);
+    if(GTWStatus == APP_NETWORK_GTW_CONTACT)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool app_network_getTransmitStatus()
+{
+    return GTW_transmit;
+}
+
+bool app_network_getQuietStatus()
+{
+    return GTW_quiet;
 }
