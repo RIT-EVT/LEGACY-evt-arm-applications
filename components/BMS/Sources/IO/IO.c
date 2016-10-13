@@ -1,18 +1,19 @@
 /* 
  * File:   IO.c
- * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 8, 2016, 8:07 PM
  */
 
 #include "IO.h"
 #include "IO_timer.h"
+#include "IO_GPIO_test.h"
 
 void IO_init()
 {
     //Initialize the IO layer
     
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+    IO_GPIO_test_init();
 }
 
 void IO_1ms()
@@ -28,4 +29,5 @@ void IO_10ms()
 void IO_100ms()
 {
     //Run any IO specific 100ms cyclic tasks
+    IO_GPIO_test_run();
 }

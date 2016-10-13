@@ -1,13 +1,21 @@
 /* 
- * File:   config.h
+ * File:   MC_register_defaults.h
  *
  * Created on September 20, 2014, 2:16 PM
  */
 
-#ifndef CONFIG_H
-#define    CONFIG_H
+#ifndef MC_REGISTER_DEFAULTS_H
+#define MC_REGISTER_DEFAULTS_H
 
 #include <stdbool.h>
+
+
+
+/* ===================================================================================================================================
+ * Derek 12/8/2016 : I want to move all of these settings to some sort of board configuration specific file 
+ *                   (like MC_board.h & MC_config3_2.h style) (maybe IO_config3_2 or something) and get them out of this file 
+ * =================================================================================================================================== */
+
 
 
 /* Comms Enables ==================================== */
@@ -91,12 +99,25 @@
 //CAN Constants
 #define MAX_NUM_BYTES 8
 
-#if (BMS_REV_3_0)
+#if (1)
 #define ALT_CAN_PINS (1)
 #else
 #define ALT_CAN_PINS (0)
 #endif
 
+
+
+
+
+
+
+
+
+
+/* ===================================================================================================================================
+ * Derek 12/8/2016 : I am not quite sure how all of this works, but some of it is really important like setting the clock source.
+ *                   I think these are all just initial boot up settings however, so we can change them in our module inits later 
+ * =================================================================================================================================== */
 
 // PIC18F25K80 Configuration Bit Settings
 
@@ -177,5 +198,5 @@
 // CONFIG7H
 #pragma config EBTRB = OFF      // Table Read Protect Boot (Disabled)
 
-#endif    /* CONFIG_H */
+#endif    /* MC_REGISTER_DEFAULTS_H */
 

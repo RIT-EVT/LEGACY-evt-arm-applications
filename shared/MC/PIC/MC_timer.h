@@ -6,7 +6,7 @@
  */
 
 #ifndef MC_TIMER_H
-#define    MC_TIMER_H
+#define MC_TIMER_H
 
 typedef enum {
   MC_TIMER_1 = 0,

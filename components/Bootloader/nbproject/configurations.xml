@@ -5,7 +5,7 @@
                    displayName="Header Files"
                    projectFiles="true">
       <itemPath>../../shared/Bootloader/bootloader.h</itemPath>
-      <itemPath>../BMS/Sources/config.h</itemPath>
+      <itemPath>../BMS/Sources/MC/MC_register_defaults.h</itemPath>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
                    displayName="Linker Files"
