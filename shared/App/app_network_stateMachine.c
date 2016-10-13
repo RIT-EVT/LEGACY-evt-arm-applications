@@ -126,7 +126,7 @@ void app_network_processState()
         case APP_NETWORK_NEGOTIATIONS:
             
             //check to see if the GTW has told us to start transmitting
-            if (app_network_getTransmitStatus())
+            if (app_network_getTransmitRequestStatus())
             {
                 //This state is over, lets get out of here!
                 nextState = APP_NETWORK_NETWORKED;
@@ -134,7 +134,7 @@ void app_network_processState()
                 //this is just for debugging purposes, serves no practical purpose
                 transitionReason = APP_NETWORK_TRANSITION_GTW_TRANS;
             }
-            else if (app_network_getQuietStatus())
+            else if (app_network_getQuietRequestStatus())
             {
                 //This state is over, lets get out of here!
                 nextState = APP_NETWORK_QUIET;
@@ -155,7 +155,7 @@ void app_network_processState()
         case APP_NETWORK_NETWORKED:
             
             //check to see if the GTW has told us to go quiet
-            if (app_network_getQuietStatus())
+            if (app_network_getQuietRequestStatus())
             {
                 //This state is over, lets get out of here!
                 nextState = APP_NETWORK_QUIET;
@@ -176,7 +176,7 @@ void app_network_processState()
         case APP_NETWORK_QUIET:
             
             //check to see if the GTW has told us to start transmitting
-            if (app_network_getTransmitStatus())
+            if (app_network_getTransmitRequestStatus())
             {
                 //This state is over, lets get out of here!
                 nextState = APP_NETWORK_NETWORKED;

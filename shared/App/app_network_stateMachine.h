@@ -53,7 +53,5 @@ void app_network_exitState();
 
 app_network_state_E app_network_getState();
 app_network_state_transition_E app_network_getTransition();
-int app_network_setTransition(app_network_state_E transition);
-
 
 #endif    /* APP_NETWORK_STATEMACHINE_H */

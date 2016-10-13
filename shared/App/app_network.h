@@ -27,12 +27,16 @@
  * ===========================================================================================================================
 */
 void app_network_init();
-
-
+void app_network();
 
 bool app_network_getInitSuccess();
 bool app_network_isGTWPresent();
-bool app_network_getTransmitStatus();
-bool app_network_getQuietStatus();
+bool app_network_getTransmitRequestStatus();
+bool app_network_getQuietRequestStatus();
+bool app_network_startNegotiations();
+bool app_network_beginTransmitting();
+bool app_network_stopTransmitting();
+
+
 
 #endif    /* APP_NETWORK_H */
