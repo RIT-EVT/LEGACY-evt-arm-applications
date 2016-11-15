@@ -26,7 +26,7 @@ typedef enum app_network_state_E
 
 typedef enum app_network_state_transition_E //Available transitions
 {
-    APP_NETWORK_TRANSITION_NONE			 	= 0,
+    APP_NETWORK_TRANSITION_NONE             = 0,
     APP_NETWORK_TRANSITION_INIT_SUCCESS     = 1, //Completed initialization routines
     APP_NETWORK_TRANSITION_GTW_CONT         = 2, //GTW establishes communications and is in the process or establishing data structures to be transfered
     APP_NETWORK_TRANSITION_TIME_OUT         = 3, //Some time period has passed with silence from the GTW
