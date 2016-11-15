@@ -4,16 +4,16 @@
  */
 
 #ifndef BOOTLOADER_H
-#define	BOOTLOADER_H
+#define    BOOTLOADER_H
 
-#include "serial.h"
+//#include "serial.h"
 #include <flash.h>
 
 #define UPDATE_AVAILABLE_FLAG ('?') // Read this from PC when an update is available
 #define UPDATE_ACCEPT_FLAG ('?')    // Send this back to PC to confirm update download
 
 /* This is also set inside the properties of both the BMS and Bootloader MPlabX projects*/
-#define PROGRAM_START (0x400)	// Address a downloaded program is offset to
+#define PROGRAM_START (0x400)    // Address a downloaded program is offset to
 
 /***********************************************************************************
 * Name        : bootload
@@ -33,5 +33,5 @@ void bootload();
 ***********************************************************************************/
 void blinkHello();
 
-#endif	/* BOOTLOADER_H */
+#endif    /* BOOTLOADER_H */
 

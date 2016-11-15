@@ -6,7 +6,7 @@
  */
 
 #ifndef CONFIG_H
-#define	CONFIG_H
+#define    CONFIG_H
 
 #include <stdbool.h>
 
@@ -178,5 +178,5 @@
 // CONFIG7H
 #pragma config EBTRB = OFF      // Table Read Protect Boot (Disabled)
 
-#endif	/* CONFIG_H */
+#endif    /* CONFIG_H */
 
