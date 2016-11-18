@@ -2,7 +2,7 @@
  * File:    MC_USART.c
  * Author:  Shane Snover <sws7379@rit.edu>
  * Created: 11/10/2016
- * Revised: 11/14/2016
+ * Revised: 11/17/2016
 */
 
 #include <p18cxxx.h>
@@ -16,7 +16,7 @@ void MC_USART_openUSART(int channel, uint8_t config)
 {
 
 	// Calculation of value to go into SPBRG special function register.
-	const uint8_t SPBRG = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
+	const uint8_t spbrg = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
 
 	switch (channel)
 	{

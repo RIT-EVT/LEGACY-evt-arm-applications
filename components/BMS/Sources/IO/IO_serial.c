@@ -3,7 +3,7 @@
  * Authors: Derek Gutheil <dkg8689@rit.edu>
  * 		    Shane Snover  <sws7379@rit.edu>
  * Created: 11/5/2016
- * Revised: 11/10/2016
+ * Revised: 11/17/2016
 */
 
 void IO_serial_init(int channel)
@@ -33,7 +33,7 @@ void IO_serial_init(int channel)
 			break;
 	}
 
-	MC_USART_openUSART(channel, USART_CONFIG, SPBRG);
+	MC_USART_openUSART(channel, USART_CONFIG);
 
 	/* Old Code:
 	OpenUSART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG, channel);
