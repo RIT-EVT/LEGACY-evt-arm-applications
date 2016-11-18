@@ -21,10 +21,6 @@
 #include <EVT_types.h>
 #include "MC_USART.h"
 
-/* Calculation of Byte in SPBRG Register.
-   See Section 18.3 */
-#define CALC_SPBRG(baud, freq)  	((freq/baud)/16)-1
-
 #define SERIAL_CHANNEL1 1
 #define SERIAL_CHANNEL2 2
 #define USART_CONFIG	USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH

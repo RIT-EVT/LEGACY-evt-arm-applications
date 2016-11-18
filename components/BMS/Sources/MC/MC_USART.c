@@ -12,8 +12,12 @@
  * Module Function Definitions
  * ========================================================================
 */
-void MC_USART_openUSART(int channel, uint8_t config, uint8_t spbrg)
+void MC_USART_openUSART(int channel, uint8_t config)
 {
+
+	// Calculation of value to go into SPBRG special function register.
+	const uint8_t SPBRG = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
+
 	switch (channel)
 	{
 		case 1:

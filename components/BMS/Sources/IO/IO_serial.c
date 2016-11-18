@@ -8,8 +8,6 @@
 
 void IO_serial_init(int channel)
 {
-	// Calculation of value to go into SPBRG special function register.
-	const uint8_t SPBRG = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
 
 	switch (channel)
 	// Set bits for the channel being initialized.
