@@ -1,9 +1,9 @@
 /*
  * File:    IO_serial.h
  * Author:  Derek Gutheil <dkg8689@rit.edu>
- 	        Shane Snover <sws7379@rit.edu>
+ *          Shane Snover <sws7379@rit.edu>
  * Created: 11/5/2016
- * Revised: 11/17/2016
+ * Revised: 11/19/2016
 */
 
 /* ========================================================================
@@ -23,7 +23,7 @@
 
 #define SERIAL_CHANNEL1 1
 #define SERIAL_CHANNEL2 2
-#define USART_CONFIG	USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH
+#define USART_CONFIG	USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH & USART_ADDEN_OFF & USART_SYNC_SLAVE
 
 /* ========================================================================
  * Public Function Declarations
