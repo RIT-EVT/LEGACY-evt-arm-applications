@@ -42,7 +42,7 @@ void app_100ms()
      * ===========================================================================================================================
     */
     //Run the networkManager state machine
-    app_network_stateMachine();
+    app_network_sm_stateMachine();
     //Run any app specific 100ms cyclic tasks
 
 }

@@ -26,13 +26,13 @@ typedef enum app_network_GTWStatus_E
  * Private module variables
  * ===========================================================================================================================
 */
-bool initSuccess = false;
-app_network_GTWStatus_E GTWStatus = APP_NETWORK_GTW_NO_CONTACT;
+bool networkInitSuccess = false;
+app_network_GTWStatus_E networkGTWStatus = APP_NETWORK_GTW_NO_CONTACT;
 
-bool GTW_transmit_requested= false;
-bool GTW_quiet_requested= false;
+bool networkGTWTransmitRequested = false;
+bool networkGTWQuietRequested = false;
 
-bool negotiate, transmit = false;
+bool networkNegotiate, networkTransmit = false;
 
 
 /* ===========================================================================================================================
@@ -56,7 +56,7 @@ void app_network_init()
     //start a timer to use for the GTW timeout
     
     //if this has been done, lets set a flag saying so
-    initSuccess = true;
+    networkInitSuccess = true;
 }
 
 void app_network()
@@ -64,10 +64,10 @@ void app_network()
     //listen for the GTW
     //if (IO_Network_isGTWPresent())
     //{
-    GTWStatus == APP_NETWORK_GTW_CONTACT;
+    networkGTWStatus == APP_NETWORK_GTW_CONTACT;
     //}
     //Check if the timer has expired
-    // if it has, set GTWStatus to timeout
+    // if it has, set networkGTWStatus to timeout
     // if it has not, check for a message from the GTW
             // If there is a message, reset the timer
             // If there is not, do nothing
@@ -82,23 +82,23 @@ void app_network()
     
     //update the requests from GTW...
     //if (IO_Network_transmit_requested())
-        GTW_transmit_requested = true;
-        GTW_quiet_requested= false;
+        networkGTWTransmitRequested = true;
+        networkGTWQuietRequested= false;
     //else if (IO_Network_transmit_requested() == false)
-        GTW_transmit_requested = false;
-        GTW_quiet_requested= true;
+        networkGTWTransmitRequested = false;
+        networkGTWQuietRequested= true;
 }
 
 
 
 bool app_network_getInitSuccess()
 {
-    return initSuccess;
+    return networkInitSuccess;
 }
 
 bool app_network_isGTWPresent()
 {
-    if(GTWStatus == APP_NETWORK_GTW_CONTACT)
+    if(networkGTWStatus == APP_NETWORK_GTW_CONTACT)
     {
         return true;
     }
@@ -110,28 +110,28 @@ bool app_network_isGTWPresent()
 
 bool app_network_getTransmitRequestStatus()
 {
-    return GTW_transmit_requested;
+    return networkGTWTransmitRequested;
 }
 
 bool app_network_getQuietRequestStatus()
 {
-    return GTW_quiet_requested;
+    return networkGTWQuietRequested;
 }
 
 bool app_network_startNegotiations()
 {
-    negotiate = true;
+    networkNegotiate = true;
     return true;
 }
 
 bool app_network_beginTransmitting()
 {
-    transmit = true;
+    networkTransmit = true;
     return true;
 }
 
 bool app_network_stopTransmitting()
 {
-    transmit = false;
+    networkTransmit = false;
     return true;
 }

@@ -14,25 +14,25 @@
  * Public Enumerated type definitions
  * ===========================================================================================================================
 */
-typedef enum app_network_state_E
+typedef enum app_network_sm_state_E
 {
-	APP_NETWORK_INIT          = 0,
-	APP_NETWORK_ISOLATED      = 1,
-	APP_NETWORK_NEGOTIATIONS  = 2,
-	APP_NETWORK_NETWORKED     = 3,
-	APP_NETWORK_QUIET         = 4,
-	APP_NETWORK_NUM_STATES
-} app_network_state_E;
+	APP_NETWORK_SM_STATE_INIT          = 0,
+	APP_NETWORK_SM_STATE_ISOLATED      = 1,
+	APP_NETWORK_SM_STATE_NEGOTIATIONS  = 2,
+	APP_NETWORK_SM_STATE_NETWORKED     = 3,
+	APP_NETWORK_SM_STATE_QUIET         = 4,
+	APP_NETWORK_SM_STATE_NUM_STATES
+} app_network_sm_state_E;
 
-typedef enum app_network_state_transition_E //Available transitions
+typedef enum app_network_sm_transition_E //Available transitions
 {
-    APP_NETWORK_TRANSITION_NONE             = 0,
-    APP_NETWORK_TRANSITION_INIT_SUCCESS     = 1, //Completed initialization routines
-    APP_NETWORK_TRANSITION_GTW_CONT         = 2, //GTW establishes communications and is in the process or establishing data structures to be transfered
-    APP_NETWORK_TRANSITION_TIME_OUT         = 3, //Some time period has passed with silence from the GTW
-    APP_NETWORK_TRANSITION_GTW_TRANS        = 4, //The GTW has issued a "Begin Transmitting" Message
-    APP_NETWORK_TRANSITION_GTW_QUIET        = 5, //The GTW has issued a "CAN Quiet" Message
-} app_network_state_transition_E;
+    APP_NETWORK_SM_TRANSITION_NONE             = 0,
+    APP_NETWORK_SM_TRANSITION_INIT_SUCCESS     = 1, //Completed initialization routines
+    APP_NETWORK_SM_TRANSITION_GTW_CONT         = 2, //GTW establishes communications and is in the process or establishing data structures to be transfered
+    APP_NETWORK_SM_TRANSITION_TIME_OUT         = 3, //Some time period has passed with silence from the GTW
+    APP_NETWORK_SM_TRANSITION_GTW_TRANS        = 4, //The GTW has issued a "Begin Transmitting" Message
+    APP_NETWORK_SM_TRANSITION_GTW_QUIET        = 5, //The GTW has issued a "CAN Quiet" Message
+} app_network_sm_transition_E;
 
 
 /* ===========================================================================================================================
@@ -46,12 +46,12 @@ typedef enum app_network_state_transition_E //Available transitions
  * Public function declarations
  * ===========================================================================================================================
 */
-void app_network_stateMachine();
-void app_network_initState();
-void app_network_processState();
-void app_network_exitState();
+void app_network_sm_stateMachine();
+void app_network_sm_initState();
+void app_network_sm_processState();
+void app_network_sm_exitState();
 
-app_network_state_E app_network_getState();
-app_network_state_transition_E app_network_getTransition();
+app_network_sm_state_E app_network_sm_getState();
+app_network_sm_transition_E app_network_sm_getTransition();
 
 #endif    /* APP_NETWORK_STATEMACHINE_H */

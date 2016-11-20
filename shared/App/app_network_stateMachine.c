@@ -12,12 +12,10 @@
  * Private module variables
  * ===========================================================================================================================
 */
-app_network_state_E currentState = APP_NETWORK_INIT;
-app_network_state_E nextState = APP_NETWORK_INIT;
-bool stateChanged = false;
-
-app_network_state_transition_E transitionReason;
-
+app_network_sm_state_E networkSMCurrentState = APP_NETWORK_SM_STATE_INIT;
+app_network_sm_state_E networkSMNextState = APP_NETWORK_SM_STATE_INIT;
+app_network_sm_transition_E networkSMTransitionReason;
+bool networkSMStateChanged = false;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -30,14 +28,14 @@ app_network_state_transition_E transitionReason;
  * ===========================================================================================================================
 */
 
-void app_network_stateMachine()
+void app_network_sm_stateMachine()
 {
     
     //entry functions --------------------------------------------------------------
-    if (stateChanged)
+    if (networkSMStateChanged)
     {
-        app_network_initState();
-        stateChanged = false;
+        app_network_sm_initState();
+        networkSMStateChanged = false;
     }
     else
     {
@@ -45,13 +43,13 @@ void app_network_stateMachine()
     }
 
     //periodic functions -----------------------------------------------------------
-    app_network_processState();
+    app_network_sm_processState();
     
 
     //exit functions ---------------------------------------------------------------
-    if (stateChanged)
+    if (networkSMStateChanged)
     {
-        app_network_exitState();
+        app_network_sm_exitState();
     }
     else
     {
@@ -61,25 +59,25 @@ void app_network_stateMachine()
 }
 
 
-void app_network_initState()
+void app_network_sm_initState()
 {
     //kick off any asynchronous tasks for each state
-    switch(currentState)
+    switch(networkSMCurrentState)
     {
-        case APP_NETWORK_INIT:
+        case APP_NETWORK_SM_STATE_INIT:
             //update: don't do anything, the app will enter its init on its own
             //app_network_init(); //open CAN, start listening for other devices, etc.
             break;
-        case APP_NETWORK_ISOLATED:
+        case APP_NETWORK_SM_STATE_ISOLATED:
             //start listening for GTW? might have already happened
             break;
-        case APP_NETWORK_NEGOTIATIONS:
+        case APP_NETWORK_SM_STATE_NEGOTIATIONS:
             app_network_startNegotiations();
             break;
-        case APP_NETWORK_NETWORKED:
+        case APP_NETWORK_SM_STATE_NETWORKED:
             app_network_beginTransmitting();
             break;
-        case APP_NETWORK_QUIET:
+        case APP_NETWORK_SM_STATE_QUIET:
             app_network_stopTransmitting();
             break;
 
@@ -92,105 +90,105 @@ void app_network_initState()
 }
 
 
-void app_network_processState()
+void app_network_sm_processState()
 {
     
-    switch(currentState)
+    switch(networkSMCurrentState)
     {
-        case APP_NETWORK_INIT:
+        case APP_NETWORK_SM_STATE_INIT:
             
             //check to see if the init functions are done
             if (app_network_getInitSuccess())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_ISOLATED;
+                networkSMNextState = APP_NETWORK_SM_STATE_ISOLATED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_INIT_SUCCESS;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_INIT_SUCCESS;
             }
             break;
             
-        case APP_NETWORK_ISOLATED:
+        case APP_NETWORK_SM_STATE_ISOLATED:
             
             //check to see if we have heard from the GTW
             if (app_network_isGTWPresent())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_NEGOTIATIONS;
+                networkSMNextState = APP_NETWORK_SM_STATE_NEGOTIATIONS;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_GTW_CONT;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_GTW_CONT;
             }
             break;
             
-        case APP_NETWORK_NEGOTIATIONS:
+        case APP_NETWORK_SM_STATE_NEGOTIATIONS:
             
             //check to see if the GTW has told us to start transmitting
             if (app_network_getTransmitRequestStatus())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_NETWORKED;
+                networkSMNextState = APP_NETWORK_SM_STATE_NETWORKED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_GTW_TRANS;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_GTW_TRANS;
             }
             else if (app_network_getQuietRequestStatus())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_QUIET;
+                networkSMNextState = APP_NETWORK_SM_STATE_QUIET;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_GTW_QUIET;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_GTW_QUIET;
             }
             else if (app_network_isGTWPresent() == false)
             {
                 //GTW has left the bus, lets go back to isolated
-                nextState = APP_NETWORK_ISOLATED;
+                networkSMNextState = APP_NETWORK_SM_STATE_ISOLATED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_TIME_OUT;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_TIME_OUT;
             }
             break;
             
-        case APP_NETWORK_NETWORKED:
+        case APP_NETWORK_SM_STATE_NETWORKED:
             
             //check to see if the GTW has told us to go quiet
             if (app_network_getQuietRequestStatus())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_QUIET;
+                networkSMNextState = APP_NETWORK_SM_STATE_QUIET;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_GTW_QUIET;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_GTW_QUIET;
             }
             else if (app_network_isGTWPresent() == false)
             {
                 //GTW has left the bus, lets go back to isolated
-                nextState = APP_NETWORK_ISOLATED;
+                networkSMNextState = APP_NETWORK_SM_STATE_ISOLATED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_TIME_OUT;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_TIME_OUT;
             }
             break;
 
-        case APP_NETWORK_QUIET:
+        case APP_NETWORK_SM_STATE_QUIET:
             
             //check to see if the GTW has told us to start transmitting
             if (app_network_getTransmitRequestStatus())
             {
                 //This state is over, lets get out of here!
-                nextState = APP_NETWORK_NETWORKED;
+                networkSMNextState = APP_NETWORK_SM_STATE_NETWORKED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_GTW_TRANS;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_GTW_TRANS;
             }
             else if (app_network_isGTWPresent() == false)
             {
                 //GTW has left the bus, lets go back to isolated
-                nextState = APP_NETWORK_ISOLATED;
+                networkSMNextState = APP_NETWORK_SM_STATE_ISOLATED;
                 
                 //this is just for debugging purposes, serves no practical purpose
-                transitionReason = APP_NETWORK_TRANSITION_TIME_OUT;
+                networkSMTransitionReason = APP_NETWORK_SM_TRANSITION_TIME_OUT;
             }
             break;
             
@@ -202,30 +200,30 @@ void app_network_processState()
     }
     
     //if we changed the state, make sure we let the exit and entry functions know!
-    if (currentState != nextState)
+    if (networkSMCurrentState != networkSMNextState)
     {
-        stateChanged = true;
+        networkSMStateChanged = true;
     }
     
 }
 
-void app_network_exitState()
+void app_network_sm_exitState()
 {
-    switch(currentState)
+    switch(networkSMCurrentState)
     {
-        case APP_NETWORK_INIT:
+        case APP_NETWORK_SM_STATE_INIT:
 
             break;
-        case APP_NETWORK_ISOLATED:
+        case APP_NETWORK_SM_STATE_ISOLATED:
 
             break;
-        case APP_NETWORK_NEGOTIATIONS:
+        case APP_NETWORK_SM_STATE_NEGOTIATIONS:
 
             break;
-        case APP_NETWORK_NETWORKED:
+        case APP_NETWORK_SM_STATE_NETWORKED:
 
             break;
-        case APP_NETWORK_QUIET:
+        case APP_NETWORK_SM_STATE_QUIET:
 
             break;
 
@@ -238,7 +236,7 @@ void app_network_exitState()
     
     
     //update the current state to the next desired state!
-    currentState = nextState;
+    networkSMCurrentState = networkSMNextState;
 }
 
 
@@ -246,12 +244,12 @@ void app_network_exitState()
 
 //a couple of getters
 //might get rid of these
-app_network_state_E app_network_getState()
+app_network_sm_state_E app_network_sm_getState()
 {
-    return currentState;
+    return networkSMCurrentState;
 }
 
-app_network_state_transition_E app_network_getTransition()
+app_network_sm_transition_E app_network_sm_getTransition()
 {
-    return transitionReason;
+    return networkSMTransitionReason;
 }
