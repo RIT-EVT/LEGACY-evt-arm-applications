@@ -21,7 +21,9 @@ bool networkSMStateChanged = false;
  * Private module function declarations
  * ===========================================================================================================================
 */
-
+void app_network_sm_enterState();
+void app_network_sm_processState();
+void app_network_sm_exitState();
 
 /* ===========================================================================================================================
  *  Module function definitions
@@ -34,7 +36,7 @@ void app_network_sm_stateMachine()
     //entry functions --------------------------------------------------------------
     if (networkSMStateChanged)
     {
-        app_network_sm_initState();
+        app_network_sm_enterState();
         networkSMStateChanged = false;
     }
     else
@@ -59,7 +61,7 @@ void app_network_sm_stateMachine()
 }
 
 
-void app_network_sm_initState()
+void app_network_sm_enterState()
 {
     //kick off any asynchronous tasks for each state
     switch(networkSMCurrentState)

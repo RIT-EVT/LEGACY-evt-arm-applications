@@ -47,9 +47,6 @@ typedef enum app_network_sm_transition_E //Available transitions
  * ===========================================================================================================================
 */
 void app_network_sm_stateMachine();
-void app_network_sm_initState();
-void app_network_sm_processState();
-void app_network_sm_exitState();
 
 app_network_sm_state_E app_network_sm_getState();
 app_network_sm_transition_E app_network_sm_getTransition();
