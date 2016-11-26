@@ -46,9 +46,22 @@ typedef enum app_network_sm_transition_E //Available transitions
  * Public function declarations
  * ===========================================================================================================================
 */
+
+/*
+ * Runs the application layer network module state machine (processes states and transitions)
+ * Gets called by a periodic function (100ms) in app.c (may change to app_network.c)
+ * This is the primary entry point for running the network module state machine
+*/
 void app_network_sm_stateMachine();
 
+/*
+ * Returns the current state of the state machine
+*/
 app_network_sm_state_E app_network_sm_getState();
+
+/*
+ * Returns the current transition reason of the state machine
+*/
 app_network_sm_transition_E app_network_sm_getTransition();
 
 #endif    /* APP_NETWORK_STATEMACHINE_H */
