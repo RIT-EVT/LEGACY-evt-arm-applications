@@ -52,7 +52,7 @@ typedef enum app_network_sm_transition_E //Available transitions
  * Gets called by a periodic function (100ms) in app.c (may change to app_network.c)
  * This is the primary entry point for running the network module state machine
 */
-void app_network_sm_stateMachine();
+void app_network_sm();
 
 /*
  * Returns the current state of the state machine
