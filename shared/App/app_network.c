@@ -64,7 +64,7 @@ void app_network()
     //listen for the GTW
     //if (IO_Network_isGTWPresent())
     //{
-    networkGTWStatus == APP_NETWORK_GTW_CONTACT;
+    networkGTWStatus = APP_NETWORK_GTW_CONTACT;
     //}
     //Check if the timer has expired
     // if it has, set networkGTWStatus to timeout
