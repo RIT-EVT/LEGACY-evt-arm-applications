@@ -7,16 +7,23 @@
 
 #include "MC_LED.h"
 
-bool MC_LED_Init() {
+bool MC_LED_Init()
+{
     TRISA7 = 0;
     return true;
 }
-void MC_LED_Set(bool on_value) {
+
+void MC_LED_Set(bool on_value)
+{
     PORTAbits.RA7 = on_value;
 }
-void MC_LED_Toggle() {
+
+void MC_LED_Toggle()
+{
     return;
 }
-bool MC_LED_IsOn() {
+
+bool MC_LED_IsOn()
+{
     return false;
 }

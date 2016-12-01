@@ -16,30 +16,37 @@
 #define DEBUG_MC_I2C_TEST true
 #define DEBUG_IO_I2C_TEST false
 
-void main(void) {
+void main(void)
+{
     /* Code to do an LED test */
-    if(DEBUG_MC_LED_TEST) {
+    if (DEBUG_MC_LED_TEST)
+    {
         MC_LED_Init();
         MC_LED_Set(true);
     }
-    
-    if(DEBUG_MC_I2C_TEST) {
+
+    if (DEBUG_MC_I2C_TEST)
+    {
         MC_I2C_Init();
         MC_I2C_START();
         MC_I2C_Tx(4);
-        while(SSPSTATbits.BF == 1) {
+        while (SSPSTATbits.BF == 1)
+        {
             ; /*Null statement*/
         }
-        if(SSPCON2bits.ACKDT == 0) {
+        if (SSPCON2bits.ACKDT == 0)
+        {
             MC_LED_Set(false);
         }
-        MC_I2C_Tx((uint8_t)'X');
-        while(SSPSTATbits.BF == 1) {
+        MC_I2C_Tx((uint8_t) 'X');
+        while (SSPSTATbits.BF == 1)
+        {
             ; /*Null statement*/
         }
         MC_I2C_STOP();
     }
-    for(;;){
+    for (;;)
+    {
         ; /* Testing finished */
     }
     return;

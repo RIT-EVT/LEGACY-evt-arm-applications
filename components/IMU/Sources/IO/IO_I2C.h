@@ -38,22 +38,20 @@
 #define False false
 #define True true
 
-typedef enum IO_I2C_STATE_E 
-{
-	IO_I2C_INITIALIZE = 1,
-	IO_I2C_DEQUEUE_TRB = 2,
-	IO_I2C_CHECK_TX_ACK = 3,
-	IO_I2C_TRANSFER_READ = 4,
-	IO_I2C_TRANSFER_WRITE = 5,
-	IO_I2C_IDLE = 6,
+typedef enum IO_I2C_STATE_E {
+    IO_I2C_INITIALIZE = 1,
+    IO_I2C_DEQUEUE_TRB = 2,
+    IO_I2C_CHECK_TX_ACK = 3,
+    IO_I2C_TRANSFER_READ = 4,
+    IO_I2C_TRANSFER_WRITE = 5,
+    IO_I2C_IDLE = 6,
     IO_I2C_NUM_STATES
 } IO_I2C_STATE;
 
-typedef struct IO_I2C_TRB
-{
-	uint16_t address;
-	uint8_t	length;
-	uint8_t *pbuffer;
+typedef struct IO_I2C_TRB {
+    uint16_t address;
+    uint8_t length;
+    uint8_t *pbuffer;
 } IO_I2C_TRB;
 
 /*Function Prototypes*/
