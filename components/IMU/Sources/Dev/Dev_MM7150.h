@@ -21,20 +21,20 @@ enum error_t {
 /*--------------Report Structs---------------*/
 
 typedef struct {
-    uint16_t wHIDDescLength;        /*0x001E*/
-    uint16_t bcdVersion;            /*0x0100*/
-    uint16_t wReportDescLength;     /*0x0C8D*/
-    uint16_t wReportDescRegister;   /*0x0002*/
-    uint16_t wInputRegister;        /*0x0003*/
-    uint16_t wMaxInputLength;       /*0x000D*/
-    uint16_t wOutputResgister;      /*0x0000*/
-    uint16_t wMaxOutputLength;      /*0x0000*/
-    uint16_t wCommandRegister;      /*0x0005*/
-    uint16_t wDataRegister;         /*0x0006*/
-    uint16_t wVendorID;             /*0x04D8*/
-    uint16_t wProductID;            /*0x0F01*/
-    uint16_t wVersionID;            /*0x7150*/
-    uint32_t RESERVED;              /*0x0*/
+    uint16_t wHIDDescLength; /*0x001E*/
+    uint16_t bcdVersion; /*0x0100*/
+    uint16_t wReportDescLength; /*0x0C8D*/
+    uint16_t wReportDescRegister; /*0x0002*/
+    uint16_t wInputRegister; /*0x0003*/
+    uint16_t wMaxInputLength; /*0x000D*/
+    uint16_t wOutputResgister; /*0x0000*/
+    uint16_t wMaxOutputLength; /*0x0000*/
+    uint16_t wCommandRegister; /*0x0005*/
+    uint16_t wDataRegister; /*0x0006*/
+    uint16_t wVendorID; /*0x04D8*/
+    uint16_t wProductID; /*0x0F01*/
+    uint16_t wVersionID; /*0x7150*/
+    uint32_t RESERVED; /*0x0*/
 } MM7150_Descriptor_t;
 
 typedef struct {
@@ -50,7 +50,7 @@ typedef struct {
     int16_t sMaximum;
     int16_t sMinimum;
     uint16_t minimumReportInterval;
-    int16_t sensorDesc[6];  /*Initialized to "MCHPSF"
+    int16_t sensorDesc[6]; /*Initialized to "MCHPSF"
                               Also, it says int16, but
                               it seems like a char[]*/
 } MM1750_FeatureReport_t;

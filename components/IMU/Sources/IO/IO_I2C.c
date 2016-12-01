@@ -73,7 +73,6 @@ int IO_I2C_Read(uint8_t addr, void *buf, uint16_t len)
     return 0;
 }
 
-
 /* IO_I2C_Write
  * 
  * A function that stages a single master I2C
@@ -122,96 +121,97 @@ int IO_I2C_Write(uint8_t addr, void *buf, uint16_t len)
      */
     return 0;
 }
+
 void IO_I2C_stateMachine()
 {
-	if (stateChanged)
-	{
-		stateChanged = False;
-	}
-	
-	// Tasks related to current state
-	IO_I2C_processState();
-	
-	if (stateChanged)
-	{
-		IO_I2C_exitState();
-	}
-	
-	
+    if (stateChanged)
+    {
+        stateChanged = False;
+    }
+
+    // Tasks related to current state
+    IO_I2C_processState();
+
+    if (stateChanged)
+    {
+        IO_I2C_exitState();
+    }
+
+
 }
 
 void IO_I2C_processState()
 {
-	// Periodic tasks necessary for completion of each state
-	switch (currentState)
-	{
-		case IO_I2C_INITIALIZE:
-			IO_I2C_init();
-			break;
-		case IO_I2C_IDLE:
-			// Nothing to do here?
-			break;
-		case IO_I2C_DEQUEUE_TRB:
-			// Dequeue the TRB
-			// Generate the START condition
-			// Transmit the address
-			break;
-			
-		case IO_I2C_CHECK_TX_ACK:
-			// Check if Tx is complete
-			// Check if ACK was received
-			// Check if TRB is a write
-				// Yes - Transmit first byte
-				// No - Read mode
-			break;
-			
-		case IO_I2C_TRANSFER_READ:
-			// Check if Rx is complete
-			// Store the byte that was read
-			// Increment number read
-			// At the end?
-				// Yes - Finish transfer
-				// No - Generate ACK
-			break;
-			
-		case IO_I2C_TRANSFER_WRITE:
-			// Check if Tx is complete
-			// Increment number wrote
-			// At the end?
-				// Yes - finish transfer
-				// No - Check ACK received
-			break;
-		
-	}
+    // Periodic tasks necessary for completion of each state
+    switch (currentState)
+    {
+        case IO_I2C_INITIALIZE:
+            IO_I2C_init();
+            break;
+        case IO_I2C_IDLE:
+            // Nothing to do here?
+            break;
+        case IO_I2C_DEQUEUE_TRB:
+            // Dequeue the TRB
+            // Generate the START condition
+            // Transmit the address
+            break;
+
+        case IO_I2C_CHECK_TX_ACK:
+            // Check if Tx is complete
+            // Check if ACK was received
+            // Check if TRB is a write
+            // Yes - Transmit first byte
+            // No - Read mode
+            break;
+
+        case IO_I2C_TRANSFER_READ:
+            // Check if Rx is complete
+            // Store the byte that was read
+            // Increment number read
+            // At the end?
+            // Yes - Finish transfer
+            // No - Generate ACK
+            break;
+
+        case IO_I2C_TRANSFER_WRITE:
+            // Check if Tx is complete
+            // Increment number wrote
+            // At the end?
+            // Yes - finish transfer
+            // No - Check ACK received
+            break;
+
+    }
 }
 
 void IO_I2C_exitState()
 {
-	/* 
-	Perform any operations if necessary to stop/reset
-	conditions on which the current state depends
-	*/
-	
-	switch (currentState)
-	{
-		case IO_I2C_DEQUEUE_TRB:
-			
-		case IO_I2C_CHECK_TX_ACK:
-			
-		case IO_I2C_TRANSFER_READ:
-			
-		case IO_I2C_TRANSFER_WRITE:
-        
+    /* 
+    Perform any operations if necessary to stop/reset
+    conditions on which the current state depends
+     */
+
+    switch (currentState)
+    {
+        case IO_I2C_DEQUEUE_TRB:
+
+        case IO_I2C_CHECK_TX_ACK:
+
+        case IO_I2C_TRANSFER_READ:
+
+        case IO_I2C_TRANSFER_WRITE:
+
         default:
             break;
-	}
-	
-	
+    }
+
+
 }
 
 void IO_I2C_init()
 {
-	
+
 }
 
 
