@@ -10,8 +10,7 @@
 #include <xc.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include "MC_I2C.h"
-#include "MC_HID-I2C.h"
+#include "PIC/MC_I2C.h"
 #include "MC_LED.h"
 
 void MC_init();

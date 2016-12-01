@@ -8,9 +8,9 @@
 #pragma config XINST = OFF
 
 #include <xc.h>
-#include "Sources/Dev/Dev.h"
-#include "Sources/IO/IO.h"
-#include "Sources/MC/MC.h"
+#include "Dev/Dev.h"
+#include "IO/IO.h"
+#include "MC/MC.h"
 
 #define DEBUG_MC_LED_TEST true
 #define DEBUG_MC_I2C_TEST true

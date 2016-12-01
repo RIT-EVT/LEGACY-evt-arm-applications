@@ -4,26 +4,45 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <logicalFolder name="f1" displayName="App" projectFiles="true">
-        <itemPath>Sources/APP/app.h</itemPath>
+      <logicalFolder name="shared" displayName="shared" projectFiles="true">
+        <logicalFolder name="Bootloader" displayName="Bootloader" projectFiles="true">
+          <itemPath>../../shared/Bootloader/bootloader.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="interruptHandler"
+                       displayName="interruptHandler"
+                       projectFiles="true">
+          <itemPath>../../shared/interruptHandler/interruptHandler.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="IO" displayName="IO" projectFiles="true">
+          <itemPath>../../shared/IO/IO_timer.h</itemPath>
+          <itemPath>../../shared/IO/IO_CAN.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
+            <itemPath>../../shared/MC/PIC/MC_timer.h</itemPath>
+            <itemPath>../../shared/MC/PIC/EVT_Types.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_I2C.h</itemPath>
+          </logicalFolder>
+        </logicalFolder>
+        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
+          <itemPath>../../shared/taskManager/taskManager.h</itemPath>
+        </logicalFolder>
       </logicalFolder>
-      <logicalFolder name="f2" displayName="Dev" projectFiles="true">
-        <itemPath>Sources/Dev/Dev.h</itemPath>
-        <itemPath>Sources/Dev/Dev_Alt.h</itemPath>
-        <itemPath>Sources/Dev/Dev_MM7150.h</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f3" displayName="IO" projectFiles="true">
-        <itemPath>Sources/IO/IO.h</itemPath>
-        <itemPath>Sources/IO/IO_HID-I2C.h</itemPath>
-        <itemPath>Sources/IO/IO_I2C.h</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f4" displayName="MC" projectFiles="true">
-        <itemPath>Sources/MC/MC.h</itemPath>
-        <itemPath>Sources/MC/MC_HID-I2C.h</itemPath>
-        <itemPath>Sources/MC/MC_I2C.h</itemPath>
-        <itemPath>Sources/MC/MC_LED.h</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f5" displayName="Shared" projectFiles="true">
+      <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
+        <logicalFolder name="APP" displayName="APP" projectFiles="true">
+          <itemPath>Sources/App/app.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
+          <itemPath>Sources/Dev/Dev.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="IO" displayName="IO" projectFiles="true">
+          <itemPath>Sources/IO/IO.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <itemPath>Sources/MC/MC_LED.h</itemPath>
+          <itemPath>Sources/MC/MC.h</itemPath>
+        </logicalFolder>
+        <itemPath>Sources/config.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="LinkerScript"
@@ -33,26 +52,46 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <logicalFolder name="f1" displayName="App" projectFiles="true">
-        <itemPath>Sources/APP/app.c</itemPath>
+      <logicalFolder name="shared" displayName="shared" projectFiles="true">
+        <logicalFolder name="Bootloader" displayName="Bootloader" projectFiles="true">
+          <itemPath>../../shared/Bootloader/bootloader.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="interruptHandler"
+                       displayName="interruptHandler"
+                       projectFiles="true">
+          <itemPath>../../shared/interruptHandler/interruptHandler.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="IO" displayName="IO" projectFiles="true">
+          <itemPath>../../shared/IO/IO_timer.c</itemPath>
+          <itemPath>../../shared/IO/IO_CAN.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="MC" displayName="MC" projectFiles="true">
+          <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
+            <itemPath>../../shared/MC/PIC/MC_timer.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_I2C.c</itemPath>
+          </logicalFolder>
+        </logicalFolder>
+        <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
+          <itemPath>../../shared/taskManager/taskManager.c</itemPath>
+        </logicalFolder>
+        <itemPath>../../shared/main.c</itemPath>
       </logicalFolder>
-      <logicalFolder name="f2" displayName="Dev" projectFiles="true">
-        <itemPath>Sources/Dev/Dev.c</itemPath>
-        <itemPath>Sources/Dev/Dev_Alt.c</itemPath>
-        <itemPath>Sources/Dev/Dev_MM7150.c</itemPath>
+      <logicalFolder name="f5" displayName="Sources" projectFiles="true">
+        <logicalFolder name="f1" displayName="App" projectFiles="true">
+          <itemPath>Sources/App/app.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f2" displayName="Dev" projectFiles="true">
+          <itemPath>Sources/Dev/Dev.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f3" displayName="IO" projectFiles="true">
+          <itemPath>Sources/IO/IO.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f4" displayName="MC" projectFiles="true">
+          <itemPath>Sources/MC/MC.c</itemPath>
+          <itemPath>Sources/MC/MC_LED.c</itemPath>
+        </logicalFolder>
+        <itemPath>Sources/DebugMain.c</itemPath>
       </logicalFolder>
-      <logicalFolder name="f3" displayName="IO" projectFiles="true">
-        <itemPath>Sources/IO/IO.c</itemPath>
-        <itemPath>Sources/IO/IO_HID-I2C.c</itemPath>
-        <itemPath>Sources/IO/IO_I2C.c</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f4" displayName="MC" projectFiles="true">
-        <itemPath>Sources/MC/MC.c</itemPath>
-        <itemPath>Sources/MC/MC_HID-I2C.c</itemPath>
-        <itemPath>Sources/MC/MC_I2C.c</itemPath>
-        <itemPath>Sources/MC/MC_LED.c</itemPath>
-      </logicalFolder>
-      <itemPath>DebugMain.c</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -61,11 +100,8 @@
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
-    <Elem>Sources/APP</Elem>
-    <Elem>Sources/DEV</Elem>
-    <Elem>Sources/IO</Elem>
-    <Elem>Sources/MC</Elem>
-    <Elem>Sources/Dev</Elem>
+    <Elem>../../shared</Elem>
+    <Elem>Sources</Elem>
   </sourceRootList>
   <projectmakefile>Makefile</projectmakefile>
   <confs>
@@ -94,8 +130,8 @@
         </loading>
       </compileType>
       <makeCustomizationType>
-        <makeCustomizationPreStepEnabled>true</makeCustomizationPreStepEnabled>
-        <makeCustomizationPreStep>#pragma config XINST = OFF</makeCustomizationPreStep>
+        <makeCustomizationPreStepEnabled>false</makeCustomizationPreStepEnabled>
+        <makeCustomizationPreStep></makeCustomizationPreStep>
         <makeCustomizationPostStepEnabled>false</makeCustomizationPostStepEnabled>
         <makeCustomizationPostStep></makeCustomizationPostStep>
         <makeCustomizationPutChecksumInUserID>false</makeCustomizationPutChecksumInUserID>
@@ -105,7 +141,8 @@
       <HI-TECH-COMP>
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
-        <property key="extra-include-directories" value=""/>
+        <property key="extra-include-directories"
+                  value="Sources/App;Sources/Dev;Sources/IO;Sources/MC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/IO;../../shared/taskManager;../../shared/MC"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="true"/>
