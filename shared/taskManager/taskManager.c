@@ -11,7 +11,7 @@
 #include "dev.h"
 #include "app.h"
 
-unsigned long milliseconds = 0; //will overflow in 49.7 days
+unsigned long taskManagerTimerMS = 0; //will overflow in 49.7 days
 
 void taskManager_init()
 {
@@ -24,8 +24,8 @@ void taskManager_init()
 
 void taskManager()
 {
-    ++milliseconds;
-    if ( ! (milliseconds % 1 ) )
+    ++taskManagerTimerMS;
+    if ( ! (taskManagerTimerMS % 1 ) )
     {
         //switch case to get to a 1ms period
         MC_1ms();
@@ -34,7 +34,7 @@ void taskManager()
         app_1ms();
     }
     
-    if ( ! (milliseconds % 10 ) )
+    if ( ! (taskManagerTimerMS % 10 ) )
     {
         //switch case to get to a 10ms period
         MC_10ms();
@@ -43,7 +43,7 @@ void taskManager()
         app_10ms();
     }
     
-    if ( ! (milliseconds % 100 ) )
+    if ( ! (taskManagerTimerMS % 100 ) )
     {
         //switch case to get to a 100ms period
         MC_100ms();
