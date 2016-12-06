@@ -157,7 +157,7 @@ void MC_USART_openUSART(int channel, uint8_t config)
 			}
 
 		default:
-			// Do nothing
+			// Do nothing, return an error?
 	}
 }
 
@@ -188,7 +188,7 @@ void MC_USART_writeData(int channel, uint8_t data)
 
 			TXREG2 = data;
 		default:
-			// Do nothing
+			// Do nothing, return an error?
 	}
 }
 
@@ -251,7 +251,7 @@ uint8_t MC_USART_readData(int channel)
 			return data;
 
 		default:
-			// Do nothing
+			// Do nothing, return an error?
 	}
 }
 
@@ -262,23 +262,23 @@ bool MC_USART_dataReady(int channel)
 		case 1:
 			if (PIR1bits.RC1IF)
 			{
-				return 1;	// Data is Ready
+				return true;	// Data is Ready
 			}
 			else
 			{
-				return 0;	// There is no Ready Data
+				return false;	// There is no Ready Data
 			}
 		case 2:
 			if (PIR3bits.RC2IF)
 			{
-				return 1;	// Data is Ready
+				return true;	// Data is Ready
 			}
 			else
 			{
-				return 0;	// There is no Ready Data
+				return false;	// There is no Ready Data
 			}
 		default:
-			// Do nothing
+			// Do nothing, return an error?
 	}
 }
 
@@ -289,22 +289,22 @@ bool MC_USART_channelBusy(int channel)
 		case 1:
 			if (TXSTA1bits.TRMT) // If Transmit Shift Register is Empty
 			{
-				return 0;	// Channel is Idle
+				return false;	// Channel is Idle
 			}
 			else
 			{
-				return 1;	// Channel is Busy
+				return true;	// Channel is Busy
 			}
 		case 2:
 			if (TXSTA2bits.TRMT) // If Transmit Shift Register is Empty
 			{
-				return 0;	// Channel is Idle
+				return false;	// Channel is Idle
 			}
 			else
 			{
-				return 1;	// Channel is Busy
+				return true;	// Channel is Busy
 			}
 		default:
-			// Do nothing
+			// Do nothing, return an error?
 	}
 }
