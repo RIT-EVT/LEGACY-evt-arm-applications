@@ -7,7 +7,7 @@
 #define    BOOTLOADER_H
 
 //#include "serial.h"
-#include <flash.h>
+//#include <flash.h>
 
 #define UPDATE_AVAILABLE_FLAG ('?') // Read this from PC when an update is available
 #define UPDATE_ACCEPT_FLAG ('?')    // Send this back to PC to confirm update download

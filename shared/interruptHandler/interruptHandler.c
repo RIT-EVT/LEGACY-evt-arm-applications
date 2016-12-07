@@ -8,8 +8,8 @@
 #include "interruptHandler.h"
 #include "taskManager.h"
 #include "IO_CAN.h"
-#include <xc.h>
-#include <timers.h>
+#include "xc.h"
+#include "timers.h"
 
 void init_interruptHandler()
 {

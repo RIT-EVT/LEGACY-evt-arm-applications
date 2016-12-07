@@ -50,6 +50,55 @@
                    displayName="Linker Files"
                    projectFiles="true">
     </logicalFolder>
+    <logicalFolder name="f1" displayName="Microchip Libraries" projectFiles="true">
+      <logicalFolder name="Timers" displayName="Timers" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t10close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t10open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t10read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t10write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t12close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t12open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t12read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t12write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t1close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t1write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t2close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t2write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t3close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t3open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t3read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t3write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t4close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t4open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t4read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t4write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t5close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t5open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t5read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t5write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t6close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t6open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t6read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t6write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t7close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t7open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t7read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t7write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/tmrccpsrc.c</itemPath>
+      </logicalFolder>
+    </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
@@ -114,7 +163,7 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
         <platform>3</platform>
       </toolsSet>
       <compileType>
@@ -144,6 +193,8 @@
           <parseOnProdLoad>false</parseOnProdLoad>
           <alternateLoadableFile></alternateLoadableFile>
         </loading>
+        <subordinates>
+        </subordinates>
       </compileType>
       <makeCustomizationType>
         <makeCustomizationPreStepEnabled>false</makeCustomizationPreStepEnabled>
@@ -157,8 +208,10 @@
       <HI-TECH-COMP>
         <property key="asmlist" value="true"/>
         <property key="define-macros" value=""/>
+        <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
+        <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
@@ -213,7 +266,7 @@
         <property key="initialize-data" value="true"/>
         <property key="keep-generated-startup.as" value="false"/>
         <property key="link-in-c-library" value="true"/>
-        <property key="link-in-peripheral-library" value="true"/>
+        <property key="link-in-peripheral-library" value="false"/>
         <property key="managed-stack" value="false"/>
         <property key="opt-xc8-linker-file" value="false"/>
         <property key="opt-xc8-linker-link_startup" value="false"/>
@@ -277,7 +330,6 @@
         <property key="oscillator.frequencyunit" value="Mega"/>
         <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
-        <property key="performancedata.show" value="false"/>
         <property key="periphADC1.altscl" value="false"/>
         <property key="periphADC1.minTacq" value="5"/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
@@ -357,9 +409,35 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0015_CORE_INVALID_ALT_WREG_SET"
                   value="report"/>
-        <property key="warningmessagebreakoptions.W0016_BSLIM_INSUFFICIENT_BOOT_SEGMENT"
+        <property key="warningmessagebreakoptions.W0016_CORE_STACK_ERROR"
                   value="report"/>
-        <property key="warningmessagebreakoptions.W0017_BSLIM_LIMITS_EXCEEDS_PROG_MEMORY"
+        <property key="warningmessagebreakoptions.W0017_CORE_ODD_RAMWORDACCESS"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0018_CORE_UNIMPLEMENTED_RAMACCESS"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0019_CORE_UNIMPLEMENTED_PROMACCESS"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0020_CORE_ACCESS_NOTIN_X_SPACE"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0021_CORE_ACCESS_NOTIN_Y_SPACE"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0022_CORE_XMODEND_LESS_XMODSRT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0023_CORE_YMODEND_LESS_YMODSRT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0024_CORE_BITREV_MOD_IS_ZERO"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0025_CORE_HARD_TRAP" value="report"/>
+        <property key="warningmessagebreakoptions.W0026_CORE_UNIMPLEMENTED_MEMORYACCESS"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0027_CORE_UNIMPLEMENTED_EDSACCESS"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0028_TBLRD_WORM_CONFIG_MEMORY"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0029_TBLRD_DEVICE_ID" value="report"/>
+        <property key="warningmessagebreakoptions.W0031_BSLIM_INSUFFICIENT_BOOT_SEGMENT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0032_BSLIM_LIMITS_EXCEEDS_PROG_MEMORY"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0051_INSTRUCTION_DIV_NOT_ENOUGH_REPEAT"
                   value="report"/>
@@ -376,6 +454,10 @@
         <property key="warningmessagebreakoptions.W0105_SIM_INVALID_FIELD"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0106_SIM_PERIPH_PARTIAL_SUPPORT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0107_SIM_NOT_SUPPORTED"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
@@ -482,6 +564,12 @@
         <property key="warningmessagebreakoptions.W1600_PPS_INVALID_MAP" value="report"/>
         <property key="warningmessagebreakoptions.W1601_PPS_INVALID_PIN_DESCRIPTION"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W1800_PWM_TIMER_SELECTION_NOT_AVIALABLE"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W1801_PWM_TIMER_SELECTION_BAD_CLOCK_INPUT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W1802_PWM_TIMER_MISSING_PERSCALER_INFO"
+                  value="report"/>
         <property key="warningmessagebreakoptions.W2001_INPUTCAPTURE_TMR3_UNAVAILABLE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W2002_INPUTCAPTURE_CAPTURE_EMPTY"
@@ -501,6 +589,8 @@
         <property key="warningmessagebreakoptions.W7002_SMT_SIG_SELECTION_NOT_SUPPORT"
                   value="report"/>
         <property key="warningmessagebreakoptions.W7003_SMT_WIN_SELECTION_NOT_SUPPORT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W8001_OSC_INVALID_CLOCK_SOURCE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W9001_TMR_GATE_AND_EXTCLOCK_ENABLED"
                   value="report"/>
@@ -530,6 +620,10 @@
         <property key="warningmessagebreakoptions.W9604_COMP_SLOPE_SOURCE_UNAVAILABLE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W9605_COMP_PRG_SOURCE_UNAVAILABLE"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9607_COMP_DGTL_FLTR_OPTION_UNAVAILABLE"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9609_COMP_DGTL_FLTR_CLK_UNAVAILABLE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W9801_FVR_INVALID_MODE_SELECTION"
                   value="report"/>

@@ -5,8 +5,8 @@
  * Created on September 9, 2016, 8:07 PM
  */
 #include "MC_timer.h"
-#include <timers.h> //included for the OpenTimer4 function. Function in implemented in t4open.c though
-#include <xc.h>
+#include "timers.h" //included for the OpenTimer4 function. Function in implemented in t4open.c though
+#include "xc.h"
 
 void MC_timer_init(MC_timers timer){    
     switch (timer)
