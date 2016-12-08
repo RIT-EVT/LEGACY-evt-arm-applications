@@ -1,6 +1,5 @@
 /*
  * File:    MC_I2C.c
- * Author:  Braeden Morrison <bjm4184@rit.edu>
  * Date:    11/4/16
  */
 
@@ -32,8 +31,9 @@ uint8_t I2CSlaveAddress;
 /* Initializes the MSSP for I2C communications. */
 int MC_I2C_Init()
 {
-    /*Set the direction of the SDA and SCL pins*/
+    /*Set the direction of the SDA pin*/
     TRISC3 = 1;
+    /*Set the direction of the SCL pin*/
     TRISC4 = 1;
 
     /*Set the config registers to 0 so that we can set the bits we want

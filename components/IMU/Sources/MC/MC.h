@@ -1,6 +1,5 @@
 /* 
  * File:   MC.h
- * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 8, 2016, 8:07 PM
  */
@@ -11,7 +10,6 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "PIC/MC_I2C.h"
-#include "MC_LED.h"
 
 void MC_init();
 void MC_1ms();

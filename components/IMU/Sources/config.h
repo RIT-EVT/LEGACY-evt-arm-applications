@@ -1,6 +1,5 @@
 /* 
  * File:   config.h
- * Author: derekkg
  *
  * Created on September 20, 2014, 2:16 PM
  */

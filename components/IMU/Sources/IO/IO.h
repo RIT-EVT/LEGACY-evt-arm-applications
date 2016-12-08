@@ -1,6 +1,5 @@
 /* 
  * File:   IO.h
- * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 8, 2016, 8:07 PM
  */
@@ -10,8 +9,6 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "IO_I2C.h"
-#include "IO_HID-I2C.h"
 
 /* Called automatically from taskManager on boot */
 void IO_init();

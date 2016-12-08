@@ -39,7 +39,6 @@
           <itemPath>Sources/IO/IO.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
-          <itemPath>Sources/MC/MC_LED.h</itemPath>
           <itemPath>Sources/MC/MC.h</itemPath>
         </logicalFolder>
         <itemPath>Sources/config.h</itemPath>
@@ -88,9 +87,7 @@
         </logicalFolder>
         <logicalFolder name="f4" displayName="MC" projectFiles="true">
           <itemPath>Sources/MC/MC.c</itemPath>
-          <itemPath>Sources/MC/MC_LED.c</itemPath>
         </logicalFolder>
-        <itemPath>Sources/DebugMain.c</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -128,6 +125,8 @@
           <parseOnProdLoad>false</parseOnProdLoad>
           <alternateLoadableFile></alternateLoadableFile>
         </loading>
+        <subordinates>
+        </subordinates>
       </compileType>
       <makeCustomizationType>
         <makeCustomizationPreStepEnabled>false</makeCustomizationPreStepEnabled>

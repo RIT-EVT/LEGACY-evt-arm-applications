@@ -17,6 +17,7 @@ funclist
 *.p1*
 *.pre
 *.pyc
+*.mum
 
 #ignore makefile extras
 *.properties
@@ -34,3 +35,5 @@ components/BMS/nbproject/private/
 components/BMS/dist/
 components/Bootloader/nbproject/private/
 components/Bootloader/dist/
+components/IMU/nbproject/private/
+components/IMU/dist/
