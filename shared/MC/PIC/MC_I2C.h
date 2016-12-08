@@ -1,12 +1,13 @@
 /*
  * File:    MC_I2C.h
- * Author:  Braeden Morrison <bjm4184@rit.edu>
  * Date:    11/4/16
  */
 
 #ifndef MC_I2C_H
 #define MC_I2C_H
-#include "MC.h"
+#include <xc.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /* Initializes the hardware for I2C.
  *

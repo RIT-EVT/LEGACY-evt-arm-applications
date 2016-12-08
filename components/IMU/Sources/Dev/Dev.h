@@ -1,6 +1,5 @@
 /* 
  * File:   dev.h
- * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 8, 2016, 8:07 PM
  */
