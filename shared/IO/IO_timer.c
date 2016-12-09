@@ -6,8 +6,6 @@
  */
 #include "IO_timer.h"
 #include "MC_timer.h"
-#include <timers.h> //included for the OpenTimer4 function. Function in implemented in t4open.c though
-#include <xc.h>
 
 void IO_timer_init(IO_timers timer, IO_timer_interrupt_periods interrupt_value){
     MC_timer_init( (MC_timers)timer );
