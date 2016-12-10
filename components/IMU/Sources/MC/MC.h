@@ -7,9 +7,8 @@
 #ifndef MC_H
 #define    MC_H
 #include <xc.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include "PIC/MC_I2C.h"
+#include "EVT_includes.h"
+#include "MC_I2C.h"
 
 void MC_init();
 void MC_1ms();
