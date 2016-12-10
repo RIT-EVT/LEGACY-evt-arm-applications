@@ -7,9 +7,6 @@
 #ifndef IO_H
 #define IO_H
 
-#include <stdint.h>
-#include <stdbool.h>
-
 /* Called automatically from taskManager on boot */
 void IO_init();
 
