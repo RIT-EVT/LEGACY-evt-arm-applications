@@ -44,7 +44,6 @@
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.h</itemPath>
-          <itemPath>Sources/IO/IO_GPIO_test.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="MC_config" displayName="MC_config" projectFiles="true">
@@ -151,7 +150,6 @@
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.c</itemPath>
-          <itemPath>Sources/IO/IO_GPIO_test.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <itemPath>Sources/MC/MC.c</itemPath>
