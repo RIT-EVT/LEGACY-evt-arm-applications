@@ -6,9 +6,8 @@
 #ifndef MC_I2C_H
 #define MC_I2C_Hc 
 
+#include "EVT_includes.h"
 #include <xc.h>
-#include <stdint.h>
-#include <stdbool.h>
 
 /* ===========================================================================================================================
  * Public precompiler definitions
@@ -170,7 +169,7 @@ bool MC_I2C_TxRdy();
  * Undefined:
  *  +   The MC is in master mode and the ACK from the most recent
  *      Tx has not been received.
- *  +   An ACK for the previous Rx (if there was one) has been sent.
+ *  +   An ACK for the previous Rx (if there was one) has not been sent.
  *  +   The MC is neither the master nor slave for the current I2C transfer.
  */
 bool MC_I2C_RxRdy();
@@ -200,7 +199,7 @@ bool MC_I2C_ACKReceived();
  * Must be called before every Rx.
  *
  * Undefined:
- *  +   When not called immediately after a successfull call to ACKReceived.
+ *  +   When not called immediately after a successful call to ACKReceived.
  */
 void MC_I2C_RxEnable();
 
@@ -209,7 +208,7 @@ void MC_I2C_RxEnable();
  *
  * Undefined:
  *  +   When not called immediately after a START, repeated START, or
- *      a successfull call to ACKReceived.
+ *      a successful call to ACKReceived.
  */
 void MC_I2C_TxEnable();
 

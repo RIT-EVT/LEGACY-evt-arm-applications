@@ -4,13 +4,12 @@
  */
 
 #include "MC_I2C.h"
-#include "IO_timer.h"
 
 /* =============================================================================
  * Private Module constant definitions
  * =============================================================================
  */
-#define SSPM_I2C_7Bit_SLAVE     (0x06)
+#define SSPM_I2C_7BIT_SLAVE     (0x06)
 #define SSPM_I2C_MASTER         (0x08)
 
 /*Assumes an FOSC of 8MHz
@@ -78,7 +77,7 @@ MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud)
     
     I2CBaudRegisterVal = BAUD_REGISTER_100KHZ;
 
-    return MC_I2C_100KHz;
+    return MC_I2C_100KHZ;
 }
 
 /* Sets the MSSP to master transmit mode and generates a START bit. 
@@ -100,7 +99,6 @@ void MC_I2C_START()
     {
         ; /* Wait for the START condition to finish. */
     }
-    return 0;
 }
 
 void MC_I2C_reSTART()
@@ -159,7 +157,7 @@ int MC_I2C_Tx(uint8_t data)
     /* Write to the SSP data buffer */
     SSPBUFbits.SSPBUF = data;
 
-    /* Check to see if a write collision occured. */
+    /* Check to see if a write collision occurred. */
     if (SSPCON1bits.WCOL)
     {
         return -1;
@@ -189,7 +187,7 @@ bool MC_I2C_RxRdy()
 bool MC_I2C_TxComplete()
 {
     /* See if we're in master mode */
-    if (SSPCON1.SSPM == SSPM_I2C_MASTER)
+    if (SSPCON1bits.SSPM == SSPM_I2C_MASTER)
     {
         /* If we're in master mode we just need to check the BF flag. */
         return (bool) !(SSPSTATbits.BF);
@@ -204,7 +202,7 @@ bool MC_I2C_TxComplete()
     }
 }
 
-bool MC_I2C_AckReceived()
+bool MC_I2C_ACKReceived()
 {
     return (bool) !(SSPCON2bits.ACKSTAT);
 }
@@ -212,7 +210,7 @@ bool MC_I2C_AckReceived()
 void MC_I2C_RxEnable()
 {
     /* Enables the Receiver for a single byte */
-    SSPCON2.RCEN = 1;
+    SSPCON2bits.RCEN = 1;
 }
 
 void MC_I2C_TxEnable()
@@ -231,7 +229,7 @@ bool MC_I2C_IsIdle()
      *  +   a START condition
      *  +   a transmit
      */
-    return (bool) !((SSPCON2 & 0x1F) || (SSPSTATbits.R_W))
+    return (bool) !((SSPCON2 & 0x1F) || (SSPSTATbits.R_W));
 }
 
 bool MC_I2C_IsMaster()
