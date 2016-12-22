@@ -4,105 +4,122 @@
  */
 
 #ifndef MC_I2C_H
-#define MC_I2C_H
+#define MC_I2C_Hc 
+
 #include <xc.h>
 #include <stdint.h>
 #include <stdbool.h>
 
-/* Initializes the hardware for I2C.
- *
- * Returns:
- *  +   An error code based on the success of the initialization.
- *
- * Preconditions:
- *
+/* ===========================================================================================================================
+ * Public precompiler definitions
+ * ===========================================================================================================================
+*/
+
+#define MC_I2C_DEFAULT_SLAVE_ADDRESS (0x1C)
+
+/* ===========================================================================================================================
+ * Public Enumerated type definitions
+ * ===========================================================================================================================
  */
-int MC_I2C_Init();
+
+/* Set of possible values to use to set the baud of the I2C bus */
+typedef enum MC_I2C_BAUD_E
+{
+    MC_I2C_50KHZ,
+    MC_I2C_100KHZ,
+    MC_I2C_400KHZ,
+    MC_I2C_MAX_BAUD,
+    MC_I2C_BAUD_ERROR
+} MC_I2C_BAUD_E;
+
+/* ===========================================================================================================================
+ * Public Structure definitions
+ * ===========================================================================================================================
+ */
+
+
+/* ===========================================================================================================================
+ * Public function declarations
+ * ===========================================================================================================================
+ */
+
+/* Sets the I2C module to its default configuration.
+ * 
+ * All other MC_I2C functions are undefined until this is called.
+ *
+ * Undefined:
+ *  +   This function has already been called.
+ */
+void MC_I2C_Init();
 
 /* Sets the baud rate for the next I2C transmission.
  *
  * Parameters:
- *  baud - The desired frequency for I2C transmission in KHz.
- *          The actual baud rate will be the highest baud rate
- *          supported by the hardware that is lower than the
- *          specified baud rate.
+ *  baud - An MC_I2C_BAUD_E enum value used to indicate the approximate
+ *          baud rate desired for the operation of the I2C bus.
  *
- * Postconditions:
- *  +   The virtual register for the baud rate is loaded with an appropriate
- *      value and the new baud rate will go into effect with the start
- *      of the next transmission.
+ * Return:
+ *  +   An enum value indicating the baud rate that the MC is using, or
+ *      MC_I2C_BAUD_ERROR if a problem arose during the operation.
+ *
+ * Undefined:
+ *  +   The MC is in the process of performing an I2C transfer.
  */
-int MC_I2C_SetBaud(uint16_t baud);
+MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud);
 
 /* Function for starting an I2C transfer.
  * 
- * Generates a START bit, asserting the PIC as the master of the I2C
+ * Generates a START bit, asserting the MC as the master of the I2C
  * bus. 
  *
- * Return:
- *  +   An error code indicating the success of the operation.
- *
- * Preconditions:
- *  +   The last bit sent on the I2C lines was a STOP bit,
- *      indicating that the bus currently has no master.
+ * Undefined:
+ *  +   The I2C bus currently has a master.
  */
-int MC_I2C_START();
+void MC_I2C_START();
 
 /* Function for initiating an I2C repeated START sequence.
  * 
- * Generates a repeated START condition, indicating the PIC
+ * Generates a repeated START condition, indicating that the MC
  * will be retaining control of the I2C lines.
  *
- * Return:
- *  +   An error code indicating the success of the operation.
- *
- * Preconditions:
- *  +   The PIC is the current master of the bus and has just
- *      completed a I2C transfer.
+ * Undefined:
+ *  +   The MC is not the current master of the bus.
+ *  +   A device on the bus is in the process of transmitting data.
  */
-int MC_I2C_reSTART();
+void MC_I2C_reSTART();
 
 /* Function for sending an I2C STOP bit and relinquishing
- * control of the bus. Causes the PIC to transition from
+ * control of the bus. Causes the MC to transition from
  * master mode to slave mode.
  *
- * Return:
- *  +   An error code indicating the success of the operation.
- *
- * Preconditions:
- *  +   The PIC is the master of the bus and has just finished an I2C transfer.  
- *
  * Postconditions:
- *  +   The PIC has relinquished ownership of the I2C bus.
- *  +   The PIC is in slave mode with a 7-bit slave address.
+ *  +   The MC has relinquished ownership of the I2C bus.
+ *  +   The MC is in slave mode with a 7-bit slave address.
+ *
+ * Undefined:
+ *  +   The MC is not the master of the bus.  
+ *  +   A device on the bus is in the process of transmitting data.
  */
-int MC_I2C_STOP();
+void MC_I2C_STOP();
 
-/* Sends an ACK on the I2C line, indicating that the PIC has successfully
+/* Sends an ACK on the I2C line, indicating that the MC has successfully
  * received a byte of data.
  *
- * Return:
- *  +   An error code indicating the success of the operation
- *
- * Preconditions:
- *  +   An I2C receive has ended and the program has read the result from
- *      the data register.
- *
+ * Undefined:
+ *  +   The MC has not just finished receiving a byte of data from a device
+ *      on the I2C bus.
  */
-int MC_I2C_ACK();
+void MC_I2C_ACK();
 
-/*Function that sends a NACK on the I2C line,
+/* Function that sends a NACK on the I2C line,
  * indicating a failure to receive a byte of
  * data.
  *
- * Return:
- *  +   An error code indicating the success of the operation
- *
- * Preconditions:
- *  +   An I2C receive has ended and the program has read the result from
- *      the data register.
+ * Undefined:
+ *  +   The MC has not just finished receiving a byte of data from a device
+ *      on the I2C bus.
  */
-int MC_I2C_NACK();
+void MC_I2C_NACK();
 
 /* Begins the transmission of a single byte of data
  * on the I2C bus.
@@ -111,23 +128,109 @@ int MC_I2C_NACK();
  * data - The byte to send over the I2C bus.
  *
  * Return:
- *  +   An error code indicating the success of the operation.
+ *  +   An error code indicating the success of the Tx.
+ *      Zero indicates a success. Negative values indicate an error.
  *
- * Precondition:
- *  +   The I2C data register is empty (either the previous data Tx has
- *      completed or the result of the previous Rx has been read).
+ * Undefined:
+ *  +   MC_I2C_TxRdy returned false
+ *  +   MC_I2C_TxEnable was not called
  */
 int MC_I2C_Tx(uint8_t);
 
-/* Reads a single byte from the I2C buffer in the PIC.
+/* Reads the most recently received byte from an I2C Rx.
  *
  * Return:
- *  +   The byte stored in the SSPBUF register on the PIC.
+ *  +   The most recently received byte from an I2C Rx.
  *
- * Preconditions:
- *  +   The PIC has I2C Rx enabled (RCEN in SSPCON2 is set).
- *  +   An I2C Rx has completed and the data register is full.
+ * Undefined:
+ *  +   MC_I2C_RxRdy returns false
+ *  +   MC_I2C_RxEnable was not called
  */
-int MC_I2C_Rx(uint8_t *data);
+uint8_t MC_I2C_Rx();
 
+/* Determines whether or not the MC is ready to make a call to MC_I2C_Tx()
+ *
+ * Return:
+ *  +   true if the MC is ready for a call to MC_I2C_Tx.
+ *
+ * Undefined:
+ *  +   The ACK from the previous Tx (if there was one) has not been
+ *      received.
+ *  +   The MC is master of the bus and an Rx has been performed since
+ *      the most recent START or repeated START condition.
+ *  +   The bus has no master.
+ */
+bool MC_I2C_TxRdy();
+
+/* Determines whether or not the MC is ready to make a call to MC_I2C_Rx()
+ *
+ * Return:
+ *  +   true if the MC is ready for a call to MC_I2C_Rx.
+ *
+ * Undefined:
+ *  +   The MC is in master mode and the ACK from the most recent
+ *      Tx has not been received.
+ *  +   An ACK for the previous Rx (if there was one) has been sent.
+ *  +   The MC is neither the master nor slave for the current I2C transfer.
+ */
+bool MC_I2C_RxRdy();
+
+/* Checks to see if the MC has completed a Tx that was being performed.
+ *
+ * Returns:
+ *  +   true if the most recent Tx has completed.
+ *
+ * Undefined:
+ *  +   MC_I2C_Tx was not the most recent I2C function called.
+ */
+bool MC_I2C_TxComplete();
+
+/* Checks to see if the most recent Tx produced an ACK or an NACK.
+ *
+ * Returns:
+ *  +   true if the most recent Tx produced an ACK.
+ *
+ * Undefined:
+ *  +   MC_I2C_TxComplete returned false
+ *  +   MC_I2C_IsIdle returned false
+ */
+bool MC_I2C_ACKReceived();
+
+/* Enables and initiates the reception of a single byte of data.
+ * Must be called before every Rx.
+ *
+ * Undefined:
+ *  +   When not called immediately after a successfull call to ACKReceived.
+ */
+void MC_I2C_RxEnable();
+
+/* Enables the transmission of a single byte of data.
+ * Must be called before every Tx.
+ *
+ * Undefined:
+ *  +   When not called immediately after a START, repeated START, or
+ *      a successfull call to ACKReceived.
+ */
+void MC_I2C_TxEnable();
+
+/* Checks to see if the I2C module is in the process of performing any
+ * actions.
+ *
+ * Returns:
+ *  +   true if the I2C module is performing no actions.
+ *
+ * Undefined:
+ *  +   Never
+ */
+bool MC_I2C_IsIdle();
+
+/* Checks to see if the I2C module is currently in master mode.
+ *
+ * Returns:
+ *  +   true if the I2C module is in master mode
+ *
+ * Undefined:
+ *  +   Never
+ */
+bool MC_I2C_IsMaster();
 #endif
