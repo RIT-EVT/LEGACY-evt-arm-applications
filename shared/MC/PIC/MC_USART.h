@@ -94,7 +94,7 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config);
  * Postconditions:
  *  - TXREG for the specified channel is written to.
 */
-void MC_USART_writeData(MC_USART_CHANNEL_E channel, MC_USART_TX_S tx_data);
+void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data);
 
 /* Reads data from the USART channel's hardware data buffer.
  * 

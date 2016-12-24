@@ -13,7 +13,7 @@
 /* Opens and configures a USART channel by setting the appropriate bits in
  * the special function registers. Currently supports two channels.
 */
-int MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
+void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
 {
 
     /* Calculation of value to go into SPBRG special function register. */
@@ -96,13 +96,13 @@ int MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
 
             TXSTA1bits.TXEN = 1;    /* Enable Transmitter. */
             RCSTA1bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISCbits.TRISC6 = 0;   /* Set USART1_RX as Output. */
-            TRISCbits.TRISC7 = 1;   /* Set USART1_TX as Input. */
+            TRISBbits.TRISB6 = 0;   /* Set USART1_RX as Output. */
+            TRISBbits.TRISB7 = 1;   /* Set USART1_TX as Input. */
 
             if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
             {
                 /* For Synchronous Slave Mode, Set USART1_RX as Input. */
-                TRISCbits.TRISC6 = 1;
+                TRISBbits.TRISCB = 1;
             }
         }
 
@@ -181,13 +181,13 @@ int MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
 
             TXSTA2bits.TXEN = 1;    /* Enable Transmitter. */
             RCSTA2bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISDbits.TRISD6 = 0;   /* Set USART2_RX as Output. */
-            TRISDbits.TRISD7 = 1;   /* Set USART2_TX as Input. */
+            TRISCbits.TRISC6 = 0;   /* Set USART2_RX as Output. */
+            TRISCbits.TRISC7 = 1;   /* Set USART2_TX as Input. */
 
             if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
             {
                 /* For Synchronous Slave Mode, Set USART2_RX as Input. */
-                TRISDbits.TRISD6 = 1;
+                TRISCbits.TRISC6 = 1;
             }
         }
 
