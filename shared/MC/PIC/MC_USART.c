@@ -17,7 +17,7 @@ int MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
 {
 
     /* Calculation of value to go into SPBRG special function register. */
-    const uint8_t spbrg = CALC_SPBRG(USART_BAUDRATE, GLOBAL_FREQUENCY);
+    const uint8_t spbrg = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
 
     switch (channel)
     {
@@ -208,108 +208,78 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
     {
         case MC_USART_CHANNEL1:
         {
-            if (TXSTA1bits.TX9)      /* In 9-Bit Mode. */
-            {
-                TXSTA1bits.TX9D = 0;
-                if (USART1_Status.TX_NINE)
-                {
-                    TXSTA1bits.TX9D = 1;
-                }
-            }
-
             TXREG1 = data;
         }
 
         case MC_USART_CHANNEL2:
         {
-            if (TXSTA2bits.TX9)      /* In 9-Bit Mode. */
-            {
-                TXSTA2bits.TX9D = 0;
-                if (USART2_Statis.TX_NINE)
-                {
-                    TXSTA2bits.TX9D = 1;
-                }
-            }
-
             TXREG2 = data;
         }
 
         default:
         {
-            /* Channel specified incorrectly. */
+            /* Invalid channel. */
         }
     }
 
 }
 
-/* Reads data from the USART channel's hardware data buffer. */
-uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
+/* Reads data from the USART channel's hardware data buffer. 
+ *
+ * TODO: Figure out how errors should be done here. Leaning towards an enum
+ *       just for different error types, however this contrasts directly with
+ *       the direction we just decided on. My initial version returned the data
+ *       but that allows no error resolution at all. Open to opinions here...
+ */
+int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data)
 {
     switch (channel)
     {
         case MC_USART_CHANNEL1:
         {
-            uint8_t data;
+            /* Received Data. */
+            *data = RCREG1;
 
-            // USART1_Status.val &= 0xF2; 	/* Clear Previous Status Flags. */
-
-            if (RCSTA1bits.RX9)   /* In 9-Bit Mode. */
-            {
-                // USART1_Status.RX_NINE = 0;
-                if (RCSTA1bits.RX9D)
-                {
-                    // USART1_Status.RX_NINE = 1;
-                }
-
-            }
+            /* Frame Error? */
             if (RCSTA1bits.FERR)
             {
-                // USART1_Status.FRAME_ERROR = 1;
+                return -1;
             }
+
+            /* Overrun Error? */
             if (RCSTA1bits.OERR)
             {
-                // USART1_Status.OVERRUN_ERROR = 1;
+                return -1;
             }
-
-            data = RCREG1;
-
-            return data;
         }
 
         case MC_USART_CHANNEL2:
         {
-            uint8_t data;
+            /* Received Data. */
+            *data = RCREG2;
 
-            // USART2_Status.val &= 0xF2; 	/* Clear Previous Status Flags. */
-
-            if (RCSTA2bits.RX9)    /* In 9-Bit Mode. */
-            {
-                // USART2_Status.RX_NINE = 0;
-                if (RCSTA2bits.RX9D)
-                {
-                    // USART2_Status.RX_NINE = 1;
-                }
-
-            }
+            /* Frame Error? */
             if (RCSTA2bits.FERR)
             {
-                // USART2_Status.FRAME_ERROR = 1;
+                return -1;
             }
+
+            /* Overrun Error? */
             if (RCSTA2bits.OERR)
             {
-                // USART2_Status.OVERRUN_ERROR = 1;
+                return -1;
             }
-
-            data = RCREG2;
-
-            return data;
         }
 
         default:
         {
-            /* Invalid channel. Return an error? */
+            /* Invalid channel. */
+            return -1; /* Return Error. */
         }
     }
+
+    /* Success. */
+    return 0; 
 }
 
 /* Checks the USART registers to determine if a byte of data has been

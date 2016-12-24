@@ -57,7 +57,6 @@ typedef enum MC_USART_CHANNEL_E
     MC_USART_NUM_CHANNELS
 } MC_USART_CHANNEL_E;
 
-
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
@@ -95,20 +94,25 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config);
  * Postconditions:
  *  - TXREG for the specified channel is written to.
 */
-void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data);
+void MC_USART_writeData(MC_USART_CHANNEL_E channel, MC_USART_TX_S tx_data);
 
 /* Reads data from the USART channel's hardware data buffer.
  * 
  * Arguments:
  *  - channel: The USART channel to be read from.
+ *  - *data: A reference to the variable at which the received byte is stored.
  * 
  * Returns:
- *  - A byte of data received from the USART peripheral.
+ *  - The error state of the transmission.
  * 
  * Preconditions:
  *  - There is data ready to be read from the peripheral.
+ *
+ * Postconditions:
+ *  - The value of the argument data is written to with the value of the byte
+ *    received.
  */
-uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel);
+int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data);
 
 /* Checks the USART registers to determine if a byte of data has been
  * received.
