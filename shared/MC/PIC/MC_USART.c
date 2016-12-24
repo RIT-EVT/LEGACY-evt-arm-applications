@@ -6,6 +6,21 @@
 #include "MC_USART.h"
 
 /* ========================================================================
+ * Private Macro Definitions
+ * ========================================================================
+*/
+
+/* Internal CPU Clock Frequency */
+#ifndef FREQUENCY
+#define FREQUENCY        8000000
+#endif
+
+/* Default Baud Rate for USART */
+#ifndef USART_BAUDRATE
+#define USART_BAUDRATE   9600
+#endif
+
+/* ========================================================================
  * Module Function Definitions
  * ========================================================================
 */
@@ -102,7 +117,7 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
             if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
             {
                 /* For Synchronous Slave Mode, Set USART1_RX as Input. */
-                TRISBbits.TRISCB = 1;
+                TRISBbits.TRISB6 = 1;
             }
         }
 
