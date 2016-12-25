@@ -9,11 +9,6 @@
 #include "EVT_includes.h"
 #include <xc.h>
 
-/* Calculation of Byte in SPBRG Register. 
- * See Section 18.3 of PIC18F datasheet.
-*/
-#define CALC_SPBRG(baud, freq)       ((freq/baud)/16)-1
-
 /* ========================================================================
  * AND Masks for USART Config
  * ========================================================================

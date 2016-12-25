@@ -10,14 +10,21 @@
  * ========================================================================
 */
 
+/* Calculation of Byte in SPBRG Register. 
+ * See Section 18.3 of PIC18F datasheet.
+*/
+#define CALC_SPBRG(baud, freq)       ((((freq)/(baud))/16)-1)
+
 /* Internal CPU Clock Frequency */
+/* TEMPORARY: REMOVE WITH IMPLEMENTATION OF IO_SERIAL */
 #ifndef FREQUENCY
-#define FREQUENCY        8000000
+#define FREQUENCY        (8000000)
 #endif
 
 /* Default Baud Rate for USART */
+/* TEMPORARY: REMOVE WITH IMPLEMENTATION OF IO_SERIAL */
 #ifndef USART_BAUDRATE
-#define USART_BAUDRATE   9600
+#define USART_BAUDRATE   (9600)
 #endif
 
 /* ========================================================================
