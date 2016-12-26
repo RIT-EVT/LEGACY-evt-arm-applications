@@ -126,6 +126,7 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
                 /* For Synchronous Slave Mode, Set USART1_RX as Input. */
                 TRISBbits.TRISB6 = 1;
             }
+            break;
         }
 
         case MC_USART_CHANNEL2:
@@ -211,6 +212,7 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
                 /* For Synchronous Slave Mode, Set USART2_RX as Input. */
                 TRISCbits.TRISC6 = 1;
             }
+            break;
         }
 
         default:
@@ -231,16 +233,19 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
         case MC_USART_CHANNEL1:
         {
             TXREG1 = data;
+            break;
         }
 
         case MC_USART_CHANNEL2:
         {
             TXREG2 = data;
+            break;
         }
 
         default:
         {
             /* Invalid channel. */
+            break;
         }
     }
 
@@ -273,6 +278,7 @@ int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data)
             {
                 return -1;
             }
+            break;
         }
 
         case MC_USART_CHANNEL2:
@@ -291,6 +297,7 @@ int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data)
             {
                 return -1;
             }
+            break;
         }
 
         default:
@@ -321,6 +328,7 @@ bool MC_USART_dataReady(MC_USART_CHANNEL_E channel)
             {
                 return false; /* There is no Ready Data. */
             }
+            break;
         }
         case MC_USART_CHANNEL2:
         {
@@ -332,6 +340,7 @@ bool MC_USART_dataReady(MC_USART_CHANNEL_E channel)
             {
                 return false; /* There is no Ready Data. */
             }
+            break;
         }
         default:
         {
@@ -357,6 +366,7 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
             {
                 return true; /* Channel is Busy. */
             }
+            break;
         }
         case MC_USART_CHANNEL2:
         {
@@ -368,10 +378,12 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
             {
                 return true; /* Channel is Busy. */
             }
+            break;
         }
         default:
         {
             /* Invalid channel. */
+            break;
         }
     }
 }
@@ -391,6 +403,7 @@ bool MC_USART_channelOpen(MC_USART_CHANNEL_E channel)
             {
                 return false;
             }
+            break;
         }
         case MC_USART_CHANNEL2:
         {
@@ -402,10 +415,12 @@ bool MC_USART_channelOpen(MC_USART_CHANNEL_E channel)
             {
                 return false;
             }
+            break;
         }
         default:
         {
             /* Invalid channel. */
+            break;
         }
     }
 }
