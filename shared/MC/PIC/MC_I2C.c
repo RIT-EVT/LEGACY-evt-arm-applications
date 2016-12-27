@@ -22,7 +22,8 @@
  */
 
 uint8_t I2CBaudRegisterVal;
-uint8_t I2CSlaveAddress;
+int8_t I2CSlaveAddress;
+bool I2CIsMaster;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -59,13 +60,15 @@ void MC_I2C_Init()
     SSPSTATbits.CKE = 0;
 
     /*Default to 7-bit address slave mode*/
-    SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+    SSPCON1bits.SSPM = SSPM_I2C_MASTER;
 
     /*Load an initial value for the baud register*/
     I2CBaudRegisterVal = BAUD_REGISTER_100KHZ;
 
-    /*Initial slave address*/
-    I2CSlaveAddress = MC_I2C_DEFAULT_SLAVE_ADDRESS;
+    /*Initially there is no slave address*/
+    I2CSlaveAddress = -1;
+    
+    I2CIsMaster = false;
     
     /*Enable the MSSP and configure the SDA and SDL pins*/
     SSPCON1bits.SSPEN = 1;
@@ -78,6 +81,64 @@ MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud)
     I2CBaudRegisterVal = BAUD_REGISTER_100KHZ;
 
     return MC_I2C_100KHZ;
+}
+
+MC_I2C_BAUD_E MC_I2C_GetBaud()
+{
+    /*The baud rate we're interested in*/
+    uint8_t baud;
+    
+    /*If we're in the middle of a transfer, give the current baud rate*/
+    if (I2CIsMaster)
+    {
+        baud = SSPADD;
+    }
+    
+    /*Otherwise provide the baud rate for the next transfer*/
+    else
+    {
+        baud = I2CBaudRegisterVal;
+    }
+    
+    /*Get the correct enum based on the baud rate*/
+    switch (baud)
+    {
+        case BAUD_REGISTER_100KHZ:
+            return MC_I2C_100KHZ;
+        
+        /*The baud value was either invalid or unsupported*/
+        default:
+            return MC_I2C_BAUD_ERROR;
+    }
+}
+
+void MC_I2C_SetSlaveAddr(int8_t addr)
+{
+    if (addr <= 0)
+    {
+        /*The address was not valid, so there will be no slave mode*/
+        I2CSlaveAddress = -1;
+    }
+    
+    else
+    {
+        /*Set the slave address to the provided 7-bit address*/
+        I2CSlaveAddress = addr;
+        
+        /*If we are not in the middle of the transmit*/
+        if (!I2CIsMaster)
+        {
+            /*Change our address immediately*/
+            SSPADD = addr;
+            /*Switch to slave mode if we weren't already there*/
+            SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+        }
+    }
+}
+
+int8_t MC_I2C_GetSlaveAddr()
+{
+    return I2CSlaveAddress;
 }
 
 /* Sets the MSSP to master transmit mode and generates a START bit. 
@@ -94,6 +155,9 @@ void MC_I2C_START()
 
     /*Send the START bit*/
     SSPCON2bits.SEN = 1;
+ 
+    /*Since we're sending out the START, we are the master*/
+    I2CIsMaster = true;
     
     while (SSPCON2bits.SEN) 
     {
@@ -120,10 +184,20 @@ void MC_I2C_STOP()
         ; /* Wait for STOP condition to finish */
     }
     
-    /* Restore SSPADD to the slave address */
-    SSPADD = I2CSlaveAddress;
-    /* Return to 7-bit slave mode */
-    SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+    /* If the I2C module has been supplied with a valid slave address,
+     * then switch to slave mode so that the module can receive incoming
+     * requests. Otherwise, stay in master mode as an inactive master.
+     */
+    if (I2CSlaveAddress > 0) 
+    {
+        /* Restore SSPADD to the slave address */
+        SSPADD = I2CSlaveAddress;
+        /* Return to 7-bit slave mode */
+        SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+    }
+    
+    /*We are no longer the master*/
+    I2CIsMaster = false;
 }
 
 void MC_I2C_ACK()
@@ -207,16 +281,10 @@ bool MC_I2C_ACKReceived()
     return (bool) !(SSPCON2bits.ACKSTAT);
 }
 
-void MC_I2C_RxEnable()
+void MC_I2C_BeginRx()
 {
-    /* Enables the Receiver for a single byte */
+    /* Initiates the reception of a single byte */
     SSPCON2bits.RCEN = 1;
-}
-
-void MC_I2C_TxEnable()
-{
-    /* The PIC doesn't require you to enable Tx. Only Rx. */
-    return;
 }
 
 bool MC_I2C_IsIdle()
@@ -234,5 +302,5 @@ bool MC_I2C_IsIdle()
 
 bool MC_I2C_IsMaster()
 {
-    return (bool) (SSPCON1bits.SSPM == SSPM_I2C_MASTER);
+    return I2CIsMaster;
 }

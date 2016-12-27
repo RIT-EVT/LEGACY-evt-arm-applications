@@ -4,7 +4,7 @@
  */
 
 #ifndef MC_I2C_H
-#define MC_I2C_Hc 
+#define MC_I2C_H
 
 #include "EVT_includes.h"
 #include <xc.h>
@@ -13,8 +13,6 @@
  * Public precompiler definitions
  * ===========================================================================================================================
 */
-
-#define MC_I2C_DEFAULT_SLAVE_ADDRESS (0x1C)
 
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -62,9 +60,47 @@ void MC_I2C_Init();
  *      MC_I2C_BAUD_ERROR if a problem arose during the operation.
  *
  * Undefined:
- *  +   The MC is in the process of performing an I2C transfer.
+ *  +   Never
  */
 MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud);
+
+/* Gets the baud rate for the current I2C transmission if the MC is the active
+ * master of the I2C bus, or the baud rate of the next transmission if the MC 
+ * is either a slave or inactive master
+ *
+ * Return:
+ *  +   An enum value indicating the baud rate for the I2C module.
+ * 
+ * Undefined:
+ *  +   Never
+ */
+MC_I2C_BAUD_E MC_I2C_GetBaud();
+
+/* Configures the slave address for the I2C module which will be used when 
+ * the MC is not the active master of the bus. Will take affect immediately
+ * if the MC is not the active master.
+ *
+ * Parameters:
+ *  addr - The seven-bit number to use as the slave address for the MC when it
+ *          is not the master of the bus, or a value less than 1 to disable
+ *          slave mode and have the MC exist as an inactive master when it
+ *          does not have control of the bus.
+ *
+ * Undefined:
+ *  +   Never
+ */
+void MC_I2C_SetSlaveAddr(int8_t addr);
+
+/* Gets the current slave address of the I2C module.
+ *
+ * Returns:
+ *  +   The slave address for the I2C module, or -1 if the MC is configured
+ *      to return to an inactive master state when not in control of the bus.
+ *
+ * Undefined:
+ *  +   Never
+ */
+int8_t MC_I2C_GetSlaveAddr();
 
 /* Function for starting an I2C transfer.
  * 
@@ -89,7 +125,7 @@ void MC_I2C_reSTART();
 
 /* Function for sending an I2C STOP bit and relinquishing
  * control of the bus. Causes the MC to transition from
- * master mode to slave mode.
+ * master mode to slave mode or inactive master mode
  *
  * Postconditions:
  *  +   The MC has relinquished ownership of the I2C bus.
@@ -167,10 +203,7 @@ bool MC_I2C_TxRdy();
  *  +   true if the MC is ready for a call to MC_I2C_Rx.
  *
  * Undefined:
- *  +   The MC is in master mode and the ACK from the most recent
- *      Tx has not been received.
- *  +   An ACK for the previous Rx (if there was one) has not been sent.
- *  +   The MC is neither the master nor slave for the current I2C transfer.
+ *  +   MC_I2C_BeginRx was not the last I2C function called.
  */
 bool MC_I2C_RxRdy();
 
@@ -196,21 +229,11 @@ bool MC_I2C_TxComplete();
 bool MC_I2C_ACKReceived();
 
 /* Enables and initiates the reception of a single byte of data.
- * Must be called before every Rx.
  *
  * Undefined:
  *  +   When not called immediately after a successful call to ACKReceived.
  */
-void MC_I2C_RxEnable();
-
-/* Enables the transmission of a single byte of data.
- * Must be called before every Tx.
- *
- * Undefined:
- *  +   When not called immediately after a START, repeated START, or
- *      a successful call to ACKReceived.
- */
-void MC_I2C_TxEnable();
+void MC_I2C_BeginRx();
 
 /* Checks to see if the I2C module is in the process of performing any
  * actions.
@@ -223,10 +246,10 @@ void MC_I2C_TxEnable();
  */
 bool MC_I2C_IsIdle();
 
-/* Checks to see if the I2C module is currently in master mode.
+/* Checks to see if the I2C module is currently the master of the bus
  *
  * Returns:
- *  +   true if the I2C module is in master mode
+ *  +   true if the I2C module is the master of the bus
  *
  * Undefined:
  *  +   Never
