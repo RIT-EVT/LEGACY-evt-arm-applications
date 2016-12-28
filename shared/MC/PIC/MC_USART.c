@@ -119,13 +119,7 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
 
 }
 
-/* Reads data from the USART channel's hardware data buffer. 
- *
- * TODO: Figure out how errors should be done here. Leaning towards an enum
- *       just for different error types, however this contrasts directly with
- *       the direction we just decided on. My initial version returned the data
- *       but that allows no error resolution at all. Open to opinions here...
- */
+/* Reads data from the USART channel's hardware data buffer. */
 uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
 {
     uint8_t data;
