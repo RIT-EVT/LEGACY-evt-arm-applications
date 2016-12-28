@@ -414,7 +414,7 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
 }
 
 /* Checks whether a USART channel is currently open. */
-bool MC_USART_channelOpen(MC_USART_CHANNEL_E channel)
+bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel)
 {
     switch (channel)
     {

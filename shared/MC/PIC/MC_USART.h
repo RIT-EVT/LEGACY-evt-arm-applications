@@ -141,6 +141,6 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel);
  * Preconditions:
  *  - None.
  */
-bool MC_USART_channelOpen(MC_USART_CHANNEL_E channel);
+bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel);
 
 #endif 	/* MC_USART_H */
