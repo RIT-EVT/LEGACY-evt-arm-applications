@@ -35,7 +35,7 @@
 /* Opens and configures a USART channel by setting the appropriate bits in
  * the special function registers. Currently supports two channels.
 */
-void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
+void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
 {
 
     /* Calculation of value to go into SPBRG special function register. */
@@ -49,83 +49,17 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
             TXSTA1 = 0;
             RCSTA1 = 0;
 
-            if (config & 0x01)
-            {
-                /* Enables Synchronous Mode. */
-                TXSTA1bits.SYNC = 1;
-            }
-
-            if (config & 0x02)
-            {
-                /* Enables 9-Bit Mode. */
-                TXSTA1bits.TX9 = 1;
-                RCSTA1bits.RX9 = 1;
-            }
-
-            if (config & 0x04)
-            {
-                /* Enables Master Mode (Requires Synchronous Mode) */
-                TXSTA1bits.CSRC = 1;
-            }
-
-            if (config & 0x08)
-            {
-                /* Enables Continuous Reception. */
-                RCSTA1bits.CREN = 1;
-            }
-            else
-            {
-                /* Enables Single Reception. */
-                RCSTA1bits.SREN = 1;
-            }
-
-            if (config & 0x10)
-            {
-                /* High Speed Baud Rate Select. */
-                /* Unused in Asynchronous Mode. */
-                TXSTA1bits.BRGH = 1;
-            }
-            else
-            {
-                /* Low Speed Baud Rate Select. */
-                /* Unused in Asynchronous Mode. */
-                TXSTA1bits.BRGH = 0;
-            }
-
-            if (config & 0x40)
-            {	
-                /* Enables Interrupt Trigger on Receipt. */
-                PIE1bits.RC1IE = 1;
-            }
-            else
-            {
-                /* Disables Interrupt Trigger on Receipt. */
-                PIE1bits.RC1IE = 0;
-            }
-
-            if (config & 0x80)
-            {
-                /* Enables Interrupt Trigger on Transmit. */
-                PIE1bits.TX1IE = 1;
-            }
-            else
-            {
-                /* Disables Interrupt Trigger on Transmit. */
-                PIE1bits.TX1IE = 0;
-            }
+            /* By default: Single Reception Mode Enabled. */
+            /* PIC has separate bits for Single and Continuous Mode */
+            RCSTA1bits.SREN = 1;
 
             SPBRG1 = spbrg;	        /* Write Baud Rate to SPBRG. */
 
             TXSTA1bits.TXEN = 1;    /* Enable Transmitter. */
             RCSTA1bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISBbits.TRISB6 = 0;   /* Set USART1_RX as Output. */
-            TRISBbits.TRISB7 = 1;   /* Set USART1_TX as Input. */
+            TRISBbits.TRISB6 = 0;   /* Set USART1_TX as Output. */
+            TRISBbits.TRISB7 = 1;   /* Set USART1_RX as Input. */
 
-            if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set USART1_RX as Input. */
-                TRISBbits.TRISB6 = 1;
-            }
             break;
         }
 
@@ -135,89 +69,23 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config)
             TXSTA2 = 0;
             RCSTA2 = 0;
 
-            if (config & 0x01)
-            {
-                /* Enables Synchronous Mode. */
-                TXSTA2bits.SYNC = 1;
-            }
-
-            if (config & 0x02)
-            {
-                /* Enables 9-Bit Mode. */
-                TXSTA2bits.TX9 = 1;
-                RCSTA2bits.RX9 = 1;
-            }
-
-            if (config & 0x04)
-            {
-                /* Enables Master Mode (Requires Synchronous Mode) */
-                TXSTA2bits.CSRC = 1;
-            }
-
-            if (config & 0x08)
-            {
-                /* Enables Continuous Reception. */
-                RCSTA2bits.CREN = 1;
-            }
-            else
-            {
-                /* Enables Single Reception. */
-                RCSTA2bits.SREN = 1;
-            }
-
-            if (config & 0x10)
-            {
-                /* High Speed Baud Rate Select. */
-                /* Unused in Asynchronous Mode. */
-                TXSTA2bits.BRGH = 1;
-            }
-            else
-            {
-                /* Low Speed Baud Rate Select. */
-                /* Unused in Asynchronous Mode. */
-                TXSTA2bits.BRGH = 0;
-            }
-
-            if (config & 0x40)
-            {	
-                /* Enables Interrupt Trigger on Receipt. */
-                PIE3bits.RC2IE = 1;
-            }
-            else
-            {
-                /* Disables Interrupt Trigger on Receipt. */
-                PIE3bits.RC2IE = 0;
-            }
-
-            if (config & 0x80)
-            {
-                /* Enables Interrupt Trigger on Transmit. */
-                PIE3bits.TX2IE = 1;
-            }
-            else
-            {
-                /* Disables Interrupt Trigger on Transmit. */
-                PIE3bits.TX2IE = 0;
-            }
+            /* By default: Single Reception Mode Enabled. */
+            /* PIC has separate bits for Single and Continuous Mode */
+            RCSTA2bits.SREN = 1;
 
             SPBRG2 = spbrg;	        /* Write Baud Rate to SPBRG. */
 
             TXSTA2bits.TXEN = 1;    /* Enable Transmitter. */
             RCSTA2bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISCbits.TRISC6 = 0;   /* Set USART2_RX as Output. */
-            TRISCbits.TRISC7 = 1;   /* Set USART2_TX as Input. */
+            TRISCbits.TRISC6 = 0;   /* Set USART2_TX as Output. */
+            TRISCbits.TRISC7 = 1;   /* Set USART2_RX as Input. */
 
-            if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set USART2_RX as Input. */
-                TRISCbits.TRISC6 = 1;
-            }
             break;
         }
 
         default:
         {
-            /* Channel specified incorrectly. */
+            /* Invalid channel. */
         }
     }
 
@@ -446,6 +314,275 @@ bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel)
         {
             /* Invalid channel. */
             break;
+        }
+    }
+}
+
+/* Checks the configuration mode for a USART channel. */
+MC_USART_CONFIG_S MC_USART_getConfig(MC_USART_CHANNEL_E channel)
+{
+    MC_USART_CONFIG_S config;
+
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            config.tx_interrupt = PIE1bits.TX1IE;
+            config.rx_interrupt = PIE1bits.RC1IE;
+            config.baud_rate_sel = TXSTA1bits.BRGH;
+            config.rx_single = RCSTA1bits.SREN;
+            config.rx_continuous = RCSTA1bits.CREN;
+            config.master = TXSTA1bits.CSRC;
+            config.nine_bit = TXSTA1bits.TX9 && RCSTA1bits.RX9;
+            config.sync = TXSTA1bits.SYNC;
+
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            config.tx_interrupt = PIE3bits.TX2IE;
+            config.rx_interrupt = PIE3bits.RC2IE;
+            config.baud_rate_sel = TXSTA2bits.BRGH;
+            config.rx_single = RCSTA2bits.SREN;
+            config.rx_continuous = RCSTA2bits.CREN;
+            config.master = TXSTA2bits.CSRC;
+            config.nine_bit = TXSTA2bits.TX9 && RCSTA2bits.RX9;
+            config.sync = TXSTA2bits.SYNC;
+
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+
+    return config;
+}
+
+/* Enables/disables the interrupt trigger when a byte is transmitted on the
+ * USART channel specified.
+ */
+void MC_USART_setTransmitInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            PIE1bits.TX1IE = setting;
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            PIE3bits.TX2IE = setting;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Enables/disabled the receive trigger when a byte is received on the USART
+ * channel specified.
+ */
+void MC_USART_setReceiveInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            PIE1bits.RC1IE = setting;
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            PIE3bits.RC2IE = setting;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Changes the USART channel between High Speed mode and Low Speed mode. */
+void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            TXSTA1bits.BRGH = setting;
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            TXSTA2bits.BRGH = setting;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Changes a USART channel between continuous or single reception modes. */
+void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t channel)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            /* Enable/disable continuous reception. */
+            RCSTA1bits.CREN = setting;
+            /* Then do the opposite setting to single reception. */
+            if (setting == 1)
+            {
+                RCSTA1bits.SREN = 0;
+            }
+            else if (setting == 0)
+            {
+                RCSTA1bits.SREN = 1;
+            }
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            /* Enable/disable continuous reception. */
+            RCSTA1bits.CREN = setting;
+            /* Then do the opposite setting to single reception. */
+            if (setting == 1)
+            {
+                RCSTA2bits.SREN = 0;
+            }
+            else if (setting == 0)
+            {
+                RCSTA2bits.SREN = 1;
+            }
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Changes the USART channel between master and slave mode. Requires
+ * synchronous mode or this setting is ignored. */
+void MC_USART_setMasterMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            /* Enables/Disables Master Mode */
+            TXSTA1bits.CSRC = setting;
+            if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
+            {
+                /* For Synchronous Slave Mode, Set USART1_TX as Input. */
+                TRISBbits.TRISB6 = 1;
+            }
+            else
+            {
+                /* Normally, keep TX as an output. */
+                TRISBbits.TRISB6 = 0;
+            }
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            /* Enables/Disables Master Mode */
+            TXSTA2bits.CSRC = setting;
+            if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
+            {
+                /* For Synchronous Slave Mode, Set USART2_TX as Input. */
+                TRISCbits.TRISC6 = 1;
+            }
+            else
+            {
+                /* Normally, keep TX as an output. */
+                TRISCbits.TRISC6 = 0;
+            }
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Changes the USART channel between 8-bit and 9-bit mode. */
+void MC_USART_setNineBitMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            /* Enables/Disables 9-Bit Mode */
+            TXSTA1bits.TX9 = setting;
+            RCSTA1bits.RX9 = setting;
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            /* Enables/Disables 9-Bit Mode */
+            TXSTA2bits.TX9 = setting;
+            RCSTA2bits.RX9 = setting;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Changes the USART channel between synchronous and aynchronous mode. */
+void MC_USART_setSynchronousMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+{
+    switch (channel)
+    {
+        case MC_USART_CHANNEL1:
+        {
+            /* Enables/Disables Synchronous Mode */
+            TXSTA1bits.SYNC = setting;
+            if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
+            {
+                /* For Synchronous Slave Mode, Set USART1_TX as Input. */
+                TRISBbits.TRISB6 = 1;
+            }
+            else
+            {
+                /* Normally, keep TX as an output. */
+                TRISBbits.TRISB6 = 0;
+            }
+            break;
+        }
+        case MC_USART_CHANNEL2:
+        {
+            /* Enables/Disables Synchronous Mode */
+            TXSTA2bits.SYNC = setting;
+            if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
+            {
+                /* For Synchronous Slave Mode, Set USART2_TX as Input. */
+                TRISCbits.TRISC6 = 1;
+            }
+            else
+            {
+                /* Normally, keep TX as an output. */
+                TRISCbits.TRISC6 = 0;
+            }
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
         }
     }
 }

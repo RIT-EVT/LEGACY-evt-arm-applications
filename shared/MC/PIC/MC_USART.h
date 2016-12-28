@@ -10,37 +10,6 @@
 #include <xc.h>
 
 /* ========================================================================
- * AND Masks for USART Config
- * ========================================================================
- *
- * Note: When setting up a configuration for USART, use all 8 of the bit-masks
- *       as the default when using logical-ANDs is for the bit to be enabled.
-*/
-#define USART_TX_INT_ON         0b11111111  /* Transmit interrupt on */
-#define USART_TX_INT_OFF        0b01111111  /* Transmit interrupt off */
-
-#define USART_RX_INT_ON         0b11111111  /* Receive interrupt on */
-#define USART_RX_INT_OFF        0b10111111  /* Receive interrupt off */
-
-#define USART_ADDEN_ON          0b11111111  /* Enables address detection */
-#define USART_ADDEN_OFF         0b11011111  /* Disables address detection */
-
-#define USART_BRGH_HIGH         0b11111111  /* High baud rate */
-#define USART_BRGH_LOW          0b11101111  /* Low baud rate */
-
-#define USART_CONT_RX           0b11111111  /* Continuous reception */
-#define USART_SINGLE_RX         0b11110111  /* Single reception */
-
-#define USART_SYNC_MASTER       0b11111111  /* Synchrounous master mode */
-#define USART_SYNC_SLAVE        0b11111011  /* Synchrounous slave mode */
-
-#define USART_NINE_BIT          0b11111111  /* 9-bit data */
-#define USART_EIGHT_BIT         0b11111101  /* 8-bit data */
-
-#define USART_SYNCH_MODE        0b11111111  /* Synchronous mode */
-#define USART_ASYNCH_MODE       0b11111110  /* Asynchronous mode */
-
-/* ========================================================================
  * Public Enumerated Types Definitions
  * ========================================================================
  */
@@ -53,6 +22,23 @@ typedef enum MC_USART_CHANNEL_E
 } MC_USART_CHANNEL_E;
 
 /* ========================================================================
+ * Public Structure Types Definitions
+ * ========================================================================
+ */
+
+typedef struct MC_USART_CONFIG_S
+{
+    uint8_t tx_interrupt       :1; /* Transmit Interrupt */
+    uint8_t rx_interrupt       :1; /* Receive Interrupt */
+    uint8_t baud_rate_sel      :1; /* Baud Rate Speed Select */
+    uint8_t rx_single          :1; /* Single Reception Mode */
+    uint8_t rx_continuous      :1; /* Continuous Reception Mode */
+    uint8_t master             :1; /* Master Mode */
+    uint8_t nine_bit           :1; /* Nine-Bit Mode */
+    uint8_t sync               :1; /* Synchronous Mode */
+} MC_USART_CONFIG_S;
+
+/* ========================================================================
  * Public Function Declarations
  * ========================================================================
 */
@@ -62,8 +48,6 @@ typedef enum MC_USART_CHANNEL_E
  *
  * Arguments:
  *  - channel: The USART channel to be opened.
- *  - config:  A byte containing bits for setting of configuration hardware
- *             registers for USART peripherals.
  * 
  * Returns:
  *  - None.
@@ -71,7 +55,7 @@ typedef enum MC_USART_CHANNEL_E
  * Postconditions:
  *  - Two GPIOs directions are set. 
  */
-void MC_USART_openUSART(MC_USART_CHANNEL_E channel, uint8_t config);
+void MC_USART_openUSART(MC_USART_CHANNEL_E channel);
 
 /* Sends a byte of data to the USART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
@@ -142,5 +126,108 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel);
  *  - None.
  */
 bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel);
+
+/* Checks the configuration mode for a USART channel.
+ *
+ * Arguments:
+ *  - channel: The USART channel to check the configuration of.
+ *
+ * Returns:
+ *  - A packed struct containing status bits for each configuration option.
+ *
+ * Preconditions:
+ *  - None. Assumes channel is open.
+ */
+MC_USART_CONFIG_S MC_USART_getConfig(MC_USART_CHANNEL_E channel);
+
+/* Enables/disables the interrupt trigger when a byte is transmitted on the
+ * USART channel specified.
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ */
+void MC_USART_setTransmitInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting);
+
+/* Enables/disabled the receive trigger when a byte is received on the USART
+ * channel specified.
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ */
+void MC_USART_setReceiveInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting);
+
+/* Changes the USART channel between High Speed mode and Low Speed mode. 
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ */
+void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting);
+
+/* Changes a USART channel between continuous or single reception modes. 
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ */
+void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t channel);
+
+/* Changes the USART channel between master and slave mode. Requires
+ * synchronous mode or this setting is ignored. 
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ *
+ * Postconditions:
+ *  - If both Synchronous Mode and Slave Mode are enabled, the channel's
+ *    TX GPIO pin is set to as an input. If either mode is disabled, the TX pin
+ *    is set as an output.
+ */
+void MC_USART_setMasterMode(MC_USART_CHANNEL_E channel, uint8_t setting);
+
+/* Changes the USART channel between 8-bit and 9-bit mode. 
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ */
+void MC_USART_setNineBitMode(MC_USART_CHANNEL_E channel, uint8_t setting);
+
+/* Changes the USART channel between synchronous and aynchronous mode.
+ *
+ * Arguments:
+ *  - channel: The USART channel to be configured.
+ *  - setting: Bit to enable or disable a feature.
+ *
+ * Preconditions:
+ *  - None.
+ *
+ * Postconditions:
+ *  - If both Synchronous Mode and Slave Mode are enabled, the channel's
+ *    TX GPIO pin is set to as an input. If either mode is disabled, the TX pin
+ *    is set as an output.
+ */
+void MC_USART_setSynchronousMode(MC_USART_CHANNEL_E channel, uint8_t setting);
 
 #endif 	/* MC_USART_H */
