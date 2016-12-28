@@ -95,19 +95,14 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data);
  * 
  * Arguments:
  *  - channel: The USART channel to be read from.
- *  - *data: A reference to the variable at which the received byte is stored.
- * 
+ *
  * Returns:
- *  - The error state of the transmission.
+ *  - The byte of data received.
  * 
  * Preconditions:
  *  - There is data ready to be read from the peripheral.
- *
- * Postconditions:
- *  - The value of the argument data is written to with the value of the byte
- *    received.
  */
-int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data);
+uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel);
 
 /* Checks the USART registers to determine if a byte of data has been
  * received.
@@ -116,10 +111,12 @@ int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data);
  *  - channel: The USART channel to check the flag for.
  * 
  * Returns:
- *  - A boolean representing whether data is ready to be read from the USART
- *    peripheral.
+ *  - An integer representing the state of the most recently received
+ *    transmission. A '1' means a byte is ready to be read, a '0' means there
+ *    as not been another transmission, and a negative number signifies an
+ *    error in the transmission.
  */
-bool MC_USART_dataReady(MC_USART_CHANNEL_E channel);
+int8_t MC_USART_dataReady(MC_USART_CHANNEL_E channel);
 
 /* Checks the USART channel's hardware register to determine if the channel is
  * busy transmitting or is idle.

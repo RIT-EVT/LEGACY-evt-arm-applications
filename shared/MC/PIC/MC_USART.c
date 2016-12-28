@@ -258,14 +258,16 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
  *       the direction we just decided on. My initial version returned the data
  *       but that allows no error resolution at all. Open to opinions here...
  */
-int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data)
+uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
 {
+    uint8_t data;
+
     switch (channel)
     {
         case MC_USART_CHANNEL1:
         {
             /* Received Data. */
-            *data = RCREG1;
+            data = RCREG1;
 
             /* Frame Error? */
             if (RCSTA1bits.FERR)
@@ -303,18 +305,16 @@ int MC_USART_readData(MC_USART_CHANNEL_E channel, uint8_t *data)
         default:
         {
             /* Invalid channel. */
-            return -1; /* Return Error. */
         }
     }
 
-    /* Success. */
-    return 0; 
+    return data; 
 }
 
 /* Checks the USART registers to determine if a byte of data has been
  * received.
 */
-bool MC_USART_dataReady(MC_USART_CHANNEL_E channel)
+int8_t MC_USART_dataReady(MC_USART_CHANNEL_E channel)
 {
     switch (channel)
     {
@@ -322,11 +322,23 @@ bool MC_USART_dataReady(MC_USART_CHANNEL_E channel)
         {
             if (PIR1bits.RC1IF)
             {
-                return true; /* Data is Ready. */
+                if (RCSTA1bits.FERR)
+                {
+                    /* Frame Error */
+                    return -1;
+                }
+                if (RCSTA1bits.OERR)
+                {
+                    /* Overrun Error */
+                    return -2;
+                }
+                /* Data is Ready */
+                return 1;
             }
             else
             {
-                return false; /* There is no Ready Data. */
+                /* There is no Ready Data. */
+                return 0;
             }
             break;
         }
@@ -334,17 +346,30 @@ bool MC_USART_dataReady(MC_USART_CHANNEL_E channel)
         {
             if (PIR3bits.RC2IF)
             {
-                return true; /* Data is Ready. */
+                if (RCSTA2bits.FERR)
+                {
+                    /* Frame Error */
+                    return -1;
+                }
+                if (RCSTA2bits.OERR)
+                {
+                    /* Overrun Error */
+                    return -2;
+                }
+                /* Data is Ready */
+                return 1;            
             }
             else
             {
-                return false; /* There is no Ready Data. */
+                /* There is no Ready Data */
+                return 0;
             }
             break;
         }
         default:
         {
             /* Invalid channel. */
+            return -3;
         }
     }
 }
