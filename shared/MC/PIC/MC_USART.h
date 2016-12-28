@@ -184,7 +184,7 @@ void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting);
  * Preconditions:
  *  - None.
  */
-void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t channel);
+void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t setting);
 
 /* Changes the USART channel between master and slave mode. Requires
  * synchronous mode or this setting is ignored. 

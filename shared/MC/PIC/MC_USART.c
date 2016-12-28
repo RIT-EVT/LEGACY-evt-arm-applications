@@ -137,36 +137,14 @@ uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
             /* Received Data. */
             data = RCREG1;
 
-            /* Frame Error? */
-            if (RCSTA1bits.FERR)
-            {
-                return -1;
-            }
-
-            /* Overrun Error? */
-            if (RCSTA1bits.OERR)
-            {
-                return -1;
-            }
             break;
         }
 
         case MC_USART_CHANNEL2:
         {
             /* Received Data. */
-            *data = RCREG2;
+            data = RCREG2;
 
-            /* Frame Error? */
-            if (RCSTA2bits.FERR)
-            {
-                return -1;
-            }
-
-            /* Overrun Error? */
-            if (RCSTA2bits.OERR)
-            {
-                return -1;
-            }
             break;
         }
 
@@ -431,7 +409,7 @@ void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting)
 }
 
 /* Changes a USART channel between continuous or single reception modes. */
-void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t channel)
+void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {

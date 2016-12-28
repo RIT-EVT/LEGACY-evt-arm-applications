@@ -35,7 +35,6 @@
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
           <itemPath>Sources/App/app.h</itemPath>
-          <itemPath>Sources/App/app_BMS_stateMachine.h</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
           <itemPath>Sources/Dev/dev.h</itemPath>
@@ -87,7 +86,6 @@
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
         <logicalFolder name="App" displayName="App" projectFiles="true">
           <itemPath>Sources/App/app.c</itemPath>
-          <itemPath>Sources/App/app_BMS_stateMachine.c</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
           <itemPath>Sources/Dev/dev.c</itemPath>
@@ -553,10 +551,6 @@
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
       </Simulator>
-      <item path="Sources/App/app_BMS_stateMachine.c" ex="true" overriding="false">
-      </item>
-      <item path="Sources/App/app_BMS_stateMachine.h" ex="true" overriding="false">
-      </item>
       <XC8-config-global>
         <property key="advanced-elf" value="true"/>
         <property key="output-file-format" value="-mcof,+elf"/>
