@@ -127,19 +127,6 @@ bool MC_UART_channelBusy(MC_UART_CHANNEL_E channel);
  */
 bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel);
 
-/* Checks the configuration mode for a UART channel.
- *
- * Arguments:
- *  - channel: The UART channel to check the configuration of.
- *
- * Returns:
- *  - A packed struct containing status bits for each configuration option.
- *
- * Preconditions:
- *  - None. Assumes channel is open.
- */
-MC_UART_CONFIG_S MC_UART_getConfig(MC_UART_CHANNEL_E channel);
-
 /* Enables/disables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
  *
@@ -175,34 +162,6 @@ void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting);
  */
 void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting);
 
-/* Changes a UART channel between continuous or single reception modes. 
- *
- * Arguments:
- *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
- *
- * Preconditions:
- *  - None.
- */
-void MC_UART_setReceptionMode(MC_UART_CHANNEL_E channel, uint8_t setting);
-
-/* Changes the UART channel between master and slave mode. Requires
- * synchronous mode or this setting is ignored. 
- *
- * Arguments:
- *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
- *
- * Preconditions:
- *  - None.
- *
- * Postconditions:
- *  - If both Synchronous Mode and Slave Mode are enabled, the channel's
- *    TX GPIO pin is set to as an input. If either mode is disabled, the TX pin
- *    is set as an output.
- */
-void MC_UART_setMasterMode(MC_UART_CHANNEL_E channel, uint8_t setting);
-
 /* Changes the UART channel between 8-bit and 9-bit mode. 
  *
  * Arguments:
@@ -213,21 +172,5 @@ void MC_UART_setMasterMode(MC_UART_CHANNEL_E channel, uint8_t setting);
  *  - None.
  */
 void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting);
-
-/* Changes the UART channel between synchronous and aynchronous mode.
- *
- * Arguments:
- *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
- *
- * Preconditions:
- *  - None.
- *
- * Postconditions:
- *  - If both Synchronous Mode and Slave Mode are enabled, the channel's
- *    TX GPIO pin is set to as an input. If either mode is disabled, the TX pin
- *    is set as an output.
- */
-void MC_UART_setSynchronousMode(MC_UART_CHANNEL_E channel, uint8_t setting);
 
 #endif 	/* MC_UART_H */

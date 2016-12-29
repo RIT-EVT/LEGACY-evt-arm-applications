@@ -286,48 +286,6 @@ bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel)
     }
 }
 
-/* Checks the configuration mode for a UART channel. */
-MC_UART_CONFIG_S MC_UART_getConfig(MC_UART_CHANNEL_E channel)
-{
-    MC_UART_CONFIG_S config;
-
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-        {
-            config.tx_interrupt = PIE1bits.TX1IE;
-            config.rx_interrupt = PIE1bits.RC1IE;
-            config.baud_rate_sel = TXSTA1bits.BRGH;
-            config.rx_single = RCSTA1bits.SREN;
-            config.rx_continuous = RCSTA1bits.CREN;
-            config.master = TXSTA1bits.CSRC;
-            config.nine_bit = TXSTA1bits.TX9 && RCSTA1bits.RX9;
-            config.sync = TXSTA1bits.SYNC;
-
-            break;
-        }
-        case MC_UART_CHANNEL2:
-        {
-            config.tx_interrupt = PIE3bits.TX2IE;
-            config.rx_interrupt = PIE3bits.RC2IE;
-            config.baud_rate_sel = TXSTA2bits.BRGH;
-            config.rx_single = RCSTA2bits.SREN;
-            config.rx_continuous = RCSTA2bits.CREN;
-            config.master = TXSTA2bits.CSRC;
-            config.nine_bit = TXSTA2bits.TX9 && RCSTA2bits.RX9;
-            config.sync = TXSTA2bits.SYNC;
-
-            break;
-        }
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-
-    return config;
-}
-
 /* Enables/disables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
  */
@@ -398,93 +356,6 @@ void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes a UART channel between continuous or single reception modes. */
-void MC_UART_setReceptionMode(MC_UART_CHANNEL_E channel, uint8_t setting)
-{
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-        {
-            /* Enable/disable continuous reception. */
-            RCSTA1bits.CREN = setting;
-            /* Then do the opposite setting to single reception. */
-            if (setting == 1)
-            {
-                RCSTA1bits.SREN = 0;
-            }
-            else if (setting == 0)
-            {
-                RCSTA1bits.SREN = 1;
-            }
-            break;
-        }
-        case MC_UART_CHANNEL2:
-        {
-            /* Enable/disable continuous reception. */
-            RCSTA1bits.CREN = setting;
-            /* Then do the opposite setting to single reception. */
-            if (setting == 1)
-            {
-                RCSTA2bits.SREN = 0;
-            }
-            else if (setting == 0)
-            {
-                RCSTA2bits.SREN = 1;
-            }
-            break;
-        }
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-}
-
-/* Changes the UART channel between master and slave mode. Requires
- * synchronous mode or this setting is ignored. */
-void MC_UART_setMasterMode(MC_UART_CHANNEL_E channel, uint8_t setting)
-{
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-        {
-            /* Enables/Disables Master Mode */
-            TXSTA1bits.CSRC = setting;
-            if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set UART1_TX as Input. */
-                TRISBbits.TRISB6 = 1;
-            }
-            else
-            {
-                /* Normally, keep TX as an output. */
-                TRISBbits.TRISB6 = 0;
-            }
-            break;
-        }
-        case MC_UART_CHANNEL2:
-        {
-            /* Enables/Disables Master Mode */
-            TXSTA2bits.CSRC = setting;
-            if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set UART2_TX as Input. */
-                TRISCbits.TRISC6 = 1;
-            }
-            else
-            {
-                /* Normally, keep TX as an output. */
-                TRISCbits.TRISC6 = 0;
-            }
-            break;
-        }
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-}
-
 /* Changes the UART channel between 8-bit and 9-bit mode. */
 void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
@@ -502,50 +373,6 @@ void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting)
             /* Enables/Disables 9-Bit Mode */
             TXSTA2bits.TX9 = setting;
             RCSTA2bits.RX9 = setting;
-            break;
-        }
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-}
-
-/* Changes the UART channel between synchronous and aynchronous mode. */
-void MC_UART_setSynchronousMode(MC_UART_CHANNEL_E channel, uint8_t setting)
-{
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-        {
-            /* Enables/Disables Synchronous Mode */
-            TXSTA1bits.SYNC = setting;
-            if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set UART1_TX as Input. */
-                TRISBbits.TRISB6 = 1;
-            }
-            else
-            {
-                /* Normally, keep TX as an output. */
-                TRISBbits.TRISB6 = 0;
-            }
-            break;
-        }
-        case MC_UART_CHANNEL2:
-        {
-            /* Enables/Disables Synchronous Mode */
-            TXSTA2bits.SYNC = setting;
-            if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
-            {
-                /* For Synchronous Slave Mode, Set UART2_TX as Input. */
-                TRISCbits.TRISC6 = 1;
-            }
-            else
-            {
-                /* Normally, keep TX as an output. */
-                TRISCbits.TRISC6 = 0;
-            }
             break;
         }
         default:
