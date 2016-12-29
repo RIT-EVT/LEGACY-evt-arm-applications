@@ -165,15 +165,4 @@ bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel);
  */
 void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting);
 
-/* Changes the UART channel between 8-bit and 9-bit mode. 
- *
- * Arguments:
- *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
- *
- * Preconditions:
- *  - None.
- */
-void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting);
-
 #endif 	/* MC_UART_H */

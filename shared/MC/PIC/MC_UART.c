@@ -403,29 +403,3 @@ void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting)
         }
     }
 }
-
-/* Changes the UART channel between 8-bit and 9-bit mode. */
-void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting)
-{
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-        {
-            /* Enables/Disables 9-Bit Mode */
-            TXSTA1bits.TX9 = setting;
-            RCSTA1bits.RX9 = setting;
-            break;
-        }
-        case MC_UART_CHANNEL2:
-        {
-            /* Enables/Disables 9-Bit Mode */
-            TXSTA2bits.TX9 = setting;
-            RCSTA2bits.RX9 = setting;
-            break;
-        }
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-}
