@@ -1,9 +1,9 @@
 /*
- * File:    MC_USART.c
+ * File:    MC_UART.c
  * Created: 11/10/2016
 */
 
-#include "MC_USART.h"
+#include "MC_UART.h"
 
 /* ========================================================================
  * Private Macro Definitions
@@ -21,10 +21,10 @@
 #define FREQUENCY        (8000000)
 #endif
 
-/* Default Baud Rate for USART */
+/* Default Baud Rate for UART */
 /* TEMPORARY: REMOVE WITH IMPLEMENTATION OF IO_SERIAL */
-#ifndef USART_BAUDRATE
-#define USART_BAUDRATE   (9600)
+#ifndef UART_BAUDRATE
+#define UART_BAUDRATE   (9600)
 #endif
 
 /* ========================================================================
@@ -32,20 +32,20 @@
  * ========================================================================
 */
 
-/* Opens and configures a USART channel by setting the appropriate bits in
+/* Opens and configures a UART channel by setting the appropriate bits in
  * the special function registers. Currently supports two channels.
 */
-void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
+void MC_UART_openUART(MC_UART_CHANNEL_E channel)
 {
 
     /* Calculation of value to go into SPBRG special function register. */
-    const uint8_t spbrg = CALC_SPBRG(USART_BAUDRATE, FREQUENCY);
+    const uint8_t spbrg = CALC_SPBRG(UART_BAUDRATE, FREQUENCY);
 
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
-            /* Reset USART1 registers to POR state. */
+            /* Reset UART1 registers to POR state. */
             TXSTA1 = 0;
             RCSTA1 = 0;
 
@@ -53,17 +53,17 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
             TXSTA1bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
 
             TXSTA1bits.TXEN = 1;  /* Enable Transmitter. */
-            RCSTA1bits.CREN = 1;  /* ASYNC: Enable Receiver. */
+            RCSTA1bits.CREN = 1;  /* Enable Receiver. */
             RCSTA1bits.SPEN = 1;  /* Enable Serial Port. */
-            TRISBbits.TRISB6 = 0; /* Set USART1_TX as Output. */
-            TRISBbits.TRISB7 = 1; /* Set USART1_RX as Input. */
+            TRISBbits.TRISB6 = 0; /* Set UART1_TX as Output. */
+            TRISBbits.TRISB7 = 1; /* Set UART1_RX as Input. */
 
             break;
         }
 
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {	
-            /* Reset USART2 registers to POR state. */
+            /* Reset UART2 registers to POR state. */
             TXSTA2 = 0;
             RCSTA2 = 0;
 
@@ -71,10 +71,10 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
             TXSTA2bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
 
             TXSTA2bits.TXEN = 1;  /* Enable Transmitter. */
-            RCSTA2bits.CREN = 1;  /* ASYNC: Enable Receiver. */
+            RCSTA2bits.CREN = 1;  /* Enable Receiver. */
             RCSTA2bits.SPEN = 1;  /* Enable Serial Port. */
-            TRISCbits.TRISC6 = 0; /* Set USART2_TX as Output. */
-            TRISCbits.TRISC7 = 1; /* Set USART2_RX as Input. */
+            TRISCbits.TRISC6 = 0; /* Set UART2_TX as Output. */
+            TRISCbits.TRISC7 = 1; /* Set UART2_RX as Input. */
 
             break;
         }
@@ -87,20 +87,20 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
 
 }
 
-/* Sends a byte of data to the USART peripheral to be transmitted. If the
+/* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */
-void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
+void MC_UART_writeData(MC_UART_CHANNEL_E channel, uint8_t data)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             TXREG1 = data;
             break;
         }
 
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             TXREG2 = data;
             break;
@@ -115,14 +115,14 @@ void MC_USART_writeData(MC_USART_CHANNEL_E channel, uint8_t data)
 
 }
 
-/* Reads data from the USART channel's hardware data buffer. */
-uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
+/* Reads data from the UART channel's hardware data buffer. */
+uint8_t MC_UART_readData(MC_UART_CHANNEL_E channel)
 {
     uint8_t data;
 
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             /* Received Data. */
             data = RCREG1;
@@ -130,7 +130,7 @@ uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
             break;
         }
 
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             /* Received Data. */
             data = RCREG2;
@@ -147,14 +147,14 @@ uint8_t MC_USART_readData(MC_USART_CHANNEL_E channel)
     return data; 
 }
 
-/* Checks the USART registers to determine if a byte of data has been
+/* Checks the UART registers to determine if a byte of data has been
  * received.
 */
-int8_t MC_USART_dataReady(MC_USART_CHANNEL_E channel)
+int8_t MC_UART_dataReady(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             if (PIR1bits.RC1IF)
             {
@@ -178,7 +178,7 @@ int8_t MC_USART_dataReady(MC_USART_CHANNEL_E channel)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             if (PIR3bits.RC2IF)
             {
@@ -210,14 +210,14 @@ int8_t MC_USART_dataReady(MC_USART_CHANNEL_E channel)
     }
 }
 
-/* Checks the USART channel's hardware register to determine if the channel is
+/* Checks the UART channel's hardware register to determine if the channel is
  * busy transmitting or is idle.
 */
-bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
+bool MC_UART_channelBusy(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             if (TXSTA1bits.TRMT) /* If Transmit Shift Register is Empty. */
             {
@@ -229,7 +229,7 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             if (TXSTA2bits.TRMT) /* If Transmit Shift Register is Empty. */
             {
@@ -249,12 +249,12 @@ bool MC_USART_channelBusy(MC_USART_CHANNEL_E channel)
     }
 }
 
-/* Checks whether a USART channel is currently open. */
-bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel)
+/* Checks whether a UART channel is currently open. */
+bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             if (RCSTA1bits.SPEN)
             {
@@ -266,7 +266,7 @@ bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             if (RCSTA2bits.SPEN)
             {
@@ -286,14 +286,14 @@ bool MC_USART_isChannelOpen(MC_USART_CHANNEL_E channel)
     }
 }
 
-/* Checks the configuration mode for a USART channel. */
-MC_USART_CONFIG_S MC_USART_getConfig(MC_USART_CHANNEL_E channel)
+/* Checks the configuration mode for a UART channel. */
+MC_UART_CONFIG_S MC_UART_getConfig(MC_UART_CHANNEL_E channel)
 {
-    MC_USART_CONFIG_S config;
+    MC_UART_CONFIG_S config;
 
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             config.tx_interrupt = PIE1bits.TX1IE;
             config.rx_interrupt = PIE1bits.RC1IE;
@@ -306,7 +306,7 @@ MC_USART_CONFIG_S MC_USART_getConfig(MC_USART_CHANNEL_E channel)
 
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             config.tx_interrupt = PIE3bits.TX2IE;
             config.rx_interrupt = PIE3bits.RC2IE;
@@ -329,18 +329,18 @@ MC_USART_CONFIG_S MC_USART_getConfig(MC_USART_CHANNEL_E channel)
 }
 
 /* Enables/disables the interrupt trigger when a byte is transmitted on the
- * USART channel specified.
+ * UART channel specified.
  */
-void MC_USART_setTransmitInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
+void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             PIE1bits.TX1IE = setting;
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             PIE3bits.TX2IE = setting;
             break;
@@ -352,19 +352,19 @@ void MC_USART_setTransmitInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Enables/disabled the receive trigger when a byte is received on the USART
+/* Enables/disabled the receive trigger when a byte is received on the UART
  * channel specified.
  */
-void MC_USART_setReceiveInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
+void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             PIE1bits.RC1IE = setting;
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             PIE3bits.RC2IE = setting;
             break;
@@ -376,17 +376,17 @@ void MC_USART_setReceiveInterrupt(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes the USART channel between High Speed mode and Low Speed mode. */
-void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting)
+/* Changes the UART channel between High Speed mode and Low Speed mode. */
+void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             TXSTA1bits.BRGH = setting;
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             TXSTA2bits.BRGH = setting;
             break;
@@ -398,12 +398,12 @@ void MC_USART_setBaudRateSpeedSel(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes a USART channel between continuous or single reception modes. */
-void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+/* Changes a UART channel between continuous or single reception modes. */
+void MC_UART_setReceptionMode(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             /* Enable/disable continuous reception. */
             RCSTA1bits.CREN = setting;
@@ -418,7 +418,7 @@ void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t setting)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             /* Enable/disable continuous reception. */
             RCSTA1bits.CREN = setting;
@@ -440,19 +440,19 @@ void MC_USART_setReceptionMode(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes the USART channel between master and slave mode. Requires
+/* Changes the UART channel between master and slave mode. Requires
  * synchronous mode or this setting is ignored. */
-void MC_USART_setMasterMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+void MC_UART_setMasterMode(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             /* Enables/Disables Master Mode */
             TXSTA1bits.CSRC = setting;
             if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
             {
-                /* For Synchronous Slave Mode, Set USART1_TX as Input. */
+                /* For Synchronous Slave Mode, Set UART1_TX as Input. */
                 TRISBbits.TRISB6 = 1;
             }
             else
@@ -462,13 +462,13 @@ void MC_USART_setMasterMode(MC_USART_CHANNEL_E channel, uint8_t setting)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             /* Enables/Disables Master Mode */
             TXSTA2bits.CSRC = setting;
             if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
             {
-                /* For Synchronous Slave Mode, Set USART2_TX as Input. */
+                /* For Synchronous Slave Mode, Set UART2_TX as Input. */
                 TRISCbits.TRISC6 = 1;
             }
             else
@@ -485,19 +485,19 @@ void MC_USART_setMasterMode(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes the USART channel between 8-bit and 9-bit mode. */
-void MC_USART_setNineBitMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+/* Changes the UART channel between 8-bit and 9-bit mode. */
+void MC_UART_setNineBitMode(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             /* Enables/Disables 9-Bit Mode */
             TXSTA1bits.TX9 = setting;
             RCSTA1bits.RX9 = setting;
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             /* Enables/Disables 9-Bit Mode */
             TXSTA2bits.TX9 = setting;
@@ -511,18 +511,18 @@ void MC_USART_setNineBitMode(MC_USART_CHANNEL_E channel, uint8_t setting)
     }
 }
 
-/* Changes the USART channel between synchronous and aynchronous mode. */
-void MC_USART_setSynchronousMode(MC_USART_CHANNEL_E channel, uint8_t setting)
+/* Changes the UART channel between synchronous and aynchronous mode. */
+void MC_UART_setSynchronousMode(MC_UART_CHANNEL_E channel, uint8_t setting)
 {
     switch (channel)
     {
-        case MC_USART_CHANNEL1:
+        case MC_UART_CHANNEL1:
         {
             /* Enables/Disables Synchronous Mode */
             TXSTA1bits.SYNC = setting;
             if (TXSTA1bits.SYNC && !TXSTA1bits.CSRC)
             {
-                /* For Synchronous Slave Mode, Set USART1_TX as Input. */
+                /* For Synchronous Slave Mode, Set UART1_TX as Input. */
                 TRISBbits.TRISB6 = 1;
             }
             else
@@ -532,13 +532,13 @@ void MC_USART_setSynchronousMode(MC_USART_CHANNEL_E channel, uint8_t setting)
             }
             break;
         }
-        case MC_USART_CHANNEL2:
+        case MC_UART_CHANNEL2:
         {
             /* Enables/Disables Synchronous Mode */
             TXSTA2bits.SYNC = setting;
             if (TXSTA2bits.SYNC && !TXSTA2bits.CSRC)
             {
-                /* For Synchronous Slave Mode, Set USART2_TX as Input. */
+                /* For Synchronous Slave Mode, Set UART2_TX as Input. */
                 TRISCbits.TRISC6 = 1;
             }
             else
