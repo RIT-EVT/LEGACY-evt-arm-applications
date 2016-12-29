@@ -286,22 +286,44 @@ bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel)
     }
 }
 
-/* Enables/disables the interrupt trigger when a byte is transmitted on the
+/* Enables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
  */
-void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting)
+void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            PIE1bits.TX1IE = setting;
+            PIE1bits.TX1IE = 1;
             break;
         }
         case MC_UART_CHANNEL2:
         {
-            PIE3bits.TX2IE = setting;
+            PIE3bits.TX2IE = 1;
             break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Checks if the interrupt trigger for a transmission on a given UART channel
+ * is set.
+ */
+bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
+{
+    switch (channel)
+    {
+        case MC_UART_CHANNEL1:
+        {
+            return PIE1bits.TX1IE;
+        }
+        case MC_UART_CHANNEL2:
+        {
+            return PIE3bits.TX2IE;
         }
         default:
         {

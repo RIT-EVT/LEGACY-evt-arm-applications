@@ -110,17 +110,27 @@ bool MC_UART_channelBusy(MC_UART_CHANNEL_E channel);
  */
 bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel);
 
-/* Enables/disables the interrupt trigger when a byte is transmitted on the
+/* Enables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
  *
  * Arguments:
  *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
  *
  * Preconditions:
  *  - None.
  */
-void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting);
+void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel);
+
+/* Checks if the interrupt trigger for a transmission on a given UART channel
+ * is set.
+ *
+ * Arguments:
+ *  - channel: The UART channel to be configured.
+ *
+ * Preconditions:
+ *  - None.
+ */
+bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel);
 
 /* Enables/disabled the receive trigger when a byte is received on the UART
  * channel specified.
