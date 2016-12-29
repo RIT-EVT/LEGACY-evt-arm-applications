@@ -22,23 +22,6 @@ typedef enum MC_UART_CHANNEL_E
 } MC_UART_CHANNEL_E;
 
 /* ========================================================================
- * Public Structure Types Definitions
- * ========================================================================
- */
-
-typedef struct MC_UART_CONFIG_S
-{
-    uint8_t tx_interrupt       :1; /* Transmit Interrupt */
-    uint8_t rx_interrupt       :1; /* Receive Interrupt */
-    uint8_t baud_rate_sel      :1; /* Baud Rate Speed Select */
-    uint8_t rx_single          :1; /* Single Reception Mode */
-    uint8_t rx_continuous      :1; /* Continuous Reception Mode */
-    uint8_t master             :1; /* Master Mode */
-    uint8_t nine_bit           :1; /* Nine-Bit Mode */
-    uint8_t sync               :1; /* Synchronous Mode */
-} MC_UART_CONFIG_S;
-
-/* ========================================================================
  * Public Function Declarations
  * ========================================================================
 */
