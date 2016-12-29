@@ -11,9 +11,9 @@
 */
 
 /* Calculation of Byte in SPBRG Register. 
- * See Section 18.3 of PIC18F datasheet.
+ * See Section 22.2 of PIC18F datasheet.
 */
-#define CALC_SPBRG(baud, freq)       ((((freq)/(baud))/16)-1)
+#define CALC_SPBRG(baud, freq)       ((freq/(16*baud))-1)
 
 /* Internal CPU Clock Frequency */
 /* TEMPORARY: REMOVE WITH IMPLEMENTATION OF IO_SERIAL */
@@ -49,16 +49,14 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
             TXSTA1 = 0;
             RCSTA1 = 0;
 
-            /* By default: Single Reception Mode Enabled. */
-            /* PIC has separate bits for Single and Continuous Mode */
-            RCSTA1bits.SREN = 1;
+            SPBRG1 = spbrg;	      /* Write Baud Rate to SPBRG. */
+            TXSTA1bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
 
-            SPBRG1 = spbrg;	        /* Write Baud Rate to SPBRG. */
-
-            TXSTA1bits.TXEN = 1;    /* Enable Transmitter. */
-            RCSTA1bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISBbits.TRISB6 = 0;   /* Set USART1_TX as Output. */
-            TRISBbits.TRISB7 = 1;   /* Set USART1_RX as Input. */
+            TXSTA1bits.TXEN = 1;  /* Enable Transmitter. */
+            RCSTA1bits.CREN = 1;  /* ASYNC: Enable Receiver. */
+            RCSTA1bits.SPEN = 1;  /* Enable Serial Port. */
+            TRISBbits.TRISB6 = 0; /* Set USART1_TX as Output. */
+            TRISBbits.TRISB7 = 1; /* Set USART1_RX as Input. */
 
             break;
         }
@@ -69,16 +67,14 @@ void MC_USART_openUSART(MC_USART_CHANNEL_E channel)
             TXSTA2 = 0;
             RCSTA2 = 0;
 
-            /* By default: Single Reception Mode Enabled. */
-            /* PIC has separate bits for Single and Continuous Mode */
-            RCSTA2bits.SREN = 1;
+            SPBRG2 = spbrg;	      /* Write Baud Rate to SPBRG. */
+            TXSTA2bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
 
-            SPBRG2 = spbrg;	        /* Write Baud Rate to SPBRG. */
-
-            TXSTA2bits.TXEN = 1;    /* Enable Transmitter. */
-            RCSTA2bits.SPEN = 1;    /* Enable Serial Port. */
-            TRISCbits.TRISC6 = 0;   /* Set USART2_TX as Output. */
-            TRISCbits.TRISC7 = 1;   /* Set USART2_RX as Input. */
+            TXSTA2bits.TXEN = 1;  /* Enable Transmitter. */
+            RCSTA2bits.CREN = 1;  /* ASYNC: Enable Receiver. */
+            RCSTA2bits.SPEN = 1;  /* Enable Serial Port. */
+            TRISCbits.TRISC6 = 0; /* Set USART2_TX as Output. */
+            TRISCbits.TRISC7 = 1; /* Set USART2_RX as Input. */
 
             break;
         }
