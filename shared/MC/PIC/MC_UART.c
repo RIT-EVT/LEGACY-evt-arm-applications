@@ -13,7 +13,9 @@
 /* Calculation of Byte in SPBRG Register. 
  * See Section 22.2 of PIC18F datasheet.
 */
+/* High Speed Mode (BRGH == 1) */
 #define CALC_SPBRG(baud, freq)       ((freq/(16*baud))-1)
+
 
 /* Internal CPU Clock Frequency */
 /* TEMPORARY: REMOVE WITH IMPLEMENTATION OF IO_SERIAL */
@@ -35,11 +37,11 @@
 /* Opens and configures a UART channel by setting the appropriate bits in
  * the special function registers. Currently supports two channels.
 */
-void MC_UART_openUART(MC_UART_CHANNEL_E channel)
+void MC_UART_initUART(MC_UART_CHANNEL_E channel)
 {
 
     /* Calculation of value to go into SPBRG special function register. */
-    const uint8_t spbrg = CALC_SPBRG(UART_BAUDRATE, FREQUENCY);
+    uint8_t spbrg = CALC_SPBRG(UART_BAUDRATE, FREQUENCY);
 
     switch (channel)
     {
@@ -382,19 +384,21 @@ bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel)
     }
 }
 
-/* Changes the UART channel between High Speed mode and Low Speed mode. */
-void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting)
+/* Configures the baud rate for a UART channel. */
+void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud)
 {
+    uint8_t spbrg = CALC_SPBRG(baud, FREQUENCY);
+
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            TXSTA1bits.BRGH = setting;
+            SPBRG1 = spbrg;
             break;
         }
         case MC_UART_CHANNEL2:
         {
-            TXSTA2bits.BRGH = setting;
+            SPBRG2 = spbrg;
             break;
         }
         default:
@@ -402,4 +406,34 @@ void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting)
             /* Invalid channel. */
         }
     }
+}
+
+/* Gets the current baud rate for the UART channel. */
+uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel)
+{
+    uint16_t baud;
+    uint8_t spbrg;
+
+    switch (channel)
+    {
+        case MC_UART_CHANNEL1:
+        {
+            spbrg = SPBRG1;
+            break;
+        }
+        case MC_UART_CHANNEL2:
+        {
+            spbrg = SPBRG2;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+
+    /* See the Baud Rate Formula in Table 22-2. */
+    baud = FREQUENCY / (16 * (spbrg + 1));
+    
+    return baud;
 }

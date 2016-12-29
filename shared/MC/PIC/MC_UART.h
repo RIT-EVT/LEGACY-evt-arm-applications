@@ -154,15 +154,25 @@ void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel);
  */
 bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel);
 
-/* Changes the UART channel between High Speed mode and Low Speed mode. 
+/* Configures the baud rate for a UART channel. 
  *
  * Arguments:
  *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
+ *  - baud: New baud rate for UART channel.
+ * 
+ * Preconditions:
+ *  - None.
+ */
+void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud);
+
+/* Gets the current baud rate for the UART channel.
+ *
+ * Arguments:
+ *  - channel: The UART channel to be checked.
  *
  * Preconditions:
  *  - None.
  */
-void MC_UART_setBaudRateSpeedSel(MC_UART_CHANNEL_E channel, uint8_t setting);
+uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel);
 
 #endif 	/* MC_UART_H */
