@@ -125,24 +125,34 @@ void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel);
  * is set.
  *
  * Arguments:
- *  - channel: The UART channel to be configured.
+ *  - channel: The UART channel to be checked.
  *
  * Preconditions:
  *  - None.
  */
 bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel);
 
-/* Enables/disabled the receive trigger when a byte is received on the UART
+/* Enables the interrupt trigger when a byte is received on the UART
  * channel specified.
  *
  * Arguments:
  *  - channel: The UART channel to be configured.
- *  - setting: Bit to enable or disable a feature.
  *
  * Preconditions:
  *  - None.
  */
-void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting);
+void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel);
+
+/* Checks if the interrupt trigger for a received byte on a UART channel is
+ * set.
+ *
+ * Arguments:
+ *  - channel: The UART channel to be checked.
+ * 
+ * Preconditions:
+ *  - None.
+ */
+bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel);
 
 /* Changes the UART channel between High Speed mode and Low Speed mode. 
  *

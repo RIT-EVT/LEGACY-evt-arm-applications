@@ -320,10 +320,12 @@ bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
         case MC_UART_CHANNEL1:
         {
             return PIE1bits.TX1IE;
+            break;
         }
         case MC_UART_CHANNEL2:
         {
             return PIE3bits.TX2IE;
+            break;
         }
         default:
         {
@@ -335,18 +337,42 @@ bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
 /* Enables/disabled the receive trigger when a byte is received on the UART
  * channel specified.
  */
-void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, uint8_t setting)
+void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            PIE1bits.RC1IE = setting;
+            PIE1bits.RC1IE = 1;
             break;
         }
         case MC_UART_CHANNEL2:
         {
-            PIE3bits.RC2IE = setting;
+            PIE3bits.RC2IE = 1;
+            break;
+        }
+        default:
+        {
+            /* Invalid channel. */
+        }
+    }
+}
+
+/* Checks if the interrupt trigger for a received byte on a UART channel is
+ * set.
+ */
+bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel)
+{
+    switch (channel)
+    {
+        case MC_UART_CHANNEL1:
+        {
+            return PIE1bits.RC1IE;
+            break;
+        }
+        case MC_UART_CHANNEL2:
+        {
+            return PIE3bits.RC2IE;
             break;
         }
         default:
