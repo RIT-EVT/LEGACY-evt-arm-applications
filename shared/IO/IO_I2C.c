@@ -16,8 +16,7 @@ static IO_I2C_TX_QUEUE	TxQueue;
 
 /* IO_I2C_Init
  *
- * This function initializes the virtual registers used
- * by the IO_I2C module.
+ * Set default values for all variables/states
  */
 void IO_I2C_Init()
 {
