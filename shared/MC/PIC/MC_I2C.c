@@ -12,9 +12,11 @@
 #define SSPM_I2C_7BIT_SLAVE     (0x06)
 #define SSPM_I2C_MASTER         (0x08)
 
-/*Assumes an FOSC of 8MHz
- *Should *hopefully* produce data frequency of 100KHz*/
-#define BAUD_REGISTER_100KHZ    (0x13)
+/* Section 21.4.7 of the PIC data-sheet discusses I2C baud rates and provides
+ * tables to help determine the proper register values required to obtain a 
+ * specific baud rate.
+ */
+#define BAUD_REGISTER_31KHZ    (0x13)
 
 /* ===========================================================================================================================
  * Private module variables
@@ -63,7 +65,7 @@ void MC_I2C_Init()
     SSPCON1bits.SSPM = SSPM_I2C_MASTER;
 
     /*Load an initial value for the baud register*/
-    I2CBaudRegisterVal = BAUD_REGISTER_100KHZ;
+    I2CBaudRegisterVal = BAUD_REGISTER_31KHZ;
 
     /*Initially there is no slave address*/
     I2CSlaveAddress = -1;
@@ -78,7 +80,7 @@ MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud)
 {
     /*TODO: Get this puppy working as advertised. */
     
-    I2CBaudRegisterVal = BAUD_REGISTER_100KHZ;
+    I2CBaudRegisterVal = BAUD_REGISTER_31KHZ;
 
     return MC_I2C_100KHZ;
 }
@@ -103,8 +105,8 @@ MC_I2C_BAUD_E MC_I2C_GetBaud()
     /*Get the correct enum based on the baud rate*/
     switch (baud)
     {
-        case BAUD_REGISTER_100KHZ:
-            return MC_I2C_100KHZ;
+        case BAUD_REGISTER_31KHZ:
+            return MC_I2C_31KHZ;
         
         /*The baud value was either invalid or unsupported*/
         default:
@@ -226,7 +228,7 @@ void MC_I2C_NACK()
     }
 }
 
-int MC_I2C_Tx(uint8_t data)
+int8_t MC_I2C_Tx(uint8_t data)
 {
     /* Write to the SSP data buffer */
     SSPBUFbits.SSPBUF = data;

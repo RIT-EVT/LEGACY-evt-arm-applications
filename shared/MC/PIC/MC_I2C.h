@@ -22,6 +22,7 @@
 /* Set of possible values to use to set the baud of the I2C bus */
 typedef enum MC_I2C_BAUD_E
 {
+    MC_I2C_31KHZ,
     MC_I2C_50KHZ,
     MC_I2C_100KHZ,
     MC_I2C_400KHZ,
@@ -170,7 +171,7 @@ void MC_I2C_NACK();
  *  +   MC_I2C_TxRdy returned false
  *  +   MC_I2C_TxEnable was not called
  */
-int MC_I2C_Tx(uint8_t);
+int8_t MC_I2C_Tx(uint8_t);
 
 /* Reads the most recently received byte from an I2C Rx.
  *
