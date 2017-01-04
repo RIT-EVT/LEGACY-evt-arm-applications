@@ -6,17 +6,26 @@
 #include "MC_I2C.h"
 
 /* =============================================================================
- * Public Enumerated type definitions
+ * Private Module constant definitions
  * =============================================================================
  */
+#define SSPM_I2C_7BIT_SLAVE     (0x06)
+#define SSPM_I2C_MASTER         (0x08)
+
+/* Section 21.4.7 of the PIC data-sheet discusses I2C baud rates and provides
+ * tables to help determine the proper register values required to obtain a 
+ * specific baud rate.
+ */
+#define BAUD_REGISTER_31KHZ    (0x13)
 
 /* ===========================================================================================================================
  * Private module variables
  * ===========================================================================================================================
  */
-bool I2CTransmit;
+
 uint8_t I2CBaudRegisterVal;
-uint8_t I2CSlaveAddress;
+int8_t I2CSlaveAddress;
+bool I2CIsMaster;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -29,7 +38,7 @@ uint8_t I2CSlaveAddress;
  */
 
 /* Initializes the MSSP for I2C communications. */
-int MC_I2C_Init()
+void MC_I2C_Init()
 {
     /*Set the direction of the SDA pin*/
     TRISC3 = 1;
@@ -53,136 +62,247 @@ int MC_I2C_Init()
     SSPSTATbits.CKE = 0;
 
     /*Default to 7-bit address slave mode*/
-    SSPCON1bits.SSPM = 0x6;
+    SSPCON1bits.SSPM = SSPM_I2C_MASTER;
 
-    /*Assumes an FOSC of 8MHz
-     *Should *hopefully* produce data frequency of 100KHz*/
-    I2CBaudRegisterVal = 0x13;
+    /*Load an initial value for the baud register*/
+    I2CBaudRegisterVal = BAUD_REGISTER_31KHZ;
 
-    /*Initial slave address*/
-    I2CSlaveAddress = 0x1C;
-
+    /*Initially there is no slave address*/
+    I2CSlaveAddress = -1;
+    
+    I2CIsMaster = false;
+    
     /*Enable the MSSP and configure the SDA and SDL pins*/
     SSPCON1bits.SSPEN = 1;
 }
 
-/* The MSSP cannot generate arbitrary baud rates and so the baud gets
- * rounded down to the next highest baud.*/
-int MC_I2C_SetBaud(uint16_t baud)
+MC_I2C_BAUD_E MC_I2C_SetBaud(MC_I2C_BAUD_E baud)
 {
-    /*TODO: Figure out what clock we're using and perform the calculations
-     *      required to convert our desired baud rate into an appropriate
-     *      value for the SSPADD register.
-     */
-    return 0;
+    /*TODO: Get this puppy working as advertised. */
+    
+    I2CBaudRegisterVal = BAUD_REGISTER_31KHZ;
+
+    return MC_I2C_100KHZ;
+}
+
+MC_I2C_BAUD_E MC_I2C_GetBaud()
+{
+    /*The baud rate we're interested in*/
+    uint8_t baud;
+    
+    /*If we're in the middle of a transfer, give the current baud rate*/
+    if (I2CIsMaster)
+    {
+        baud = SSPADD;
+    }
+    
+    /*Otherwise provide the baud rate for the next transfer*/
+    else
+    {
+        baud = I2CBaudRegisterVal;
+    }
+    
+    /*Get the correct enum based on the baud rate*/
+    switch (baud)
+    {
+        case BAUD_REGISTER_31KHZ:
+            return MC_I2C_31KHZ;
+        
+        /*The baud value was either invalid or unsupported*/
+        default:
+            return MC_I2C_BAUD_ERROR;
+    }
+}
+
+void MC_I2C_SetSlaveAddr(int8_t addr)
+{
+    if (addr <= 0)
+    {
+        /*The address was not valid, so there will be no slave mode*/
+        I2CSlaveAddress = -1;
+    }
+    
+    else
+    {
+        /*Set the slave address to the provided 7-bit address*/
+        I2CSlaveAddress = addr;
+        
+        /*If we are not in the middle of the transmit*/
+        if (!I2CIsMaster)
+        {
+            /*Change our address immediately*/
+            SSPADD = addr;
+            /*Switch to slave mode if we weren't already there*/
+            SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+        }
+    }
+}
+
+int8_t MC_I2C_GetSlaveAddr()
+{
+    return I2CSlaveAddress;
 }
 
 /* Sets the MSSP to master transmit mode and generates a START bit. 
  * Requires that the P bit in the SSPSTAT register is set, indicating
  * the last thing sent on the bus was a STOP bit.*/
-int MC_I2C_START()
+void MC_I2C_START()
 {
-    /*Make sure that last thing on the lines was a STOP */
-    if (SSPSTATbits.P != 1)
-    {
-        /* Return an error code here to indicate that
-         * We cannot START because the lines are not
-         * inactive*/
-        return -1;
-    }
-
     /*Load the baud rate for the next transfer*/
     SSPADD = I2CBaudRegisterVal; /* this may need to be a line later*/
     
     /*MSSP Mode select as master*/
     /*clock = FOSC/(4 * (SSPADD + 1))*/
-    SSPCON1bits.SSPM = 0x8;
+    SSPCON1bits.SSPM = SSPM_I2C_MASTER;
+
     /*Send the START bit*/
     SSPCON2bits.SEN = 1;
-    return 0;
+ 
+    /*Since we're sending out the START, we are the master*/
+    I2CIsMaster = true;
+    
+    while (SSPCON2bits.SEN) 
+    {
+        ; /* Wait for the START condition to finish. */
+    }
 }
 
-int MC_I2C_reSTART()
+void MC_I2C_reSTART()
 {
-    if (SSPCON1bits.SSPM != 0x8)
-    {
-        /* The SSP is not currently in master mode, does not control
-         * the bus and thus cannot legally generate a repeated START
-         * condition.
-         */
-        return -1;
-    }
     /*Set the condition for a repeated start*/
     SSPCON2bits.RSEN = 1;
-    return 0;
+    while (SSPCON2bits.RSEN)
+    {
+        ; /* Wait for repeated START condition to finish. */
+    }
 }
 
-int MC_I2C_STOP()
+void MC_I2C_STOP()
 {
-    if (SSPCON1bits.SSPM != 0x8)
-    {
-        /* The SSP is not currently in mater mode, does not control
-         * the bus and thus cannot legally generate a STOP condition.
-         */
-        return -1;
-    }
     /* Generate STOP condition */
     SSPCON2bits.PEN = 1;
-    /* Restore SSPADD to the slave address */
-    SSPADD = I2CSlaveAddress;
-    /* Return to 7-bit slave mode */
-    SSPCON1bits.SSPM = 0x6;
-    return 0;
+    while (SSPCON2bits.PEN)
+    {
+        ; /* Wait for STOP condition to finish */
+    }
+    
+    /* If the I2C module has been supplied with a valid slave address,
+     * then switch to slave mode so that the module can receive incoming
+     * requests. Otherwise, stay in master mode as an inactive master.
+     */
+    if (I2CSlaveAddress > 0) 
+    {
+        /* Restore SSPADD to the slave address */
+        SSPADD = I2CSlaveAddress;
+        /* Return to 7-bit slave mode */
+        SSPCON1bits.SSPM = SSPM_I2C_7BIT_SLAVE;
+    }
+    
+    /*We are no longer the master*/
+    I2CIsMaster = false;
 }
 
-int MC_I2C_ACK()
+void MC_I2C_ACK()
 {
-    /*TODO: Add checks to ensure that a receive has completed and that the
-     *      Buffer Full (BF) flag in SSPSTAT is clear indicating that the 
-     *      results of the receive have been read.
-     */
-
     /*Set the MSSP to send an ACK*/
     SSPCON2bits.ACKDT = 0;
 
     /*Send the ACK bit*/
     SSPCON2bits.ACKEN = 1;
+    while (SSPCON2bits.ACKEN)
+    {
+        ; /* Wait for the ACK to finish */
+    }
 }
 
-int MC_I2C_NACK()
+void MC_I2C_NACK()
 {
-    /*TODO: Add checks to ensure that a receive has completed and that the
-     *      Buffer Full (BF) flag in SSPSTAT is clear indicating that the 
-     *      results of the receive have been read.
-     */
-    
     /*Set the MSSP to send a NACK*/
     SSPCON2bits.ACKDT = 1;
 
     /*Send the NACK bit*/
     SSPCON2bits.ACKEN = 1;
-}
-
-int MC_I2C_Tx(uint8_t data)
-{
-    /* Check that we are transmitting and the buffer is not full */
-    if (I2CTransmit && !SSPSTATbits.BF)
+    while (SSPCON2bits.ACKEN) 
     {
-        SSPBUFbits.SSPBUF = data;
-        return 0;
-    } else
-    {
-        /* The buffer was full or the PIC wasn't set to perform a transmit. */
-        return -1;
+        ; /* Wait for the NACK to finish. */
     }
 }
 
-int MC_I2C_Rx(uint8_t *data)
+int8_t MC_I2C_Tx(uint8_t data)
 {
-    /* TODO: Check to make sure RCEN is set in SSPCON2, the PIC is not doing
-     *       a transmit, and the BF flag in SSPSTAT is set.
-     */
+    /* Write to the SSP data buffer */
+    SSPBUFbits.SSPBUF = data;
 
-    *data = SSPBUFbits.SSPBUF;
+    /* Check to see if a write collision occurred. */
+    if (SSPCON1bits.WCOL)
+    {
+        return -1;
+    }
+
     return 0;
+}
+
+uint8_t MC_I2C_Rx()
+{
+    /* Read from the SSP data buffer */
+    return SSPBUFbits.SSPBUF;
+}
+
+bool MC_I2C_TxRdy()
+{
+    /* Check that the SSP data buffer is empty */
+    return (bool) !(SSPSTATbits.BF);
+}
+
+bool MC_I2C_RxRdy()
+{
+    /* Check that the SSP data buffer is full */
+    return (bool) SSPSTATbits.BF;
+}
+
+bool MC_I2C_TxComplete()
+{
+    /* See if we're in master mode */
+    if (SSPCON1bits.SSPM == SSPM_I2C_MASTER)
+    {
+        /* If we're in master mode we just need to check the BF flag. */
+        return (bool) !(SSPSTATbits.BF);
+    }
+
+    /* Currently only master mode is supported. */
+
+    else
+    {
+        /* This mode is invalid or not supported. */
+        return false;
+    }
+}
+
+bool MC_I2C_ACKReceived()
+{
+    return (bool) !(SSPCON2bits.ACKSTAT);
+}
+
+void MC_I2C_BeginRx()
+{
+    /* Initiates the reception of a single byte */
+    SSPCON2bits.RCEN = 1;
+}
+
+bool MC_I2C_IsIdle()
+{
+    /* Checks that the I2C module is not in the process of
+     *  +   an ACK/NACK
+     *  +   a receive
+     *  +   a STOP condition
+     *  +   a repeated START condition
+     *  +   a START condition
+     *  +   a transmit
+     */
+    return (bool) !((SSPCON2 & 0x1F) || (SSPSTATbits.R_W));
+}
+
+bool MC_I2C_IsMaster()
+{
+    return I2CIsMaster;
 }

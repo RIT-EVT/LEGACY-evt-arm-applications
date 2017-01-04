@@ -33,7 +33,7 @@
           <itemPath>Sources/App/app.h</itemPath>
         </logicalFolder>
         <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/Dev.h</itemPath>
+          <itemPath>Sources/Dev/dev.h</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.h</itemPath>
@@ -126,7 +126,7 @@
           <itemPath>Sources/App/app.c</itemPath>
         </logicalFolder>
         <logicalFolder name="f2" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/Dev.c</itemPath>
+          <itemPath>Sources/Dev/dev.c</itemPath>
         </logicalFolder>
         <logicalFolder name="f3" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.c</itemPath>
@@ -157,7 +157,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
