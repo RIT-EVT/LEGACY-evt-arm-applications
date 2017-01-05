@@ -29,10 +29,10 @@ typedef enum MC_UART_INTERRUPT_STATUS_E
 
 typedef enum MC_UART_DATA_STATUS_E
 {
-    MC_UART_OVERRUN_ERROR  = -2,
-    MC_UART_FRAME_ERROR    = -1,
     MC_UART_NO_DATA        =  0,
     MC_UART_DATA_READY     =  1,
+    MC_UART_OVERRUN_ERROR  =  2,
+    MC_UART_FRAME_ERROR    =  3,
 } MC_UART_DATA_STATUS_E;
 
 /* ========================================================================
