@@ -27,6 +27,14 @@ typedef enum MC_UART_INTERRUPT_STATUS_E
     MC_UART_INTERRUPT_ENABLED      = 1,
 } MC_UART_INTERRUPT_STATUS_E;
 
+typedef enum MC_UART_DATA_STATUS_E
+{
+    MC_UART_OVERRUN_ERROR  = -2,
+    MC_UART_FRAME_ERROR    = -1,
+    MC_UART_NO_DATA        =  0,
+    MC_UART_DATA_READY     =  1,
+}
+
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
@@ -84,12 +92,10 @@ uint8_t MC_UART_readData(MC_UART_CHANNEL_E channel);
  *  - channel: The UART channel to check the flag for.
  * 
  * Returns:
- *  - An integer representing the state of the most recently received
- *    transmission. A '1' means a byte is ready to be read, a '0' means there
- *    as not been another transmission, and a negative number signifies an
- *    error in the transmission.
+ *  - An enum containing values for status of data in the received data buffer
+ *    and errors in the transmission.
  */
-int8_t MC_UART_dataReady(MC_UART_CHANNEL_E channel);
+MC_UART_DATA_STATUS_E MC_UART_dataReady(MC_UART_CHANNEL_E channel);
 
 /* Checks the UART channel's hardware register to determine if the channel is
  * busy transmitting or is idle.

@@ -152,7 +152,7 @@ uint8_t MC_UART_readData(MC_UART_CHANNEL_E channel)
 /* Checks the UART registers to determine if a byte of data has been
  * received.
 */
-int8_t MC_UART_dataReady(MC_UART_CHANNEL_E channel)
+MC_UART_DATA_STATUS_E MC_UART_dataReady(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
@@ -163,20 +163,20 @@ int8_t MC_UART_dataReady(MC_UART_CHANNEL_E channel)
                 if (RCSTA1bits.FERR)
                 {
                     /* Frame Error */
-                    return -1;
+                    return MC_UART_FRAME_ERROR;
                 }
                 if (RCSTA1bits.OERR)
                 {
                     /* Overrun Error */
-                    return -2;
+                    return MC_UART_OVERRUN_ERROR;
                 }
                 /* Data is Ready */
-                return 1;
+                return MC_UART_DATA_READY;
             }
             else
             {
                 /* There is no Ready Data. */
-                return 0;
+                return MC_UART_NO_DATA;
             }
             break;
         }
@@ -187,27 +187,26 @@ int8_t MC_UART_dataReady(MC_UART_CHANNEL_E channel)
                 if (RCSTA2bits.FERR)
                 {
                     /* Frame Error */
-                    return -1;
+                    return MC_UART_FRAME_ERROR;
                 }
                 if (RCSTA2bits.OERR)
                 {
                     /* Overrun Error */
-                    return -2;
+                    return MC_UART_OVERRUN_ERROR;
                 }
                 /* Data is Ready */
-                return 1;            
+                return MC_UART_DATA_READY;            
             }
             else
             {
                 /* There is no Ready Data */
-                return 0;
+                return MC_UART_NO_DATA;
             }
             break;
         }
         default:
         {
             /* Invalid channel. */
-            return -3;
         }
     }
 }
