@@ -482,14 +482,14 @@ void MC_UART_test()
 
     while (!MC_UART_getTransmitInterrupt(MC_UART_CHANNEL1))
     {
-        MC_UART_setTransmitInterrupt(MC_UART_CHANNEL1);
+        MC_UART_setTransmitInterrupt(MC_UART_CHANNEL1, MC_UART_INTERRUPT_ENABLED);
     }
 
     PORTAbits.RA3 = 1; /* TX Interrupt Checkpoint. */
 
     while (!MC_UART_getReceiveInterrupt(MC_UART_CHANNEL1))
     {
-        MC_UART_setReceiveInterrupt(MC_UART_CHANNEL1);
+        MC_UART_setReceiveInterrupt(MC_UART_CHANNEL1, MC_UART_INTERRUPT_ENABLED);
     }
 
     PORTAbits.RA1 = 0; /* RX Interrupt Checkpoint. */
