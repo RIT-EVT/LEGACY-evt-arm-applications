@@ -291,18 +291,18 @@ bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel)
 /* Enables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
  */
-void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel)
+void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status)
 {
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            PIE1bits.TX1IE = 1;
+            PIE1bits.TX1IE = status;
             break;
         }
         case MC_UART_CHANNEL2:
         {
-            PIE3bits.TX2IE = 1;
+            PIE3bits.TX2IE = status;
             break;
         }
         default:
@@ -315,7 +315,7 @@ void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel)
 /* Checks if the interrupt trigger for a transmission on a given UART channel
  * is set.
  */
-bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
+MC_UART_INTERRUPT_STATUS_E MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
@@ -339,18 +339,18 @@ bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel)
 /* Enables/disabled the receive trigger when a byte is received on the UART
  * channel specified.
  */
-void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel)
+void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status)
 {
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            PIE1bits.RC1IE = 1;
+            PIE1bits.RC1IE = status;
             break;
         }
         case MC_UART_CHANNEL2:
         {
-            PIE3bits.RC2IE = 1;
+            PIE3bits.RC2IE = status;
             break;
         }
         default:
@@ -363,7 +363,7 @@ void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel)
 /* Checks if the interrupt trigger for a received byte on a UART channel is
  * set.
  */
-bool MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel)
+MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel)
 {
     switch (channel)
     {
@@ -434,6 +434,80 @@ uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel)
 
     /* See the Baud Rate Formula in Table 22-2. */
     baud = FREQUENCY / (16 * (spbrg + 1));
-    
+
     return baud;
+}
+
+/* Quick and dirty test for the functionality of the functions in this
+ * module.
+ */
+void MC_UART_test()
+{
+    TRISA = 0x00; /* Set Port A pins to outputs. */
+    PORTA = 0x00; /* Set all outputs to logic low. */
+
+    MC_UART_initUART(MC_UART_CHANNEL1);
+    
+
+    PORTAbits.RA0 = 1; /* Init Checkpoint. */
+
+    bool send_flag = false;
+    
+
+    while (send_flag == false)
+    {
+        MC_UART_writeData(MC_UART_CHANNEL1, '*');
+        while (MC_UART_channelBusy(MC_UART_CHANNEL1))
+        {
+            send_flag = false;
+        }
+        send_flag = true;
+    }
+
+    PORTAbits.RA1 = 1; /* Write Data Checkpoint. */
+
+    bool rx_flag = false;
+
+    while (rx_flag == false)
+    {
+        if (MC_UART_dataReady(MC_UART_CHANNEL1))
+        {
+            uint8_t data = MC_UART_readData(MC_UART_CHANNEL1);
+            if (data == '*')
+            {
+                PORTAbits.RA2 = 1; /* Read Data Checkpoint. */
+            }
+            rx_flag = true;
+        }
+    }
+
+    while (!MC_UART_getTransmitInterrupt(MC_UART_CHANNEL1))
+    {
+        MC_UART_setTransmitInterrupt(MC_UART_CHANNEL1);
+    }
+
+    PORTAbits.RA3 = 1; /* TX Interrupt Checkpoint. */
+
+    while (!MC_UART_getReceiveInterrupt(MC_UART_CHANNEL1))
+    {
+        MC_UART_setReceiveInterrupt(MC_UART_CHANNEL1);
+    }
+
+    PORTAbits.RA1 = 0; /* RX Interrupt Checkpoint. */
+
+    TRISC = 0x00; /* Set Port C bits to output. */
+    PORTC = 0x00; /* Port C to logic low. */
+
+    uint16_t test_baud1 = MC_UART_getBaudRate(MC_UART_CHANNEL1);
+    uint8_t test_spbrg1 = CALC_SPBRG(test_baud1, FREQUENCY);
+    PORTC = test_spbrg1; /* Should be 0b00110011 */
+
+    MC_UART_writeData(MC_UART_CHANNEL1, test_spbrg1);
+
+    MC_UART_setBaudRate(MC_UART_CHANNEL1, 2*UART_BAUDRATE);
+
+    uint16_t test_baud2 = MC_UART_getBaudRate(MC_UART_CHANNEL1);
+    uint8_t test_spbrg2 = CALC_SPBRG(test_baud2, FREQUENCY);
+    PORTC = test_spbrg2; /* Should be 0b00011001 */
+
 }

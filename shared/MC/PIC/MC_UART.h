@@ -21,6 +21,12 @@ typedef enum MC_UART_CHANNEL_E
     MC_UART_NUM_CHANNELS
 } MC_UART_CHANNEL_E;
 
+typedef enum MC_UART_INTERRUPT_STATUS_E
+{
+    MC_UART_INTERRUPT_DISABLED     = 0,
+    MC_UART_INTERRUPT_ENABLED      = 1,
+} MC_UART_INTERRUPT_STATUS_E;
+
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
@@ -115,11 +121,12 @@ bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel);
  *
  * Arguments:
  *  - channel: The UART channel to be configured.
+ *  - status: The setting for the Transmit Interrupt.
  *
  * Preconditions:
  *  - None.
  */
-void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel);
+void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status);
 
 /* Checks if the interrupt trigger for a transmission on a given UART channel
  * is set.
@@ -130,18 +137,19 @@ void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel);
  * Preconditions:
  *  - None.
  */
-bool MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel);
+MC_UART_INTERRUPT_STATUS_E MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel);
 
 /* Enables the interrupt trigger when a byte is received on the UART
  * channel specified.
  *
  * Arguments:
  *  - channel: The UART channel to be configured.
+ *  - status: The setting for the Receive Interrupt.
  *
  * Preconditions:
  *  - None.
  */
-void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel);
+void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status);
 
 /* Checks if the interrupt trigger for a received byte on a UART channel is
  * set.
@@ -174,5 +182,10 @@ void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud);
  *  - None.
  */
 uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel);
+
+/* Quick and dirty test for the functionality of the functions in this
+ * module.
+ */
+void MC_UART_test();
 
 #endif 	/* MC_UART_H */
