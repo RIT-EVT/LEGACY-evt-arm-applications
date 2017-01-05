@@ -22,6 +22,7 @@
             <itemPath>../../shared/MC/PIC/MC_timer.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_I2C.h</itemPath>
             <itemPath>../../shared/MC/PIC/EVT_includes.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_UART.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -114,6 +115,7 @@
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
             <itemPath>../../shared/MC/PIC/MC_timer.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_I2C.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_UART.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
