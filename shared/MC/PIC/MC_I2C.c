@@ -4,6 +4,7 @@
  */
 
 #include "MC_I2C.h"
+#include "MC_processor.h"
 
 /* =============================================================================
  * Private Module constant definitions

@@ -4,6 +4,7 @@
 */
 
 #include "MC_UART.h"
+#include "MC_processor.h"
 
 /* ========================================================================
  * Private Macro Definitions

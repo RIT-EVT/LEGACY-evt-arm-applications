@@ -7,7 +7,6 @@
 #define MC_I2C_H
 
 #include "EVT_std_includes.h"
-#include "MC_processor.h"
 
 /* ===========================================================================================================================
  * Public precompiler definitions
