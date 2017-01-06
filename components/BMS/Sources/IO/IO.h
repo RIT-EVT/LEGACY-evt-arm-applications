@@ -6,7 +6,7 @@
  */
 
 #ifndef IO_H
-#define    IO_H
+#define IO_H
 
 /* Called automatically from taskManager on boot */
 void IO_init();

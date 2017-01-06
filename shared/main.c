@@ -4,7 +4,9 @@
  *
  * Created on September 8, 2016
  */
-#include "config.h"
+
+
+#include "MC_register_defaults.h" /* Derek 12/8/2016: I am not sure if this file needs to be included in main or just in the project for the special pragma functions to work */
 #include "taskManager.h"
 
 void main(void)
