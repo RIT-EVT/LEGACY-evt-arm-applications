@@ -51,7 +51,7 @@ MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin);
  * returns: 0    : Success
  *          !0   : Error     
  */
-uint8_t MC_GPIO_write(MC_PIN_E pin, MC_PIN_STATES_E value);
+int8_t MC_GPIO_write(MC_PIN_E pin, MC_PIN_STATES_E value);
 
 /*
  * MC_GPIO_getOutputValue: Give this function a pin and it returns what the set (written) output of that pin is

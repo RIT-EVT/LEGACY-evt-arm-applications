@@ -22,24 +22,27 @@
 
 typedef enum MC_PIN_DIRECTION_E
 {
-    MC_PIN_OUTPUT   = 0U,
-    MC_PIN_INPUT    = 1U,
-    MC_PIN_NUM_DIRECTIONS
+    MC_PIN_OUTPUT           = 0U,
+    MC_PIN_INPUT            = 1U,
+    MC_PIN_NUM_DIRECTIONS,
+    MC_PIN_DIRECTION_ERROR
 } MC_PIN_DIRECTION_E;
 
 typedef enum MC_PIN_STATES_E
 {
-    MC_PIN_LOW      = 0U,
-    MC_PIN_HIGH     = 1U,
-    MC_PIN_NUM_PIN_STATES
+    MC_PIN_LOW              = 0U,
+    MC_PIN_HIGH             = 1U,
+    MC_PIN_NUM_PIN_STATES,
+    MC_PIN_STATE_ERROR
 } MC_PIN_STATES_E;
 
-typedef enum MC_PIN_ANALOG_SELECT_E
+typedef enum MC_PIN_FUNCTION_SELECT_E
 {
-    MC_PIN_DIGITAL   = 0U,
-    MC_PIN_ANALOG    = 1U,
-    MC_PIN_NUM_ANALOG_SELECT
-} MC_PIN_STATES_E;
+    MC_PIN_DIGITAL          = 0U,
+    MC_PIN_ANALOG           = 1U,
+    MC_PIN_NUM_FUNCTION_SELECT,
+    MC_PIN_FUNCTION_ERROR
+} MC_PIN_FUNCTION_SELECT_E;
 
 typedef enum MC_PIN_E
 {
@@ -73,7 +76,7 @@ typedef enum MC_PIN_E
     MC_PIN_26       = 26,
     MC_PIN_27       = 27,
     MC_PIN_28       = 28,
-    MC_ERROR_PIN,
+    MC_PIN_NUM_PINS = 28, //This needs to be manually set to match the last pin, since valid pins start at 1 not 0
 /* Map the ports to their pins */
     /*Port A*/
     MC_PIN_RA0      = MC_PIN_2,
@@ -191,7 +194,11 @@ typedef enum MC_PIN_E
     /*CTMU */
     MC_PIN_CTED1      = MC_PIN_RB2,
     MC_PIN_CTED2      = MC_PIN_RB3,
-    MC_PIN_CTPLS      = MC_PIN_RB4
+    MC_PIN_CTPLS      = MC_PIN_RB4,
+    /*
+    For returning errors related to pins
+     */
+    MC_PIN_ERROR
     
 } MC_PIN_E;
 
@@ -213,7 +220,7 @@ typedef enum MC_PIN_E
  * returns: 0    : Success
  *          !0   : Error     
  */
-uint8_t MC_pin_setDirection(MC_PIN_E pin, MC_PIN_DIRECTION_E direction);
+int8_t MC_pin_setDirection(MC_PIN_E pin, MC_PIN_DIRECTION_E direction);
 
 /*
  * MC_pin_getDirection: Give this function a pin and it returns the current direction that that pin is set to

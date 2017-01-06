@@ -22,7 +22,7 @@
  * ===========================================================================================================================
 */
 
-uint8_t MC_GPIO_write(MC_PIN_E pin, MC_PIN_STATES_E value)
+int8_t MC_GPIO_write(MC_PIN_E pin, MC_PIN_STATES_E value)
 {
     if (MC_pin_getDirection(pin) != MC_PIN_OUTPUT)
     {
@@ -32,7 +32,7 @@ uint8_t MC_GPIO_write(MC_PIN_E pin, MC_PIN_STATES_E value)
     {
         return -1;
     }
-    else if (pin >= MC_ERROR_PIN)
+    else if (pin >= MC_PIN_NUM_PINS)
     {
         return -1;
     }
@@ -134,11 +134,11 @@ MC_PIN_STATES_E MC_GPIO_getOutputValue(MC_PIN_E pin)
 {
     if (MC_pin_getDirection(pin) != MC_PIN_OUTPUT)
     {
-        return -1;
+        return MC_PIN_STATE_ERROR;
     }
-    else if (pin >= MC_ERROR_PIN)
+    else if (pin >= MC_PIN_NUM_PINS)
     {
-        return -1;
+        return MC_PIN_STATE_ERROR;
     }
     else
     {
@@ -146,9 +146,9 @@ MC_PIN_STATES_E MC_GPIO_getOutputValue(MC_PIN_E pin)
         switch(pin)
         {
             case MC_PIN_NULL:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RE3:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA0:
                 return (MC_PIN_STATES_E)LATAbits.LATA0;
             case MC_PIN_RA1:
@@ -158,11 +158,11 @@ MC_PIN_STATES_E MC_GPIO_getOutputValue(MC_PIN_E pin)
             case MC_PIN_RA3:       
                 return (MC_PIN_STATES_E)LATAbits.LATA3;
             case MC_PIN_6:       
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA5:       
                 return (MC_PIN_STATES_E)LATAbits.LATA5;
             case MC_PIN_8:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA7:      
                 return (MC_PIN_STATES_E)LATAbits.LATA7;
             case MC_PIN_RA6:      
@@ -184,9 +184,9 @@ MC_PIN_STATES_E MC_GPIO_getOutputValue(MC_PIN_E pin)
             case MC_PIN_RC7:      
                 return (MC_PIN_STATES_E)LATCbits.LATC7;
             case MC_PIN_19:      
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_20:      
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RB0:      
                 return (MC_PIN_STATES_E)LATBbits.LATB0;
             case MC_PIN_RB1:      
@@ -204,20 +204,20 @@ MC_PIN_STATES_E MC_GPIO_getOutputValue(MC_PIN_E pin)
             case MC_PIN_RB7:
                 return (MC_PIN_STATES_E)LATBbits.LATB7;
             default:
-                return -1;
+                return MC_PIN_STATE_ERROR;
         }
         
         #else
-        return 0;
+        return MC_PIN_STATE_ERROR;
         #endif    /* _18F25K80 */
     }
 }
 
 MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin)
 {
-    if (pin >= MC_ERROR_PIN)
+    if (pin >= MC_PIN_NUM_PINS)
     {
-        return -1;
+        return MC_PIN_STATE_ERROR;
     }
     else
     {
@@ -225,9 +225,9 @@ MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin)
         switch(pin)
         {
             case MC_PIN_NULL:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RE3:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA0:
                 return (MC_PIN_STATES_E)PORTAbits.RA0;
             case MC_PIN_RA1:
@@ -237,11 +237,11 @@ MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin)
             case MC_PIN_RA3:       
                 return (MC_PIN_STATES_E)PORTAbits.RA3;
             case MC_PIN_6:       
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA5:       
                 return (MC_PIN_STATES_E)PORTAbits.RA5;
             case MC_PIN_8:
-                return -1;
+                return MC_PIN_STATE_ERROR;
             case MC_PIN_RA7:      
                 return (MC_PIN_STATES_E)PORTAbits.RA7;
             case MC_PIN_RA6:      
@@ -263,10 +263,10 @@ MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin)
             case MC_PIN_RC7:      
                 return (MC_PIN_STATES_E)PORTCbits.RC7;
             case MC_PIN_19:      
-                return -1;
-            case MC_PIN_20:      
-                return -1;
-            case MC_PIN_RB0:      
+                return MC_PIN_STATE_ERROR;
+            case MC_PIN_20:
+                return MC_PIN_STATE_ERROR;
+            case MC_PIN_RB0:
                 return (MC_PIN_STATES_E)PORTBbits.RB0;
             case MC_PIN_RB1:      
                 return (MC_PIN_STATES_E)PORTBbits.RB1;
@@ -283,11 +283,11 @@ MC_PIN_STATES_E MC_GPIO_read(MC_PIN_E pin)
             case MC_PIN_RB7:
                 return (MC_PIN_STATES_E)PORTBbits.RB7;
             default:
-                return -1;
+                return MC_PIN_STATE_ERROR;
         }
         
         #else
-        return 0;
+        return MC_PIN_STATE_ERROR;
         #endif    /* _18F25K80 */
     }
 }

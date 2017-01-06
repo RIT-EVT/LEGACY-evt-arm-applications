@@ -21,9 +21,9 @@
  *  Module function definitions
  * ===========================================================================================================================
 */
-uint8_t MC_pin_setDirection(MC_PIN_E pin, MC_PIN_DIRECTION_E direction)
+int8_t MC_pin_setDirection(MC_PIN_E pin, MC_PIN_DIRECTION_E direction)
 {
-    if (pin >= MC_ERROR_PIN)
+    if (pin >= MC_PIN_NUM_PINS)
     {
         return -1;
     }
@@ -135,9 +135,9 @@ uint8_t MC_pin_setDirection(MC_PIN_E pin, MC_PIN_DIRECTION_E direction)
 
 MC_PIN_DIRECTION_E MC_pin_getDirection(MC_PIN_E pin)
 {
-    if (pin >= MC_ERROR_PIN)
+    if (pin >= MC_PIN_NUM_PINS)
     {
-        return -1;
+        return MC_PIN_DIRECTION_ERROR;
     }
     else
     {
@@ -145,9 +145,9 @@ MC_PIN_DIRECTION_E MC_pin_getDirection(MC_PIN_E pin)
         switch(pin)
         {
             case MC_PIN_NULL:
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_RE3:
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_RA0:
                 return (MC_PIN_DIRECTION_E)TRISA0;     
             case MC_PIN_RA1:
@@ -157,11 +157,11 @@ MC_PIN_DIRECTION_E MC_pin_getDirection(MC_PIN_E pin)
             case MC_PIN_RA3:       
                 return (MC_PIN_DIRECTION_E)TRISA3;
             case MC_PIN_6:       
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_RA5:       
                 return (MC_PIN_DIRECTION_E)TRISA5;
             case MC_PIN_8:
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_RA7:      
                 return (MC_PIN_DIRECTION_E)TRISA7;
             case MC_PIN_RA6:      
@@ -183,9 +183,9 @@ MC_PIN_DIRECTION_E MC_pin_getDirection(MC_PIN_E pin)
             case MC_PIN_RC7:      
                 return (MC_PIN_DIRECTION_E)TRISC7;
             case MC_PIN_19:      
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_20:      
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
             case MC_PIN_RB0:      
                 return (MC_PIN_DIRECTION_E)TRISB0;
             case MC_PIN_RB1:      
@@ -203,10 +203,10 @@ MC_PIN_DIRECTION_E MC_pin_getDirection(MC_PIN_E pin)
             case MC_PIN_RB7:
                 return (MC_PIN_DIRECTION_E)TRISB7;
             default:
-                return -1;
+                return MC_PIN_DIRECTION_ERROR;
         }
         #else
-        return 0;
+        return MC_PIN_DIRECTION_ERROR;
         #endif    /* _18F25K80 */
     }
 }
