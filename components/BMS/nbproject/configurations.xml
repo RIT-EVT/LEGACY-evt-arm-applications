@@ -5,11 +5,11 @@
                    displayName="Header Files"
                    projectFiles="true">
       <logicalFolder name="shared" displayName="shared" projectFiles="true">
-        <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>../../shared/App/app_network.h</itemPath>
-          <itemPath>../../shared/App/app_network_stateMachine.h</itemPath>
+        <logicalFolder name="app" displayName="app" projectFiles="true">
+          <itemPath>../../shared/app/app_network.h</itemPath>
+          <itemPath>../../shared/app/app_network_stateMachine.h</itemPath>
         </logicalFolder>
-        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
+        <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
         <logicalFolder name="interruptHandler"
                        displayName="interruptHandler"
@@ -36,11 +36,11 @@
         <itemPath>../../shared/EVT_std_includes.h</itemPath>
       </logicalFolder>
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
-        <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>Sources/App/app.h</itemPath>
+        <logicalFolder name="app" displayName="app" projectFiles="true">
+          <itemPath>Sources/app/app.h</itemPath>
         </logicalFolder>
-        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.h</itemPath>
+        <logicalFolder name="dev" displayName="dev" projectFiles="true">
+          <itemPath>Sources/dev/dev.h</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.h</itemPath>
@@ -112,11 +112,11 @@
                    displayName="Source Files"
                    projectFiles="true">
       <logicalFolder name="shared" displayName="shared" projectFiles="true">
-        <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>../../shared/App/app_network.c</itemPath>
-          <itemPath>../../shared/App/app_network_stateMachine.c</itemPath>
+        <logicalFolder name="app" displayName="app" projectFiles="true">
+          <itemPath>../../shared/app/app_network.c</itemPath>
+          <itemPath>../../shared/app/app_network_stateMachine.c</itemPath>
         </logicalFolder>
-        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
+        <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
         <logicalFolder name="interruptHandler"
                        displayName="interruptHandler"
@@ -142,11 +142,11 @@
         <itemPath>../../shared/main.c</itemPath>
       </logicalFolder>
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
-        <logicalFolder name="App" displayName="App" projectFiles="true">
-          <itemPath>Sources/App/app.c</itemPath>
+        <logicalFolder name="app" displayName="app" projectFiles="true">
+          <itemPath>Sources/app/app.c</itemPath>
         </logicalFolder>
-        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.c</itemPath>
+        <logicalFolder name="dev" displayName="dev" projectFiles="true">
+          <itemPath>Sources/dev/dev.c</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.c</itemPath>
@@ -223,7 +223,7 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
@@ -711,7 +711,7 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
@@ -1152,7 +1152,7 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\App;..\..\shared\Dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>

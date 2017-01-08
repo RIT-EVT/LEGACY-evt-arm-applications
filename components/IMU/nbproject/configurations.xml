@@ -33,11 +33,11 @@
         <itemPath>../../shared/EVT_std_includes.h</itemPath>
       </logicalFolder>
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
-        <logicalFolder name="APP" displayName="APP" projectFiles="true">
-          <itemPath>Sources/App/app.h</itemPath>
+        <logicalFolder name="app" displayName="app" projectFiles="true">
+          <itemPath>Sources/app/app.h</itemPath>
         </logicalFolder>
-        <logicalFolder name="Dev" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.h</itemPath>
+        <logicalFolder name="dev" displayName="dev" projectFiles="true">
+          <itemPath>Sources/dev/dev.h</itemPath>
         </logicalFolder>
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.h</itemPath>
@@ -133,11 +133,11 @@
         <itemPath>../../shared/main.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f5" displayName="Sources" projectFiles="true">
-        <logicalFolder name="f1" displayName="App" projectFiles="true">
-          <itemPath>Sources/App/app.c</itemPath>
+        <logicalFolder name="f1" displayName="f1" projectFiles="true">
+          <itemPath>Sources/app/app.c</itemPath>
         </logicalFolder>
-        <logicalFolder name="f2" displayName="Dev" projectFiles="true">
-          <itemPath>Sources/Dev/dev.c</itemPath>
+        <logicalFolder name="f2" displayName="f2" projectFiles="true">
+          <itemPath>Sources/dev/dev.c</itemPath>
         </logicalFolder>
         <logicalFolder name="f3" displayName="IO" projectFiles="true">
           <itemPath>Sources/IO/IO.c</itemPath>
@@ -199,7 +199,7 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/App;Sources/Dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
@@ -673,7 +673,7 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/App;Sources/Dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
@@ -1147,7 +1147,7 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/App;Sources/Dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
