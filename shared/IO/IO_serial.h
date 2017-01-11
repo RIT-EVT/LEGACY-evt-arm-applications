@@ -7,6 +7,27 @@
 #define IO_SERIAL_H
 
 /* ========================================================================
+ * Public Enumerated Types Definitions
+ * ========================================================================
+*/
+
+typedef enum IO_SERIAL_PORT_E
+{
+    IO_SERIAL_PORT1,
+    IO_SERIAL_PORT2,
+    IO_SERIAL_NUM_PORTS
+} IO_SERIAL_PORT_E;
+
+typedef IO_SERIAL_BAUD_E
+{
+    IO_SERIAL_BAUD_9600,
+    IO_SERIAL_BAUD_19200,
+    IO_SERIAL_BAUD_38400,
+    IO_SERIAL_BAUD_57600,
+    IO_SERIAL_BAUD_115200
+} IO_SERIAL_BAUD_E;
+
+/* ========================================================================
  * Public Function Declarations
  * ========================================================================
 */
