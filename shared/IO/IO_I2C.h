@@ -42,10 +42,21 @@ typedef struct IO_I2C_TRB_S
 typedef struct IO_I2C_TX_QUEUE_S
 {
     IO_I2C_TRB	TRBList[I2C_MAX_QSIZE]
-	uint8_t		TxQFull
-	uint8_t		TxQEmpty
+	uint8_t		numInQueue;
+	uint8_t		frontPos;
+	uint8_t		backPos;
 	
 } IO_I2C_TX_QUEUE_S;
+
+/* Possible return status messages for FIFO queue operations */
+typedef enum IO_I2C_QUEUE_STATUS_E
+{
+	IO_I2C_QUEUE_OP_SUCCESS = 0;
+	IO_I2C_QUEUE_FULL = 1;
+	IO_I2C_QUEUE_EMPTY = 2;
+	
+} IO_I2C_QUEUE_STATUS_E;
+
 
 /*Function Prototypes*/
 

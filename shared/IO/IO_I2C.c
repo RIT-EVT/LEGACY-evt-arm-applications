@@ -68,7 +68,7 @@ void IO_I2C_processState()
 			
 		case IO_I2C_IDLE:
 			/* If a TRB has not been created then remain at idle state */
-			if (!TxQueue.TxQEmpty)
+			if (TxQueue.numInQueue != 0)
 			{
 				nextState = IO_I2C_DEQUEUE_TRB;
 				stateChanged = true;
@@ -234,30 +234,47 @@ void IO_I2C_exitState()
 	}	
 }
 
-/* TODO: IMPLEMENT CIRCULAR FIFO QUEUE FOR TRB'S */
 
 /* Inserts 1 new Transaction Request Block to the end of the queue */
-void IO_I2C_enqueueTRB(IO_I2C_TRB_S newTransaction)
+IO_I2C_QUEUE_STATUS_E IO_I2C_enqueueTRB(IO_I2C_TRB_S newTransaction)
 {
+	/* Can't enqueue into a full queue */
+	if (TxQueue.numInQueue == I2C_MAX_QSIZE)
+	{
+		return IO_I2C_QUEUE_FULL;
+	}
+	/* Enqueue the transaction block and increment the front position */
+	TxQueue.TRBList[TxQueue.frontPos] = newTransaction;
+	TxQueue.frontPos++;
+	TxQueue.numInQueue++;
 	
+	if (TxQueue.frontPos == I2C_MAX_QSIZE)
+	{
+		TxQueue.frontPos = 0;
+	}
+	
+	return IO_I2C_QUEUE_OP_SUCCESS;
 }
 
 
-/* Dequeues 1 Transaction Request Block from the queue and re-aligns the queue */
-void IO_I2C_dequeueTRB()
+/* Dequeue 1 Transaction Request Block from the front of the queue */
+IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB()
 {
+	/* Can't dequeue from an empty queue */
+	if (TxQueue.numInQueue == 0)
+	{
+		return IO_I2C_QUEUE_EMPTY;
+	}
+	/*Dequeue the next transaction block and decrement the exit position */
+	currentTRB = TxQueue.TRBList[TxQueue.backPos];
+	TxQueue.backPos++;
+	TxQueue.numInQueue--;
 	
-}
-
-/* Check to see if transmission queue is at capacity */
-bool IO_I2C_TxQFull()
-{
+	if (TxQueue.backPos == I2C_MAX_QSIZE)
+	{
+		TxQueue.backPos = 0;
+	}
 	
-}
-
-/* Check to see if transmission queue is empty */
-bool IO_I2X_TxQEmpty()
-{
-	
+	return IO_I2C_QUEUE_OP_SUCCESS;
 }
 
