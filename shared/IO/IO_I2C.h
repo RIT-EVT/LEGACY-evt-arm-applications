@@ -64,7 +64,7 @@ void IO_I2C_Init();
 void IO_I2C_stateMachine();
 void IO_I2C_processState();
 void IO_I2C_exitState();
-void IO_I2C_dequeueTRB();
-void IO_I2C_enqueueTRB(IO_I2C_TRB_S)
+IO_I2C_QUEUE_STATUS_E IO_I2C_enqueueTRB(IO_I2C_TRB_S);
+IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB();
 
 #endif
