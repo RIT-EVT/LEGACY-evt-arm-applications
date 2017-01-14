@@ -9,6 +9,8 @@
 #include<xc.h>
 #include<stdint>
 
+/* An arbitrary queue size limit, totally open for change */
+#define I2C_MAX_QSIZE	20
 
 /* Possible states during an I2C transaction, as per SM diagrams */
 typedef enum IO_I2C_STATE_E 
@@ -23,12 +25,14 @@ typedef enum IO_I2C_STATE_E
 } IO_I2C_STATE_E;
 
 /* Transaction Request Block: Packages the data for a single I2C transaction */
+/* TODO: Determine if there needs to be a limited size buffer for each transaction,
+         and if so, how large to keep it */
 typedef struct IO_I2C_TRB_S
 {
-	uint16_t address;
-	uint8_t	WriteReq
+	uint8_t address;
+	uint8_t	requestRW;	/* Read/write request: 1 = Read, 0 = Write */
 	uint8_t	length;
-	uint8_t *pbuffer;
+	uint8_t buffer[];
 	
 } IO_I2C_TRB_S;
 
@@ -37,7 +41,7 @@ typedef struct IO_I2C_TRB_S
          and if so, how large to keep it */
 typedef struct IO_I2C_TX_QUEUE_S
 {
-    IO_I2C_TRB	*pTRB_list[]
+    IO_I2C_TRB	TRBList[I2C_MAX_QSIZE]
 	uint8_t		TxQFull
 	uint8_t		TxQEmpty
 	
@@ -49,5 +53,7 @@ void IO_I2C_Init();
 void IO_I2C_stateMachine();
 void IO_I2C_processState();
 void IO_I2C_exitState();
+void IO_I2C_dequeueTRB();
+void IO_I2C_enqueueTRB(IO_I2C_TRB_S)
 
 #endif
