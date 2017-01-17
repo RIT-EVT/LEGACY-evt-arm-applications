@@ -57,6 +57,16 @@ typedef enum mc_uart_baud_E
     MC_UART_BAUD_115200    = 5
 } mc_uart_baud_E;
 
+typedef enum MC_UART_BAUD_E
+{
+    MC_UART_BAUD_DEFAULT   = 0,
+    MC_UART_BAUD_9600      = 1,
+    MC_UART_BAUD_19200     = 2,
+    MC_UART_BAUD_38400     = 3,
+    MC_UART_BAUD_57600     = 4,
+    MC_UART_BAUD_115200    = 5
+} MC_UART_BAUD_E;
+
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================

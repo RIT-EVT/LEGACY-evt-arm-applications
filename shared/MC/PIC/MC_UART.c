@@ -51,6 +51,15 @@ mc_uart_baud_E uart_baud_channel1 = MC_UART_BAUD_9600;
 mc_uart_baud_E uart_baud_channel2 = MC_UART_BAUD_9600;
 
 /* ========================================================================
+ * Private Module Variables
+ * ========================================================================
+*/
+/* Tracks the assigned baud rate as it can be difficult to determine
+ * the approximate baud rate when the microcontroller clock can vary. */
+MC_UART_BAUD_E baud_channel1 = MC_UART_BAUD_DEFAULT;
+MC_UART_BAUD_E baud_channel2 = MC_UART_BAUD_DEFAULT;
+
+/* ========================================================================
  * Module Function Definitions
  * ========================================================================
 */
