@@ -34,6 +34,16 @@ typedef enum MC_UART_DATA_STATUS_E
     MC_UART_FRAME_ERROR    =  3,
 } MC_UART_DATA_STATUS_E;
 
+typedef enum MC_UART_BAUD_E
+{
+    MC_UART_BAUD_DEFAULT   = 0,
+    MC_UART_BAUD_9600      = 1,
+    MC_UART_BAUD_19200     = 2,
+    MC_UART_BAUD_38400     = 3,
+    MC_UART_BAUD_57600     = 4,
+    MC_UART_BAUD_115200    = 5
+} MC_UART_BAUD_E;
+
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
@@ -176,7 +186,7 @@ MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel
  * Preconditions:
  *  - None.
  */
-void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud);
+void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, MC_UART_BAUD_E baud);
 
 /* Gets the current baud rate for the UART channel.
  *
@@ -186,7 +196,7 @@ void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud);
  * Preconditions:
  *  - None.
  */
-uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel);
+MC_UART_BAUD_E MC_UART_getBaudRate(MC_UART_CHANNEL_E channel);
 
 /* Quick and dirty test for the functionality of the functions in this
  * module.

@@ -31,6 +31,15 @@
 #endif
 
 /* ========================================================================
+ * Private Module Variables
+ * ========================================================================
+*/
+/* Tracks the assigned baud rate as it can be difficult to determine
+ * the approximate baud rate when the microcontroller clock can vary. */
+MC_UART_BAUD_E baud_channel1 = MC_UART_BAUD_DEFAULT;
+MC_UART_BAUD_E baud_channel2 = MC_UART_BAUD_DEFAULT;
+
+/* ========================================================================
  * Module Function Definitions
  * ========================================================================
 */
@@ -41,8 +50,7 @@
 void MC_UART_initUART(MC_UART_CHANNEL_E channel)
 {
 
-    /* Calculation of value to go into SPBRG special function register. */
-    uint8_t spbrg = CALC_SPBRG(UART_BAUDRATE, FREQUENCY);
+    MC_UART_setBaudRate(channel, UART_BAUDRATE);
 
     switch (channel)
     {
@@ -52,9 +60,7 @@ void MC_UART_initUART(MC_UART_CHANNEL_E channel)
             TXSTA1 = 0;
             RCSTA1 = 0;
 
-            SPBRG1 = spbrg;	      /* Write Baud Rate to SPBRG. */
             TXSTA1bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
-
             TXSTA1bits.TXEN = 1;  /* Enable Transmitter. */
             RCSTA1bits.CREN = 1;  /* Enable Receiver. */
             RCSTA1bits.SPEN = 1;  /* Enable Serial Port. */
@@ -70,9 +76,7 @@ void MC_UART_initUART(MC_UART_CHANNEL_E channel)
             TXSTA2 = 0;
             RCSTA2 = 0;
 
-            SPBRG2 = spbrg;	      /* Write Baud Rate to SPBRG. */
             TXSTA2bits.BRGH = 1;  /* Allows higher baud rates. See Table 22-4. */
-
             TXSTA2bits.TXEN = 1;  /* Enable Transmitter. */
             RCSTA2bits.CREN = 1;  /* Enable Receiver. */
             RCSTA2bits.SPEN = 1;  /* Enable Serial Port. */
@@ -385,19 +389,53 @@ MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel
 }
 
 /* Configures the baud rate for a UART channel. */
-void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud)
+void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, MC_UART_BAUD_E baud)
 {
-    uint8_t spbrg = CALC_SPBRG(baud, FREQUENCY);
+    uint8_t spbrg;
+
+    switch (baud)
+    {
+        case MC_UART_BAUD_9600:
+        {
+            spbrg = CALC_SPBRG(9600, FREQUENCY);
+            break;
+        }
+        case MC_UART_BAUD_19200:
+        {
+            spbrg = CALC_SPBRG(19200, FREQUENCY);
+            break;
+        }
+        case MC_UART_BAUD_38400:
+        {
+            spbrg = CALC_SPBRG(38400, FREQUENCY);
+            break;
+        }
+        case MC_UART_BAUD_57600:
+        {
+            spbrg = CALC_SPBRG(57600, FREQUENCY);
+            break;
+        }
+        case MC_UART_BAUD_115200:
+        {
+            spbrg = CALC_SPBRG(115200, FREQUENCY);
+        }
+        default:
+        {
+            break;
+        }
+    }
 
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
+            baud_channel1 = baud;
             SPBRG1 = spbrg;
             break;
         }
         case MC_UART_CHANNEL2:
         {
+            baud_channel2 = baud;
             SPBRG2 = spbrg;
             break;
         }
@@ -409,33 +447,24 @@ void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, uint16_t baud)
 }
 
 /* Gets the current baud rate for the UART channel. */
-uint16_t MC_UART_getBaudRate(MC_UART_CHANNEL_E channel)
+MC_UART_BAUD_E MC_UART_getBaudRate(MC_UART_CHANNEL_E channel)
 {
-    uint16_t baud;
-    uint8_t spbrg;
 
     switch (channel)
     {
         case MC_UART_CHANNEL1:
         {
-            spbrg = SPBRG1;
-            break;
+            return baud_channel1;
         }
         case MC_UART_CHANNEL2:
         {
-            spbrg = SPBRG2;
-            break;
+            return baud_channel2;
         }
         default:
         {
             /* Invalid channel. */
         }
     }
-
-    /* See the Baud Rate Formula in Table 22-2. */
-    baud = FREQUENCY / (16 * (spbrg + 1));
-
-    return baud;
 }
 
 /* Quick and dirty test for the functionality of the functions in this
