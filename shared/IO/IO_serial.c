@@ -136,5 +136,33 @@ void IO_serial_printInteger(IO_SERIAL_PORT_E port, uint16_t data)
  * error has occurred in the transmission. */
 IO_SERIAL_DATA_STATUS_E IO_serial_available(IO_SERIAL_PORT_E port)
 {
-    
+    IO_SERIAL_DATA_STATUS_E status;
+
+    switch (port)
+    {
+        case IO_SERIAL_PORT1:
+        {
+            status = MC_UART_dataReady(MC_UART_CHANNEL1);
+            break;
+        }
+        case IO_SERIAL_PORT2:
+        {
+            status = MC_UART_dataReady(MC_UART_CHANNEL2);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+
+    if (status > 1)
+    {
+        return IO_SERIAL_RECEIVE_ERROR;
+    }
+    else
+    {
+        return status;
+    }
 }
+
