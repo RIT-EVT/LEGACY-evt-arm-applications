@@ -12,6 +12,7 @@ int numWritten;
 IO_I2C_STATE_E currentState;
 IO_I2C_STATE_E nextState;
 IO_I2C_TRB_S currentTRB;
+IO_I2C_STATUS_E returnStatus;
 
 static IO_I2C_TX_QUEUE	TxQueue;
 
@@ -95,6 +96,7 @@ void IO_I2C_processState()
 			}
 			
 			/* I2C lines currently active, cannot conduct transmission */
+			returnState = I2C_LINE_BUSY;
 			
 			break;
 			
@@ -117,11 +119,13 @@ void IO_I2C_processState()
 						stateChanged = true;
 					}
 				}
+				else
+				{
+					/* No ACK received */
+					returnState = I2C_MISSING_ACK;
+				}	
 			}
-			else
-			{
 				/* Tx was incomplete or there was an error */
-			}
 			
 				
 			break;
@@ -153,6 +157,7 @@ void IO_I2C_processState()
 			else
 			{
 				/* Not ready to receive yet */
+				returnState = I2C_Rx_NOT_RDY;
 			}
 			
 			break;
@@ -189,6 +194,7 @@ void IO_I2C_processState()
 			else
 			{
 				/* Not ready yet, wait to transmit */
+				returnState = I2C_Tx_NOT_RDY;
 			}
 						
 			break;

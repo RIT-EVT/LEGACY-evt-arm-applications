@@ -24,6 +24,17 @@ typedef enum IO_I2C_STATE_E
 	
 } IO_I2C_STATE_E;
 
+/* Return status for higher layers using the I2C protocol */
+typedef enum IO_I2C_STATUS_E
+{
+	I2C_LINE_BUSY = 0;
+	I2C_TRANSFER_SUCCESS = 1;
+	I2C_MISSING_ACK = 2;
+	I2C_Tx_NOT_RDY = 3;
+	I2C_Rx_NOT_RDY = 4;
+	
+} IO_I2C_STATUS_E;
+
 /* Transaction Request Block: Packages the data for a single I2C transaction */
 /* TODO: Determine if there needs to be a limited size buffer for each transaction,
          and if so, how large to keep it */
