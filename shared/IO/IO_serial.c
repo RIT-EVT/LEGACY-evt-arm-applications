@@ -1,17 +1,32 @@
 /*
- * File:    IO_serial.c
+ * File:    IO_UART.c
  * Created: 01/10/2017
 */
 
-#include "serial.h"
+#include "IO_UART.h"
+
+/* ========================================================================
+ * Private Structure Definitions
+ * ========================================================================
+*/
+
+typedef struct RING_BUFFER_S
+{
+    uint8_t size;
+    uint8_t *buffer;
+    volatile uint8_t head;
+    volatile uint8_t tail;
+} RING_BUFFER_S;
 
 /* ========================================================================
  * Private Module Variables
  * ========================================================================
 */
 
-uint8_t transmit_buffer[80] = {};
-uint8_t buffer_index;
+RING_BUFFER_S tx_buffer1;
+RING_BUFFER_S rx_buffer1;
+RING_BUFFER_S tx_buffer2;
+RING_BUFFER_S rx_buffer2;
 
 /* ========================================================================
  * Private Function Definitions
@@ -34,18 +49,43 @@ void queueCharacter(uint8_t character)
 
 }
 
+/* Creates a ring buffer to store data in from hardware registers. */
+void initRingBuffer(RING_BUFFER_S *rb, uint16_t size);
+{
+    static uint8_t _rbmem[size];
+
+    rb->head = 0;
+    rb->tail = 0;
+    rb->buffer = *_rbmem;
+    rb->num_elements = size;
+
+}
+
 /* ========================================================================
  * Module Function Definitions
  * ========================================================================
 */
 
 /* Opens a Serial communication port. */
-void IO_serial_initSerial(IO_SERIAL_PORT_E port, IO_SERIAL_BAUD_E baud)
+void IO_UART_initUART(IO_UART_PORT_E port, IO_UART_BAUD_E baud)
 {
+    MC_UART_CHANNEL channel;
     /* Pass the port along for the UART channel. */
-    MC_UART_initUART(port);
+    switch (port)
+    {
+        case IO_UART_PORT1:
+        {
+            channel = MC_UART_CHANNEL1;
+            break;
+        }
+        case IO_UART_PORT2:
+        {
+            channel = MC_UART_CHANNEL2;
+            break;
+        }
+    }
     /* Set the baud rate. */
-    if (baud == IO_SERIAL_BAUD_DEFAULT)
+    if (baud == IO_UART_BAUD_DEFAULT)
     {
         /* Use the default baud rate defined by config.h. */
         MC_UART_setBaudRate(UART_BAUDRATE);
@@ -54,11 +94,14 @@ void IO_serial_initSerial(IO_SERIAL_PORT_E port, IO_SERIAL_BAUD_E baud)
     {
         MC_UART_setBaudRate(baud);
     }
+    /* Initialize the ring buffers. */
+    initRingBuffer(&tx_buffer, RING_BUFFER_SIZE);
+    initRingBuffer(&rx_buffer, RING_BUFFER_SIZE);
 }
 
 
 /* Writes an array of data to the Serial port. */
-void IO_serial_write(IO_SERIAL_PORT_E port, uint8_t *message, uint8_t size)
+void IO_UART_write(IO_UART_PORT_E port, uint8_t *message, uint8_t size)
 {
     for (uint8_t i = 0; i < size; i++)
     {
@@ -75,7 +118,7 @@ void IO_serial_write(IO_SERIAL_PORT_E port, uint8_t *message, uint8_t size)
 
 
 /* Writes an integer to the Serial port as a string. */
-void IO_serial_printInteger(IO_SERIAL_PORT_E port, uint16_t data)
+void IO_UART_printInteger(IO_UART_PORT_E port, uint16_t data)
 {
     /* Note: Allow for negative numbers? Will we need it? */
 
@@ -134,18 +177,18 @@ void IO_serial_printInteger(IO_SERIAL_PORT_E port, uint16_t data)
 
 /* Determines whether data is being held in the serial port buffer or if an
  * error has occurred in the transmission. */
-IO_SERIAL_DATA_STATUS_E IO_serial_available(IO_SERIAL_PORT_E port)
+IO_UART_DATA_STATUS_E IO_UART_available(IO_UART_PORT_E port)
 {
-    IO_SERIAL_DATA_STATUS_E status;
+    IO_UART_DATA_STATUS_E status;
 
     switch (port)
     {
-        case IO_SERIAL_PORT1:
+        case IO_UART_PORT1:
         {
             status = MC_UART_dataReady(MC_UART_CHANNEL1);
             break;
         }
-        case IO_SERIAL_PORT2:
+        case IO_UART_PORT2:
         {
             status = MC_UART_dataReady(MC_UART_CHANNEL2);
             break;
@@ -158,7 +201,7 @@ IO_SERIAL_DATA_STATUS_E IO_serial_available(IO_SERIAL_PORT_E port)
 
     if (status > 1)
     {
-        return IO_SERIAL_RECEIVE_ERROR;
+        return IO_UART_RECEIVE_ERROR;
     }
     else
     {
