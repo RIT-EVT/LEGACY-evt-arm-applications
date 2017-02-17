@@ -241,6 +241,43 @@ void IO_I2C_exitState()
 }
 
 
+/* Function to be called from higher layers to perform a read operation */
+IO_I2C_STATUS_E IO_I2C_read(uint8_t addr, uint8_t numBytes, char *pbuffer)
+{
+	uint8_t readAddr = ((addr << 1) + 1);
+	IO_I2C_TRB_S newTRB = IO_I2C_createTRB(readAddr, numBytes, &pbuffer);
+	IO_I2C_enqueueTRB(newTRB);
+	
+}
+
+/* Function to be called from higher layers to perform a write operation */
+IO_I2C_STATUS_E IO_I2C_write(uint8_t addr, uint8_t numBytes, char *pbuffer)
+{
+	uint8_t writeAddr = (addr << 1);
+	IO_I2C_TRB_S newTRB = IO_I2C_createTRB(readAddr, numBytes, pbuffer);
+	IO_I2C_enqueueTRB(newTRB);
+}
+
+/* Creates a transaction request block to encapsulate one I2C transaction */
+/* Assumes the address is pre-adjusted for read and write operations	  */
+IO_I2C_TRB_S IO_I2C_createTRB(uint8_t addr, uint8_t numBytes, char *pbuffer)
+{
+	IO_I2C_TRB_S newTRB;
+	newTRB.address = addr;
+	if (addr & 1)
+	{
+		newTRB.requestRW = 1;
+	}
+	else
+	{
+		newTRB.requestRW = 0;
+	}
+	newTRB.length = numBytes;
+	newTRB.pbuffer = &pbuffer;
+	
+	return newTRB;
+}
+
 /* Inserts 1 new Transaction Request Block to the end of the queue */
 IO_I2C_QUEUE_STATUS_E IO_I2C_enqueueTRB(IO_I2C_TRB_S newTransaction)
 {

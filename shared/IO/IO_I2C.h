@@ -36,26 +36,27 @@ typedef enum IO_I2C_STATUS_E
 } IO_I2C_STATUS_E;
 
 /* Transaction Request Block: Packages the data for a single I2C transaction */
-/* TODO: Determine if there needs to be a limited size buffer for each transaction,
-         and if so, how large to keep it */
+/* We are assuming here that by creating the TRB, the higher layer with which it */
+/* is associated already has a predefined memory space for its data buffer */
 typedef struct IO_I2C_TRB_S
 {
-	uint8_t address;
-	uint8_t	requestRW;	/* Read/write request: 1 = Read, 0 = Write */
-	uint8_t	length;
-	uint8_t buffer[];
+	uint8_t 		address;
+	uint8_t			requestRW;	/* Read/write request: 1 = Read, 0 = Write */
+	uint8_t			length;
+	uint8_t 		*pbuffer;
 	
 } IO_I2C_TRB_S;
 
 /* Queue structure for all I2C transactions */
 /* TODO: Determine if there needs to be a limited size queue,
-         and if so, how large to keep it */
+         and if so, how large to keep it. Currently set at a 
+		 completely arbitrary number defined at the top of this file */
 typedef struct IO_I2C_TX_QUEUE_S
 {
-    IO_I2C_TRB	TRBList[I2C_MAX_QSIZE]
-	uint8_t		numInQueue;
-	uint8_t		frontPos;
-	uint8_t		backPos;
+    IO_I2C_TRB_S	TRBList[I2C_MAX_QSIZE]
+	uint8_t			numInQueue;
+	uint8_t			frontPos;
+	uint8_t			backPos;
 	
 } IO_I2C_TX_QUEUE_S;
 
@@ -75,7 +76,10 @@ void IO_I2C_Init();
 void IO_I2C_stateMachine();
 void IO_I2C_processState();
 void IO_I2C_exitState();
+IO_I2C_TRB_S IO_I2C_createTRB(uint8_t, uint8_t, char);
 IO_I2C_QUEUE_STATUS_E IO_I2C_enqueueTRB(IO_I2C_TRB_S);
 IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB();
+IO_I2C_STATUS_E IO_I2C_read();
+IO_I2C_STATUS_E IO_I2C_write();
 
 #endif
