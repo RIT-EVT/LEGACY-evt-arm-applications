@@ -94,9 +94,11 @@ void IO_I2C_processState()
 				}
 				
 			}
-			
-			/* I2C lines currently active, cannot conduct transmission */
-			returnState = I2C_LINE_BUSY;
+			else
+			{
+				/* I2C lines currently active, cannot conduct transmission */
+				returnState = I2C_LINE_BUSY;
+			}
 			
 			break;
 			
@@ -125,9 +127,11 @@ void IO_I2C_processState()
 					returnState = I2C_MISSING_ACK;
 				}	
 			}
+			else
+			{
 				/* Tx was incomplete or there was an error */
-			
-				
+				returnState = I2C_Tx_INCOMPLETE;
+			}
 			break;
 			
 		case IO_I2C_TRANSFER_READ:
