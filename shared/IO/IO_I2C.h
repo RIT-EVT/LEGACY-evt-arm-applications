@@ -77,10 +77,10 @@ void IO_I2C_Init();
 void IO_I2C_stateMachine();
 void IO_I2C_processState();
 void IO_I2C_exitState();
-IO_I2C_TRB_S IO_I2C_createTRB(uint8_t, uint8_t, char);
+IO_I2C_TRB_S IO_I2C_createTRB(uint8_t, uint8_t, char*);
 IO_I2C_QUEUE_STATUS_E IO_I2C_enqueueTRB(IO_I2C_TRB_S);
 IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB();
-IO_I2C_STATUS_E IO_I2C_read();
-IO_I2C_STATUS_E IO_I2C_write();
+IO_I2C_STATUS_E IO_I2C_read(uint8_t, uint8_t, char*);
+IO_I2C_STATUS_E IO_I2C_write(uint8_t, uint8_t, char*);
 
 #endif

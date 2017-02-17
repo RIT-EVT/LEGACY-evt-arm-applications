@@ -14,7 +14,7 @@ IO_I2C_STATE_E nextState;
 IO_I2C_TRB_S currentTRB;
 IO_I2C_STATUS_E returnStatus;
 
-static IO_I2C_TX_QUEUE	TxQueue;
+static IO_I2C_TX_QUEUE_S	TxQueue;
 
 /* IO_I2C_Init
  *
@@ -30,6 +30,9 @@ void IO_I2C_Init()
 	currentState = IO_I2C_INITIALIZE;
 	nextState = IO_I2C_INITIALIZE;
 
+	TxQueue.numInQueue = 0;
+	TxQueue.frontPos = 0;
+	TxQueue.backPos = 0;
 }
 
 /* IO_I2C_stateMachine
@@ -39,18 +42,15 @@ void IO_I2C_Init()
 */
 void IO_I2C_stateMachine()
 {
-	if (stateChanged)
-	{
-		stateChanged = false;
-	}
-	
 	/* Tasks related to current state */
 	IO_I2C_processState();
 	
 	if (stateChanged)
 	{
+		/* Exit tasks/cleanup work after each state finishes */
 		IO_I2C_exitState();
 		currentState = nextState;
+		stateChanged = false;
 	}
 	
 }
@@ -191,8 +191,14 @@ void IO_I2C_processState()
 						if (!MC_I2C_ACKReceived())
 						{
 							/* Tansfer failed */
+							returnState = I2C_MISSING_ACK;
 						}	
 					}
+				}
+				else
+				{
+					/* Tx Incomplete */
+					returnStatus = I2C_Tx_INCOMPLETE;
 				}
 			}
 			else
@@ -200,7 +206,7 @@ void IO_I2C_processState()
 				/* Not ready yet, wait to transmit */
 				returnState = I2C_Tx_NOT_RDY;
 			}
-						
+			
 			break;
 	}
 }
