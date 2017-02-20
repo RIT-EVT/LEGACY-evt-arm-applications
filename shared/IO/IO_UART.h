@@ -13,13 +13,6 @@
  * ========================================================================
 */
 
-typedef enum IO_UART_PORT_E
-{
-    IO_UART_PORT1            = 0,
-    IO_UART_PORT2            = 1,
-    IO_UART_NUM_PORTS        = 2
-} IO_UART_PORT_E;
-
 typedef IO_UART_BAUD_E
 {
     IO_UART_DEFAULT          = 0,
@@ -30,11 +23,12 @@ typedef IO_UART_BAUD_E
     IO_UART_BAUD_115200      = 5
 } IO_UART_BAUD_E;
 
-typedef IO_UART_DATA_STATUS_E
+typedef IO_UART_STATUS_E
 {
-    IO_UART_NO_DATA          = 0,
-    IO_UART_DATA_AVAILABLE   = 1,
-    IO_UART_RECEIVE_ERROR    = 2
+    IO_UART_OFF         = 0,
+    IO_UART_GOOD        = 1,
+    IO_UART_DATA_LOST   = 2,
+    IO_UART_FRAME_ERROR = 3,
 } IO_UART_DATA_STATUS_E;
 
 /* ========================================================================
@@ -51,7 +45,7 @@ typedef IO_UART_DATA_STATUS_E
  * Postconditions:
  *  - A serial port is opened and the baud rate is set. 
  */
-void IO_UART_initUART(IO_UART_PORT_E port, IO_UART_BAUD_E baud);
+void IO_UART_initUART(MC_UART_CHANNEL_E port, MC_UART_BAUD_E baud);
 
 /* Writes an array of data to the Serial port. 
  * 
