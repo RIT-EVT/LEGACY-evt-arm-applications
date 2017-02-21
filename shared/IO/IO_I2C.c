@@ -12,7 +12,7 @@ int numWritten;
 IO_I2C_STATE_E currentState;
 IO_I2C_STATE_E nextState;
 IO_I2C_TRB_S currentTRB;
-IO_I2C_STATUS_E returnStatus;
+IO_I2C_STATUS_E curStatus;
 
 static IO_I2C_TX_QUEUE_S	TxQueue;
 
@@ -91,18 +91,19 @@ void IO_I2C_processState()
 					MC_I2C_Tx(currentTRB.address);
 					nextState = IO_I2C_CHECK_TX_ACK;
 					stateChanged = true;
+
 				}
 				
 			}
 			else
 			{
 				/* I2C lines currently active, cannot conduct transmission */
-				returnState = I2C_LINE_BUSY;
+				curStatus = I2C_LINE_BUSY;
 			}
-			
+
 			break;
 			
-		case IO_I2C_CHECK_TX_ACK:
+		case IO_I2C_STAGE_TRANSFER:
 			/* Check if Tx is complete */
 			if (MC_I2C_TxComplete())
 			{
@@ -124,14 +125,15 @@ void IO_I2C_processState()
 				else
 				{
 					/* No ACK received */
-					returnState = I2C_MISSING_ACK;
+					curStatus = I2C_MISSING_ACK;
 				}	
 			}
 			else
 			{
 				/* Tx was incomplete or there was an error */
-				returnState = I2C_Tx_INCOMPLETE;
+				curStatus = I2C_Tx_INCOMPLETE;
 			}
+
 			break;
 			
 		case IO_I2C_TRANSFER_READ:
@@ -161,7 +163,7 @@ void IO_I2C_processState()
 			else
 			{
 				/* Not ready to receive yet */
-				returnState = I2C_Rx_NOT_RDY;
+				curStatus = I2C_Rx_NOT_RDY;
 			}
 			
 			break;
@@ -191,20 +193,20 @@ void IO_I2C_processState()
 						if (!MC_I2C_ACKReceived())
 						{
 							/* Tansfer failed */
-							returnState = I2C_MISSING_ACK;
+							curStatus = I2C_MISSING_ACK;
 						}	
 					}
 				}
 				else
 				{
 					/* Tx Incomplete */
-					returnStatus = I2C_Tx_INCOMPLETE;
+					curStatus = I2C_Tx_INCOMPLETE;
 				}
 			}
 			else
 			{
 				/* Not ready yet, wait to transmit */
-				returnState = I2C_Tx_NOT_RDY;
+				curStatus = I2C_Tx_NOT_RDY;
 			}
 			
 			break;
@@ -232,7 +234,7 @@ void IO_I2C_exitState()
 			
 			break;
 			
-		case IO_I2C_CHECK_TX_ACK:
+		case IO_I2C_STAGE_TRANSFER:
 			
 			break;
 			
@@ -252,7 +254,7 @@ void IO_I2C_exitState()
 
 
 /* Function to be called from higher layers to perform a read operation */
-IO_I2C_STATUS_E IO_I2C_read(uint8_t addr, uint8_t numBytes, char *pbuffer)
+void IO_I2C_read(uint8_t addr, uint8_t numBytes, char *pbuffer)
 {
 	uint8_t readAddr = ((addr << 1) + 1);
 	IO_I2C_TRB_S newTRB = IO_I2C_createTRB(readAddr, numBytes, &pbuffer);
@@ -261,7 +263,7 @@ IO_I2C_STATUS_E IO_I2C_read(uint8_t addr, uint8_t numBytes, char *pbuffer)
 }
 
 /* Function to be called from higher layers to perform a write operation */
-IO_I2C_STATUS_E IO_I2C_write(uint8_t addr, uint8_t numBytes, char *pbuffer)
+void IO_I2C_write(uint8_t addr, uint8_t numBytes, char *pbuffer)
 {
 	uint8_t writeAddr = (addr << 1);
 	IO_I2C_TRB_S newTRB = IO_I2C_createTRB(readAddr, numBytes, pbuffer);
@@ -329,5 +331,10 @@ IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB()
 	}
 	
 	return IO_I2C_QUEUE_OP_SUCCESS;
+}
+
+IO_I2C_STATUS_E getStatus()
+{
+	return curStatus;
 }
 
