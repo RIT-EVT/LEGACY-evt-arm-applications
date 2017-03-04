@@ -30,6 +30,10 @@
 
 void MC_CAN_setupCANPins();
 void MC_CAN_enterConfigMode();
+void MC_CAN_enableRecieveBufferInterrupts();
+void MC_CAN_enableTansmitBufferInterrupts();
+
+
 
 /* ===========================================================================================================================
  *  Module function definitions
@@ -40,6 +44,9 @@ void MC_CAN_init()
 {
 
     MC_CAN_setupCANPins();
+    MC_CAN_enableRecieveBufferInterrupts();
+    MC_CAN_enableTansmitBufferInterrupts();
+    MC_CAN_enterConfigMode();
 
 
 
@@ -131,27 +138,12 @@ void MC_CAN_init()
 
 void MC_CAN_setupCANPins()
 {
-    if ((MC_BOARD_CANTX == MC_PIN_RB2) && (MC_BOARD_CANRX == MC_PIN_RB3))
-    //Standard CAN pin configuration
-    {
-        //Set RB2 to an output pin and set it low
-        MC_pin_setDirection(MC_PIN_RB2, MC_PIN_OUTPUT);
-        MC_GPIO_write(MC_PIN_RB2, MC_PIN_LOW);
+    //Set CANTX to an output pin and set it low
+    MC_pin_setDirection(MC_BOARD_CANTX, MC_PIN_OUTPUT);
+    MC_GPIO_write(MC_BOARD_CANTX, MC_PIN_LOW);
 
-        //Set RB3 to an input pin
-        MC_pin_setDirection(MC_PIN_RB3, MC_PIN_INPUT);
-    }
-    else if ((MC_BOARD_CANTX == MC_PIN_RC6) && (MC_BOARD_CANRX == MC_PIN_RC7))
-    //Alternate CAN pin configuration
-    //It would be nice if we could change the CAN Mux here, but that appears to only be settable via the #pragma commands in MC_register_defaults.h file
-    {
-        //Set RC6 to an output pin and set it low
-        MC_pin_setDirection(MC_PIN_RC6, MC_PIN_OUTPUT);
-        MC_GPIO_write(MC_PIN_RC6, MC_PIN_LOW);
-
-        //Set RC7 to an input pin
-        MC_pin_setDirection(MC_PIN_RC7, MC_PIN_INPUT);
-    }
+    //Set CANRX to an input pin
+    MC_pin_setDirection(MC_BOARD_CANRX, MC_PIN_INPUT);
 }
 
 void MC_CAN_enterConfigMode()
@@ -160,4 +152,15 @@ void MC_CAN_enterConfigMode()
     while(CANSTATbits.OPMODE != MC_CAN_CONFIG_MODE){
         /* Wait until config mode is set */
     }
+}
+
+void MC_CAN_enableRecieveBufferInterrupts()
+{
+    PIE5bits.RXB1IE = 1;
+    PIE5bits.RXB0IE = 1;
+}
+
+void MC_CAN_enableTansmitBufferInterrupts()
+{
+    PIE5bits.TXB0IE = 1;
 }

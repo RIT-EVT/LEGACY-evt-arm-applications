@@ -25,6 +25,7 @@
             <itemPath>../../shared/MC/PIC/MC_pin.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_processor.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_UART.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_CAN.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -125,6 +126,7 @@
             <itemPath>../../shared/MC/PIC/MC_UART.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_GPIO.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_CAN.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
