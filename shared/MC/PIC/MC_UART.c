@@ -50,7 +50,7 @@ MC_UART_BAUD_E baud_channel2 = MC_UART_BAUD_DEFAULT;
 void MC_UART_initUART(MC_UART_CHANNEL_E channel)
 {
 
-    MC_UART_setBaudRate(channel, UART_BAUDRATE);
+    /*MC_UART_setBaudRate(channel, UART_BAUDRATE);*/
 
     switch (channel)
     {
@@ -94,6 +94,29 @@ void MC_UART_initUART(MC_UART_CHANNEL_E channel)
 
 }
 
+void MC_UART_closeUART(MC_UART_CHANNEL_E channel)
+{
+    switch (channel)
+    {
+        case MC_UART_CHANNEL1:
+            /* Reset UART1 registers to POR state. */
+            TXSTA1 = 0;
+            RCSTA1 = 0;
+
+            break;
+
+        case MC_UART_CHANNEL2:
+            /* Reset UART2 registers to POR state. */
+            TXSTA2 = 0;
+            RCSTA2 = 0;
+            
+            break;
+
+        default:
+            /* Invalid channel. */
+            ;
+    }
+}
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */
@@ -374,12 +397,10 @@ MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel
         case MC_UART_CHANNEL1:
         {
             return PIE1bits.RC1IE;
-            break;
         }
         case MC_UART_CHANNEL2:
         {
             return PIE3bits.RC2IE;
-            break;
         }
         default:
         {

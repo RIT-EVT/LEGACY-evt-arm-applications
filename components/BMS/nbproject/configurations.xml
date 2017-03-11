@@ -207,7 +207,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -714,7 +714,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -760,7 +760,7 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;../../shared/Microchip/include/plib;../../shared/Microchip/include/processors;../../shared/Microchip/include"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="local-generation" value="false"/>
@@ -1156,7 +1156,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
