@@ -17,6 +17,7 @@
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_SPI.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -121,6 +122,7 @@
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_SPI.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -660,7 +662,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -794,7 +796,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="3.125"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
@@ -1135,7 +1137,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -1269,7 +1271,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="5.0"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>

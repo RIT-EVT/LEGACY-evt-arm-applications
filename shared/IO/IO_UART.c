@@ -6,6 +6,13 @@
 #include "IO_UART.h"
 
 /* ========================================================================
+ * Private Macro Definitions
+ * ========================================================================
+*/
+#define RING_BUFFER_SIZE (128)
+#define UART_BAUDRATE (MC_UART_BAUD_9600)
+
+/* ========================================================================
  * Private Structure Definitions
  * ========================================================================
 */
@@ -39,6 +46,10 @@ RING_BUFFER_S UARTRxBuffer;
  * ========================================================================
 */
 
+/*
+ * Enqueues a byte to the back of the ring buffer
+ * Returns without modifying the buffer if it's full.
+ */
 void enqueueByte(RING_BUFFER_S *rb, uint8_t data)
 {
     /* If the buffer is full, quit */
@@ -63,9 +74,14 @@ void enqueueByte(RING_BUFFER_S *rb, uint8_t data)
             rb->tail = 0;
             rb->buffer[rb->tail] = data;
         }
+        rb->elements += 1;
     }
 }
 
+/*
+ * Dequeues and returns a byte from the head of the desired ring buffer
+ * If there are no bytes to dequeue, returns 0 without changing the buffer
+ */
 uint8_t dequeueByte(RING_BUFFER_S *rb)
 {
     uint8_t retData;
@@ -91,12 +107,12 @@ uint8_t dequeueByte(RING_BUFFER_S *rb)
             /* We've hit the end of the buffer and need to wrap around */
             rb->head = 0;
         }
+        rb->elements -= 1;
     }
     return retData;
 }
 
-/* Creates a ring buffer to store data in from hardware registers. */
-void initRingBuffer(RING_BUFFER_S *rb);
+void initRingBuffer(RING_BUFFER_S *rb)
 {
     rb->head = 0;
     rb->tail = 0;
@@ -108,29 +124,29 @@ void initRingBuffer(RING_BUFFER_S *rb);
 */
 
 /* Opens a Serial communication port. */
-void IO_UART_initUART(MC_UART_CHANNEL_E port, MC_UART_BAUD_E baud)
+void IO_UART_initUART(IO_UART_CHANNEL_E port, IO_UART_BAUD_E baud)
 {
+    /* TODO: covert IO channels and baud to MC channels and baud */
     /* If the current channel is open, there's nothing we can do. */
-    if(MC_UART_channelOpen(UARTChannel))
+    if(MC_UART_isChannelOpen(UARTChannel))
     {
         return;
     }
-
-    /* Initialize the desired UART Channel */
-    MC_initUART(port);
-    UARTChannel = port;
-
-    /* Set the baud rate. */
+/* Set the baud rate. */
     if (baud == MC_UART_BAUD_DEFAULT)
     {
         /* Use the default baud rate defined by config.h. */
-        MC_UART_setBaudRate(UART_BAUDRATE);
+        MC_UART_setBaudRate(UARTChannel, UART_BAUDRATE);
     }
 
     else
     {
-        MC_UART_setBaudRate(baud);
+        MC_UART_setBaudRate(UARTChannel, baud);
     }
+    
+    /* Initialize the desired UART Channel */
+    MC_UART_initUART(port);
+    UARTChannel = port;
 
     /* Initialize the ring buffers. */
     initRingBuffer(&UARTTxBuffer);
@@ -139,9 +155,10 @@ void IO_UART_initUART(MC_UART_CHANNEL_E port, MC_UART_BAUD_E baud)
     UARTStatus = IO_UART_GOOD;
 }
 
-void IO_UART_closeUART(MC_UART_CHANNEL_E port)
+void IO_UART_closeUART()
 {
     /* TODO: make this actually closeUART */
+    MC_UART_closeUART(UARTChannel);
 }
 
 /* Handles the UART state machine */
@@ -150,7 +167,7 @@ void IO_UART_processState()
     MC_UART_DATA_STATUS_E rxStat;
 
     /* See if the selected channel is open */
-    if (!MC_UART_ChannelOpen(UARTChannel))
+    if (!MC_UART_isChannelOpen(UARTChannel))
     {
         return;
     }
@@ -168,10 +185,10 @@ void IO_UART_processState()
         }
     }
 
-    /*----------Recieve----------*/
+    /*----------Receive----------*/
 
     /* See if there is data to receive */
-    rxStat = MC_UART_dataReady(UARTChannel)
+    rxStat = MC_UART_dataReady(UARTChannel);
 
     /* If there's no data, quit */
     if (rxStat == MC_UART_NO_DATA)
@@ -186,7 +203,7 @@ void IO_UART_processState()
     }
 
     /* See if there was an overrun error in the UART module */
-    else if (rxStat == MC_UART_DATA_ERROR)
+    else if (rxStat == MC_UART_OVERRUN_ERROR)
     {
         UARTStatus == IO_UART_DATA_LOST;
     }
