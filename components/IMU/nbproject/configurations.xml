@@ -18,6 +18,7 @@
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_SPI.h</itemPath>
           <itemPath>../../shared/IO/IO_I2C.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -123,6 +124,7 @@
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_SPI.c</itemPath>
           <itemPath>../../shared/IO/IO_I2C.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -796,7 +798,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="3.25"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
@@ -1272,7 +1274,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="5.0"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
