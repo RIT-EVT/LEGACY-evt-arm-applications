@@ -168,6 +168,29 @@ void mc_uart_close()
     }
 }
 
+void MC_UART_closeUART(MC_UART_CHANNEL_E channel)
+{
+    switch (channel)
+    {
+        case MC_UART_CHANNEL1:
+            /* Reset UART1 registers to POR state. */
+            TXSTA1 = 0;
+            RCSTA1 = 0;
+
+            break;
+
+        case MC_UART_CHANNEL2:
+            /* Reset UART2 registers to POR state. */
+            TXSTA2 = 0;
+            RCSTA2 = 0;
+            
+            break;
+
+        default:
+            /* Invalid channel. */
+            ;
+    }
+}
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */

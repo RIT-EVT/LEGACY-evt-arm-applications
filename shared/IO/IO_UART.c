@@ -16,6 +16,13 @@
 #define UART_RING_BUFFER_SIZE (126)
 
 /* ========================================================================
+ * Private Macro Definitions
+ * ========================================================================
+*/
+#define RING_BUFFER_SIZE (128)
+#define UART_BAUDRATE (MC_UART_BAUD_9600)
+
+/* ========================================================================
  * Private Structure Definitions
  * ========================================================================
 */
@@ -153,7 +160,6 @@ void io_uart_reopen(io_uart_baud_E baud)
 
     uartStatus = IO_UART_GOOD;
 }
-
 
 void io_uart_close()
 {

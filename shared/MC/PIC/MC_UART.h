@@ -96,6 +96,11 @@ void mc_uart_setBaud(mc_uart_baud_E baud);
  */
 void mc_uart_close();
 
+/*
+ * Closes a UART channel
+ */
+void MC_UART_closeUART(MC_UART_CHANNEL_E channel);
+
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
  *
