@@ -15,6 +15,13 @@
 #define UART_RING_BUFFER_SIZE (128)
 
 /* ========================================================================
+ * Private Macro Definitions
+ * ========================================================================
+*/
+#define RING_BUFFER_SIZE (128)
+#define UART_BAUDRATE (MC_UART_BAUD_9600)
+
+/* ========================================================================
  * Private Structure Definitions
  * ========================================================================
 */
@@ -69,7 +76,6 @@ void uart_enqueueByte(uart_ring_buffer_S *rb, uint8_t data)
             /* We've hit the end of the buffer and need to wrap around */
             rb->tail += 1;
         }
-
         rb->elements += 1;
     }
 }
@@ -97,7 +103,6 @@ uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
             /* Increase the head location and retrieve the data */
             rb->head += 1;
         }
-        
         rb->elements -= 1;
     }
     
