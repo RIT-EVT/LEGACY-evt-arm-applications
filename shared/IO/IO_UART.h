@@ -8,12 +8,15 @@
 #ifndef IO_UART_H
 #define IO_UART_H
 
+/* TODO: remove this ASAP */
+#include "MC_UART.h"
+
 /* ========================================================================
  * Public Enumerated Types Definitions
  * ========================================================================
 */
 
-typedef IO_UART_BAUD_E
+typedef enum IO_UART_BAUD_E
 {
     IO_UART_DEFAULT          = 0,
     IO_UART_BAUD_9600        = 1,
@@ -23,13 +26,20 @@ typedef IO_UART_BAUD_E
     IO_UART_BAUD_115200      = 5
 } IO_UART_BAUD_E;
 
-typedef IO_UART_STATUS_E
+typedef enum IO_UART_CHANNEL_E
+{
+    IO_UART_CHANNEL1,
+    IO_UART_CHANNEL2,
+    IO_UART_NUM_CHANNELS,
+} IO_UART_CHANNEL_E;
+
+typedef enum IO_UART_STATUS_E
 {
     IO_UART_OFF         = 0,
     IO_UART_GOOD        = 1,
     IO_UART_DATA_LOST   = 2,
     IO_UART_FRAME_ERROR = 3,
-} IO_UART_DATA_STATUS_E;
+} IO_UART_STATUS_E;
 
 /* ========================================================================
  * Public Function Declarations
@@ -42,26 +52,60 @@ typedef IO_UART_STATUS_E
  *  - port: The Serial port to be opened.
  *  - baud: The baud rate for the Serial port.
  * 
- * Postconditions:
- *  - A serial port is opened and the baud rate is set. 
+ * Notes:
+ *  - The current UART port most be closed before a new one
+ *      can be opened.
  */
-void IO_UART_initUART(MC_UART_CHANNEL_E port, MC_UART_BAUD_E baud);
+void IO_UART_initUART(IO_UART_CHANNEL_E port, IO_UART_BAUD_E baud);
 
-/* Writes an array of data to the Serial port. 
- * 
- * Arguments:
- *  - port: The Serial port to write to.
- *  - message: An array of 8-bit values.
- */
-void IO_UART_write(IO_UART_PORT_E port, uint8_t message[]);
-
-/* Writes an integer to the Serial port as a string.
+/* Closes a UART port.
  *
  * Arguments:
- *  - port: The Serial port to write to.
- *  - data: The integer to convert and write.
+ *  - port: The UART port to close.
  */
-void IO_UART_printInteger(IO_UART_PORT_E port, uint16_t data);
+void IO_UART_closeUART();
+
+/* Handles the UART state machine.
+ * 
+ * Notes:
+ *  - Reads data into the receive buffer
+ *  - Prints data from the transmit buffer
+ *  - Updates the status if errors occured
+ */
+void IO_UART_processState();
+
+/* Reads an array of 'num' bytes from  the UART rx buffer 
+ *
+ * Returns:
+ *  - The number of bytes read from the buffer.
+ * 
+ * Arguments:
+ *  - data: An array to store the data read.
+ *  - num: The desired number of bytes to read.
+ */
+uint8_t IO_UART_readN(uint8_t *data, uint8_t num);
+
+/* Writes an array of 'num' bytes to the UART tx buffer 
+ *
+ * Returns:
+ *  - The number of bytes written to the buffer.
+ * 
+ * Arguments:
+ *  - data: An array of 8-bit values to write.
+ *  - num: The desired number of bytes to write.
+ */
+uint8_t IO_UART_writeN(uint8_t *data, uint8_t num);
+
+/* Writes a hex number to the UART port as a string.
+ * Prints in a "0x----" format.
+ *
+ * Returns:
+ *  - 0 on success, -1 on failure.
+ *
+ * Arguments:
+ *  - data: The number to write.
+ */
+int8_t IO_UART_printHex(uint16_t data);
 
 /* Determines whether data is being held in the serial port buffer or if an
  * error has occurred in the transmission.
@@ -69,31 +113,13 @@ void IO_UART_printInteger(IO_UART_PORT_E port, uint16_t data);
  * Arguments:
  *  - port: The Serial port to check.
  */
-IO_UART_DATA_STATUS_E IO_UART_available(IO_UART_PORT_E port);
+MC_UART_DATA_STATUS_E IO_UART_available(IO_UART_CHANNEL_E port);
 
-/* Reads a string from the Serial port.
+/* Returns the current status of the UART port.
  *
- * Arguments:
- *  - port: The Serial port to read from.
- *
- * Postconditions:
- *  - A static variable which holds the string is changed.
+ * Returns:
+ *  - An enum representing the current state.
  */
-uint8_t * IO_UART_read(IO_UART_PORT_E port);
-
-/* Change the baud rate of a Serial port.
- * 
- * Arguments:
- *  - port: The Serial port to set.
- *  - baud: The new baud rate. 
- */
-void IO_UART_setBaudRate(IO_UART_PORT_E port, IO_UART_BAUD_E baud);
-
-/* Returns the current set baud rate for a Serial port.
- *
- * Arguments:
- *  - port: The Serial port to check.
- */
-IO_UART_BAUD_E IO_UART_getBaudRate(IO_UART_PORT_E port);
+IO_UART_STATUS_E IO_UART_getStatus();
 
 #endif /* IO_UART_H */
