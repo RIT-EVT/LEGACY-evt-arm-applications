@@ -162,6 +162,7 @@
                    displayName="Important Files"
                    projectFiles="false">
       <itemPath>Makefile</itemPath>
+      <itemPath>../../../CAN.mc3</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
