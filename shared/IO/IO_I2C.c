@@ -105,8 +105,9 @@ void IO_I2C_processState()
 			
 		case IO_I2C_STAGE_TRANSFER:
 			/* Check if Tx is complete */
-			if (MC_I2C_TxComplete())
-			{
+			while (!MC_I2C_TxComplete());
+//			if(MC_I2C_TxComplete())
+            {
 				/* Check if ACK was received */
 				if (MC_I2C_ACKReceived())
 				{
@@ -126,21 +127,20 @@ void IO_I2C_processState()
 				{
 					/* No ACK received */
 					curStatus = I2C_MISSING_ACK;
-				}	
-			}
-			else
-			{
-				/* Tx was incomplete or there was an error */
-				curStatus = I2C_Tx_INCOMPLETE;
-			}
-
+				}
+            }
+//            else
+//            {
+//                curStatus = I2C_Tx_INCOMPLETE;
+//            }
 			break;
 			
 		case IO_I2C_TRANSFER_READ:
 			/* Read and store a new byte of data */
 			MC_I2C_BeginRx();
-			if (MC_I2C_RxRdy())
-			{
+			while (!MC_I2C_RxRdy());
+//            if(MC_I2C_RxRdy())
+            {
 				currentTRB.pbuffer[numRead] = MC_I2C_Rx();
 				
 				/* Increment number of bytes read */
@@ -159,12 +159,12 @@ void IO_I2C_processState()
 					/* No - Generate ACK */
 					MC_I2C_ACK();
 				}
-			}
-			else
-			{
-				/* Not ready to receive yet */
-				curStatus = I2C_Rx_NOT_RDY;
-			}
+            }
+//			else
+//			{
+//				/* Not ready to receive yet */
+//				curStatus = I2C_Rx_NOT_RDY;
+//			}
 			
 			break;
 			
@@ -174,7 +174,8 @@ void IO_I2C_processState()
 				/* Send next byte of data */
 				MC_I2C_Tx(currentTRB.pbuffer[numWritten]);
 				/* Check if Tx is complete */
-				if (MC_I2C_TxComplete())
+				while (!MC_I2C_TxComplete());
+//                if(MC_I2C_TxComplete())
 				{
 					/* Increment number of bytes written */
 					numWritten++;
@@ -197,11 +198,11 @@ void IO_I2C_processState()
 						}	
 					}
 				}
-				else
-				{
-					/* Tx Incomplete */
-					curStatus = I2C_Tx_INCOMPLETE;
-				}
+//				else
+//				{
+//					/* Tx Incomplete */
+//					curStatus = I2C_Tx_INCOMPLETE;
+//				}
 			}
 			else
 			{
@@ -337,5 +338,12 @@ IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB()
 I2C_STATUS_E getStatus()
 {
 	return curStatus;
+}
+
+/* TEMPORARY FUNCTION FOR THE SAKE OF DEBUGGING*/
+/* RETURNS THE CURRENT STATE OF THE STATE MACHINE*/
+IO_I2C_STATE_E getState()
+{
+    return currentState;
 }
 

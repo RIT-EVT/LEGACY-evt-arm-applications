@@ -86,5 +86,5 @@ IO_I2C_QUEUE_STATUS_E IO_I2C_dequeueTRB();
 void IO_I2C_read(uint8_t, uint8_t, uint8_t*);
 void IO_I2C_write(uint8_t, uint8_t, uint8_t*);
 I2C_STATUS_E getStatus();
-
+IO_I2C_STATE_E getState();
 #endif
