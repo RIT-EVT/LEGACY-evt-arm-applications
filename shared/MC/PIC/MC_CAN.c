@@ -15,17 +15,6 @@
  * =============================================================================
  */
 
-#define MC_CAN_CONFIG_MODE 0b100
-
-#define MC_CAN_EXTENDED_ID (1)
-#define MC_CAN_STANDARD_ID (0)
-
-#define MC_CAN_TRANSMIT_REMOTE_FRAME_REQUEST (1)
-#define MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST (0)
-
-#define MC_CAN_BUFFER_REQUEST_TRANSMIT (1)
-#define MC_CAN_BUFFER_NO_REQUEST (0)
-
 /* By definition, the Nominal Bit Time is programmable from a minimum of 8 TQ to a maximum of 25 TQ.
  * A value of 16 seems pretty standard 
  */
@@ -41,7 +30,6 @@
 #define MC_CAN_SYNC_JUMP_WIDTH ((2) - 1)
 
 #define MC_CAN_BAUD_RATE_PRESCALER(can_bitrate) ( ( (FREQUENCY * MC_CAN_TIME_QUANTA(can_bitrate)) / 2 ) - 1 )
-
 
 /* This part of the bit time is used to compensate for physical delay times within the network. These delay times
  * consist of the signal propagation time on the bus line and the internal delay time of the nodes. The length of
@@ -73,7 +61,6 @@
  */
 #define MC_CAN_PHASE_SEGMENT_2 ((5) - 1)
 
-
 /* The SAM bit controls how many times the RXCAN pin is sampled. Setting this bit
  * to a ?1? causes the bus to be sampled three times: twice at TQ/2 before the sample point and once at the normal
  * sample point (which is at the end of Phase Segment 1). The value of the bus is determined to be the value read
@@ -84,7 +71,6 @@
  * 0 = sample bus once at sample point.
  */
 #define MC_CAN_NUM_SAMPLES (0)
-
 
 /* The WAKIF interrupt is the only module interrupt that is still active in the Disable/Sleep mode. If the WAKDIS is
  * cleared and WAKIE is set, the processor will receive an interrupt whenever the module detects recessive to
@@ -101,7 +87,6 @@
  * 0 = Enable CAN bus activity wake-up feature.
  */
 #define MC_CAN_WAKE_UP_DISABLED (1)
-
 
 /* Selects CAN bus Line Filter for Wake-up bit
  * 1 = Use CAN bus line filter for wake-up
@@ -167,14 +152,12 @@
 /* === For ease of implementation we chose to use MC_CAN_LEGACY_MODE ====== END OF ECANCON SECTION ============================================ */
 
 
-
-
 /* RB0DBEN: Receive Buffer 0 Double-Buffer Enable bit
  * 1 = Receive Buffer 0 overflow will write to Receive Buffer 1
  * 0 = No Receive Buffer 0 overflow to Receive Buffer 1 
  */
 #define MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE (0)
-
+#define MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_ENABLE  (1)
 
 /* Mode 0:
  * RXM<1:0>: Receive Buffer Mode bit 1 (combines with RXM0 to form RXM<1:0> bits, see bit 5)
@@ -182,10 +165,11 @@
  * 10 = Receive only valid messages with extended identifier; EXIDEN in RXFnSIDL must be ?1?
  * 01 = Receive only valid messages with standard identifier; EXIDEN in RXFnSIDL must be ?0?
  * 00 = Receive all valid messages as per the EXIDEN bit in the RXFnSIDL register
+ * 
+ * for now, '01'  is chosen
  */
 #define MC_CAN_RECEIVE_BUFFER_MODE_BIT1 (0)
 #define MC_CAN_RECEIVE_BUFFER_MODE_BIT0 (1)
-
 
 /* Mode 0:
  * FILHIT<2:0>: Filter Hit bits
@@ -201,6 +185,56 @@
  */
 #define MC_CAN_RECEIVE_FILTER_HIT_0 (0)
 
+/* Receive acceptance filter value
+ */
+#define MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL (0)
+
+/* Interrupt control flags
+ * See data sheet page 435:
+ * 1 = Enable interrupt
+ * 0 = Disable interrupt
+ */
+#define MC_CAN_INTERRUPT_ENABLE (1)
+#define MC_CAN_INTERRUPT_DISABLE (0)
+
+/* CAN Operation Modes
+ * 1xx = Configuration mode
+ * 011 = Listen Only mode
+ * 010 = Loopback mode
+ * 001 = Disabled/Sleep mode
+ * 000 = Normal mode 
+ * See datasheet page 394/5
+ */
+#define MC_CAN_CONFIG_MODE      (0b100)
+#define MC_CAN_LISTEN_ONLY_MODE (0b011)
+#define MC_CAN_LOOPBACK_MODE    (0b010)
+#define MC_CAN_SLEEP_MODE       (0b001)
+#define MC_CAN_NORMAL_MODE      (0b000)
+
+/* EXIDE: Extended Identifier Enable
+ * 1 = Message will transmit extended ID, SID<10:0> become EID<28:18>
+ * 0 = Message will transmit standard ID, EID<17:0> are ignored 
+ * See page 401 of datasheet
+ */
+#define MC_CAN_EXTENDED_ID (1)
+#define MC_CAN_STANDARD_ID (0)
+
+/* TXRTR: Transmit Remote Frame Transmission Request
+ * 1 = Transmitted message will have the TXRTR bit set
+ * 0 = Transmitted message will have the TXRTR bit cleared
+ * See page 403 of the datasheet
+ */
+#define MC_CAN_TRANSMIT_REMOTE_FRAME_REQUEST (1)
+#define MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST (0)
+
+/* TXREQ: Transmit Request Status bit
+ * 1 = Requests sending a message; clears the TXABT, TXLARB and TXERR bits
+ * 0 = Automatically cleared when the message is successfully sent 
+ */
+#define MC_CAN_BUFFER_REQUEST_TRANSMIT (1)
+#define MC_CAN_BUFFER_NO_REQUEST (0)
+#define MC_CAN_BUFFER_TRANSMITTING (1)
+#define MC_CAN_BUFFER_FINISHED_TRANSMITTING (0)
 
 /* ===========================================================================================================================
  * Private module variables
@@ -214,10 +248,15 @@
  */
 
 void MC_CAN_setupCANPins();
-void MC_CAN_enterConfigMode();
+void MC_CAN_enterMode(uint8_t CANMode);
 void MC_CAN_enableRecieveBufferInterrupts();
 void MC_CAN_enableTansmitBufferInterrupts();
 void MC_CAN_setBaudRate(mc_can_baud_E baudrate);
+void MC_CAN_setCANIOControlRegister();
+void MC_CAN_setEnhancedCANControlRegister();
+void MC_CAN_setRecieveBuffer0ControlRegister();
+void MC_CAN_setRecieveBuffer1ControlRegister();
+
 
 
 
@@ -226,95 +265,20 @@ void MC_CAN_setBaudRate(mc_can_baud_E baudrate);
  * ===========================================================================================================================
  */
 
-void MC_CAN_init()
+void MC_CAN_init(mc_can_baud_E baudrate)
 {
-
     MC_CAN_setupCANPins();
+    //MC_INTERRUPTS_DISABLE_PIE3();
+    //MC_INTERRUPTS_DISABLE_PIR3();
     MC_CAN_enableRecieveBufferInterrupts();
     MC_CAN_enableTansmitBufferInterrupts();
-    MC_CAN_enterConfigMode();
-    MC_CAN_setBaudRate(MC_UART_BAUD_250K);
-
-
-
-/*////////////////////////////////////////////////////////////////
-//#if (ALT_CAN_PINS)
-//    TRISCbits.TRISC6 = TRIS_WRITE;
-//    LATCbits.LATC6 = TRIS_WRITE;
-//
-//    TRISCbits.TRISC7 = TRIS_READ;
-//    LATCbits.LATC7 = TRIS_READ;
-//
-//#else
-//    TRISBbits.TRISB2 = TRIS_WRITE;
-//    LATBbits.LATB2 = TRIS_WRITE;
-//
-//    TRISBbits.TRISB3 = TRIS_READ;
-//    LATBbits.LATB3 = TRIS_READ;
-//#endif
-//
-//
-//    PIE3 = 0;
-//    PIR3 = 0;
-//
-//    //Enable both recieve buffer interrupts
-//    //look up page 434 of the data sheet
-//    PIE5bits.RXB1IE = 1;
-//    PIE5bits.RXB0IE = 1;
-//
-//    PIE5bits.TXB0IE = 1;
-//
-//    CANCONbits.REQOP = CONFIG_MODE;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
-//    while(CANSTATbits.OPMODE != CONFIG_MODE){
-//        /* Wait until config mode is set */
-//    }
-//
-//
-//    BRGCON1bits.BRP = BAUD_RATE_PRESCALER;
-//    BRGCON1bits.SJW = SYNC_JUMP_WIDTH -1;
-//
-//    BRGCON2bits.SEG2PHTS = PHASE_SEGMENT_2_SELECT;
-//    BRGCON2bits.SAM = NUM_SAMPLES;
-//    BRGCON2bits.SEG1PH = PHASE_SEGMENT_1 -1;
-//    BRGCON2bits.PRSEG = PROPOGATION_SEGMENT -1;
-//
-//    BRGCON3bits.WAKDIS = WAKE_UP_DISABLED;
-//    BRGCON3bits.WAKFIL = WAKE_UP_FILTER;
-//    BRGCON3bits.SEG2PH = PHASE_SEGMENT_2 -1;
-//
-//    CIOCONbits.CLKSEL = 1;
-//
-//    ECANCONbits.MDSEL = LEGACY_MODE;
-//
-//    /* Initialize RBX0CON*/
-//    //Turn the mask/filter on. 
-//    //This is needed to stop the the recieve buffer from picking up the transmit's messages
-//    RXB0CONbits.RXM1 = 0;
-//    RXB0CONbits.RXM0 = 1;
-//    RXB0CONbits.RB0DBEN = 0;
-//    //set the mask to 0 to see everything on the bus
-//    RXM0SIDH = 0x00;
-//    RXM0SIDLbits.SID = 0x00;
-//
-//    /* Initialize RBX1CON */
-//    RXB1CONbits.RXM1 = 0;
-//    RXB1CONbits.RXM0 = 1;
-//    RXB1CONbits.FILHIT2 = 000;  /* same filter as RXB0CON */
-//    RXM1SIDH = 0x00;
-//    RXM1SIDLbits.SID = 0x00;
-//
-//    /* Return to normal Mode once all config. registers are set */
-//    CANCONbits.REQOP = NORMAL_MODE; /* i.e. CANCON = '' */
-//    while(CANSTATbits.OPMODE != NORMAL_MODE){
-//        /* Wait until normal mode is set  */
-//    }
-//
-//    //init global CAN variables
-//    CAN_bufferIndex = 0;
-//
-//    #if CAN_DEBUG
-//        printf("\r\nWelcome to CAN debugging! CANInit has just finished\r\n");
-//    #endif
+    MC_CAN_enterMode(MC_CAN_CONFIG_MODE);
+    MC_CAN_setBaudRate(baudrate);
+    MC_CAN_setCANIOControlRegister();
+    MC_CAN_setEnhancedCANControlRegister();
+    MC_CAN_setRecieveBuffer0ControlRegister();
+    MC_CAN_setRecieveBuffer1ControlRegister();
+    MC_CAN_enterMode(MC_CAN_NORMAL_MODE);
 }
 
 
@@ -328,11 +292,11 @@ void MC_CAN_setupCANPins()
     MC_pin_setDirection(MC_BOARD_CANRX, MC_PIN_INPUT);
 }
 
-void MC_CAN_enterConfigMode()
+void MC_CAN_enterMode(uint8_t CANMode)
 {
-    CANCONbits.REQOP = MC_CAN_CONFIG_MODE;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
-    while(CANSTATbits.OPMODE != MC_CAN_CONFIG_MODE){
-        /* Wait until config mode is set */
+    CANCONbits.REQOP = CANMode;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
+    while(CANSTATbits.OPMODE != CANMode){
+        /* Wait until mode is set */
     }
 }
 
@@ -372,8 +336,7 @@ void MC_CAN_setBaudRateControlRegisters(mc_can_baud_E baudrate)
             break;
         }
     }
-        
-        
+          
     baudRatePrescaler = MC_CAN_BAUD_RATE_PRESCALER(canBitrate);
     
     BRGCON1bits.BRP = baudRatePrescaler;
@@ -388,8 +351,6 @@ void MC_CAN_setBaudRateControlRegisters(mc_can_baud_E baudrate)
     BRGCON3bits.WAKFIL = MC_CAN_WAKE_UP_FILTER;
     BRGCON3bits.SEG2PH = MC_CAN_PHASE_SEGMENT_2;
 }
-
-
 
 void MC_CAN_setCANIOControlRegister()
 {
@@ -410,39 +371,39 @@ void MC_CAN_setRecieveBuffer0ControlRegister()
     RXB0CONbits.RXM0 = MC_CAN_RECEIVE_BUFFER_MODE_BIT0;
     RXB0CONbits.RB0DBEN = MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE;
     
-    
     //set the mask to 0 to see everything on the bus
-    RXM0SIDH = 0x00;
-    RXM0SIDLbits.SID = 0x00;
+    RXM0SIDH = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM0SIDLbits.SID = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
 }
 
 
-void MC_CAN_setRecieveBuffer0ControlRegister()
+void MC_CAN_setRecieveBuffer1ControlRegister()
 {
    /* Initialize RBX1CON */
     RXB1CONbits.RXM1 = MC_CAN_RECEIVE_BUFFER_MODE_BIT1;
     RXB1CONbits.RXM0 = MC_CAN_RECEIVE_BUFFER_MODE_BIT0;
+    
+    // DG: I don't know why we are setting this, seems to be a read only register...
     RXB1CONbits.FILHIT2 = MC_CAN_RECEIVE_FILTER_HIT_0;  
     
     //set the mask to 0 to see everything on the bus
     /* same filter as RXB0CON */
-    RXM1SIDH = 0x00;
-    RXM1SIDLbits.SID = 0x00;
+    RXM1SIDH = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM1SIDLbits.SID = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
 }
-
 
 
 void MC_CAN_enableRecieveBufferInterrupts()
 {
-    PIE5bits.RXB1IE = 1;
-    PIE5bits.RXB0IE = 1;
+    PIE5bits.RXB1IE = MC_CAN_INTERRUPT_ENABLE;
+    PIE5bits.RXB0IE = MC_CAN_INTERRUPT_ENABLE;
 }
 
 void MC_CAN_enableTansmitBufferInterrupts()
 {
-    PIE5bits.TXB0IE = 1;
-    PIE5bits.TXB1IE = 1;
-    PIE5bits.TXB2IE = 1;
+    PIE5bits.TXB0IE = MC_CAN_INTERRUPT_ENABLE;
+    PIE5bits.TXB1IE = MC_CAN_INTERRUPT_ENABLE;
+    PIE5bits.TXB2IE = MC_CAN_INTERRUPT_ENABLE;
 }
 
 uint8_t MC_CAN_Transmit(mc_can_frame_S data)

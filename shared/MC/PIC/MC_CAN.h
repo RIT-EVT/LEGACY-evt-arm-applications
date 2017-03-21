@@ -69,7 +69,7 @@ typedef struct mc_can_frame_S
  * Undefined:
  *  +   This function has already been called.
  */
-void MC_CAN_init();
+void MC_CAN_init(mc_can_baud_E baudrate);
 
 
 uint8_t MC_CAN_Transmit(mc_can_frame_S data);

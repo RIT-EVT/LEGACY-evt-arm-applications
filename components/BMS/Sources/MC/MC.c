@@ -20,7 +20,7 @@ void MC_1ms()
 
 void MC_10ms()
 {
-    MC_CAN_MESSAGE_S test_message;
+    mc_can_frame_S test_message;
     test_message.addr = 0xB54A;
     test_message.numBytes = 5;
     //Run any HW specific 10ms cyclic tasks
