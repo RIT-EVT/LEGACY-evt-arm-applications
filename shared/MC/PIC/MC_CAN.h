@@ -27,6 +27,12 @@ typedef enum mc_can_baud_E
     MC_UART_BAUD_1M,
 } mc_can_baud_E;
 
+typedef enum mc_can_register_E
+{
+    MC_CAN_REGISTER_CLEAR  = 0u,
+    MC_CAN_REGISTER_SET    = 1u,        
+} mc_can_register_E;
+
 
 /* ===========================================================================================================================
  * Public Structure definitions
@@ -57,6 +63,26 @@ typedef struct mc_can_frame_S
 } mc_can_frame_S;
 
 
+typedef union mc_can_receivePending_S
+{
+    struct
+    {
+        uint8_t pending;
+    };
+    struct
+    {
+        uint8_t RXB0     :1;
+        uint8_t RXB1     :1;
+        uint8_t RXB2     :1;
+        uint8_t RXB3     :1;
+        uint8_t RXB4     :1;
+        uint8_t RXB5     :1;
+        uint8_t RXB6     :1;
+        uint8_t RXB7     :1;
+    };
+} mc_can_receivePending_S;
+
+
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
@@ -73,5 +99,9 @@ void MC_CAN_init(mc_can_baud_E baudrate);
 
 
 uint8_t MC_CAN_Transmit(mc_can_frame_S data);
+
+void MC_CAN_dequeueMessage(mc_can_frame_S * canFrameOut);
+uint8_t MC_CAN_BufferIsEmpty();
+
 
 #endif  /* MC_CAN_H */
