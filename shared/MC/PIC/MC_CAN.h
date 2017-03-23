@@ -27,11 +27,61 @@ typedef enum mc_can_baud_E
     MC_UART_BAUD_1M,
 } mc_can_baud_E;
 
-typedef enum mc_can_register_E
+/* ============== This section is dedicated to setting up the operational mode register ECANCON (see page 439 of Datasheet)=====================*/
+
+/* Mode 0 - Legacy Mode is designed to be fully compatible with CAN modules used in PIC18CXX8 and PIC18FXX8 devices.
+ * This is the default mode of operation on all Reset conditions. As a result, module code written for the
+ * PIC18XX8 CAN module may be used on the ECAN module without any code changes.
+ * The following is the list of resources available in Mode 0:
+ *    - Three transmit buffers: TXB0, TXB1 and TXB2
+ *    - Two receive buffers: RXB0 and RXB1
+ *    - Two acceptance masks, one for each receive buffer: RXM0, RXM1
+ *    - Six acceptance filters, 2 for RXB0 and 4 for RXB1: RXF0, RXF1, RXF2, RXF3, RXF4, RXF5
+ *
+ */
+
+/* Mode 1 - Enhanced Legacy Mode is similar to Mode 0, with the exception that more resources are available in Mode 1.
+ * There are 16 acceptance filters and two acceptance mask registers. Acceptance Filter 15 can be used as either an
+ * acceptance filter or an acceptance mask register. In addition to three transmit and two receive buffers, there
+ * are six more message buffers. One or more of these additional buffers can be programmed as transmit or
+ * receive buffers. These additional buffers can also be programmed to automatically handle RTR messages.
+ * The following is the list of resources available in Mode 1:
+ *    - Three transmit buffers: TXB0, TXB1 and TXB2
+ *    - Two receive buffers: RXB0 and RXB1
+ *    - Six buffers programmable as TX or RX: B0-B5
+ *    - Automatic RTR handling on B0-B5
+ *    - Sixteen dynamically assigned acceptance filters: RXF0-RXF15
+ *    - Two dedicated acceptance mask registers; RXF15 programmable as third mask: RXM0-RXM1, RXF15
+ *    - Programmable data filter on standard identifier messages: SDFLC
+ *
+ */
+
+/* In Mode 2 -  Enhanced FIFO Mode, two or more receive buffers are used to form the receive FIFO (first in, first out) buffer. There is no
+ * one-to-one relationship between the receive buffer and acceptance filter registers. Any filter that is enabled and
+ * linked to any FIFO receive buffer can generate acceptance and cause FIFO to be updated.
+ * FIFO length is user-programmable, from 2-8 buffers deep. FIFO length is determined by the very first
+ * programmable buffer that is configured as a transmit buffer. For example, if Buffer 2 (B2) is programmed as a
+ * transmit buffer, FIFO consists of RXB0, RXB1, B0 and B1, creating a FIFO length of 4. If all programmable
+ * buffers are configured as receive buffers, FIFO will have the maximum length of 8.
+ * The following is the list of resources available in Mode 2:
+ *    - Three transmit buffers: TXB0, TXB1 and TXB2
+ *    - Two receive buffers: RXB0 and RXB1
+ *    - Six buffers programmable as TX or RX; receive buffers form FIFO: B0-B5
+ *    - Automatic RTR handling on B0-B5
+ *    - Sixteen acceptance filters: RXF0-RXF15
+ *    - Two dedicated acceptance mask registers; RXF15 programmable as third mask: RXM0-RXM1, RXF15
+ *    - Programmable data filter on standard identifier messages: SDFLC, useful for DeviceNet protocol
+ */
+/* =============================================================================================================================================*/
+
+typedef enum mc_can_mode_E
 {
-    MC_CAN_REGISTER_CLEAR  = 0u,
-    MC_CAN_REGISTER_SET    = 1u,        
-} mc_can_register_E;
+    MC_CAN_LEGACY_MODE          = 0u,
+    MC_CAN_ENHANCE_LEGACY_MODE  = 1u,
+    MC_CAN_ENHANCED_FIFO_MODE   = 2u,
+} mc_can_mode_E;
+
+
 
 
 /* ===========================================================================================================================
@@ -88,20 +138,25 @@ typedef union mc_can_receivePending_S
  * ===========================================================================================================================
  */
 
-/* Sets the CAN module to its default configuration.
- * 
- * All other MC_CAN functions are undefined until this is called.
- *
- * Undefined:
- *  +   This function has already been called.
+
+/* Sets the initialization parameters of the CAN module.
  */
-void MC_CAN_init(mc_can_baud_E baudrate);
+void MC_CAN_setRequestedBaudrate(mc_can_baud_E baudrate);
+void MC_CAN_setRequestedOperatingMode(mc_can_mode_E CANOperatingMode);
 
 
-uint8_t MC_CAN_Transmit(mc_can_frame_S data);
+/* Sets the CAN module up as defined by variables set via MC_CAN_setup().
+ * SHOULD ONLY BE CALLED BY TASK MANAGER.
+ * Must be called after setRequests are done by the IO layer
+ */
+void MC_CAN_init();
 
-void MC_CAN_dequeueMessage(mc_can_frame_S * canFrameOut);
-uint8_t MC_CAN_BufferIsEmpty();
+
+/* Immediate transmission of a CAN frame */
+uint8_t MC_CAN_transmit(mc_can_frame_S data);
+
+void MC_CAN_getMessage(mc_can_frame_S * canFrameOut);
+uint8_t MC_CAN_bufferIsEmpty();
 
 
 #endif  /* MC_CAN_H */

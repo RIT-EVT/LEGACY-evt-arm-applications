@@ -8,7 +8,7 @@
 #ifndef IO_CAN_H
 #define    IO_CAN_H
 
-void IO_CAN_messageQueue();
+void IO_CAN_init();
 
 #endif    /* IO_CAN_H */
 

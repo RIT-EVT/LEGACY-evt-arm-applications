@@ -6,12 +6,14 @@
 
 #include "IO.h"
 #include "IO_timer.h"
+#include "IO_CAN.h"
 
 void IO_init()
 {
     //Initialize the IO layer
 
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+    IO_CAN_init();
 }
 
 void IO_1ms()

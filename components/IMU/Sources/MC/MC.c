@@ -8,7 +8,9 @@
 
 void MC_init()
 {
-    //Initialize the HW layer
+    //Initialize the MC layer
+    MC_CAN_init();
+    
 }
 
 void MC_1ms()

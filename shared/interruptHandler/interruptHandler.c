@@ -7,7 +7,7 @@
 
 #include "interruptHandler.h"
 #include "taskManager.h"
-#include "IO_CAN.h"
+#include "MC_CAN.h"
 #include "xc.h"
 #include "timers.h"
 
@@ -21,7 +21,6 @@ void init_interruptHandler()
 
 void interrupt interruptHandler()
 {
-
     //Timer4 trigger interrupt flag
     if (TMR4IE && TMR4IF)
     {
@@ -33,13 +32,13 @@ void interrupt interruptHandler()
     if (RXBnIE && RXB0IF)
     {
         RXB0IF = 0; //turn off triggered flag
-        IO_CAN_messageQueue(); //Handle the message
+        MC_CAN_getBuffers(); //Handle the message
     }
     
     //CAN RX Buffer 1 interrupt flag
     if (RXBnIE && RXB1IF)
     {
         RXB1IF = 0; //turn off triggered flag
-        IO_CAN_messageQueue(); //Handle the message
+        MC_CAN_getBuffers(); //Handle the message
     }
 }

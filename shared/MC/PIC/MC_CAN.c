@@ -7,9 +7,6 @@
 #include "MC_board.h"
 #include "MC_processor.h"
 
-#include "MC_pin.h"
-#include "MC_GPIO.h"
-
 /* =============================================================================
  * Private Module constant definitions
  * =============================================================================
@@ -100,61 +97,6 @@
  */
 #define MC_CAN_CLOCK_SOURCE_OSCILLATOR (1)
 
-/* ============== This section is dedicated to setting up the operational mode register ECANCON (see page 439 of Datasheet)=====================*/
-
-/* Mode 0 - Legacy Mode is designed to be fully compatible with CAN modules used in PIC18CXX8 and PIC18FXX8 devices.
- * This is the default mode of operation on all Reset conditions. As a result, module code written for the
- * PIC18XX8 CAN module may be used on the ECAN module without any code changes.
- * The following is the list of resources available in Mode 0:
- *    - Three transmit buffers: TXB0, TXB1 and TXB2
- *    - Two receive buffers: RXB0 and RXB1
- *    - Two acceptance masks, one for each receive buffer: RXM0, RXM1
- *    - Six acceptance filters, 2 for RXB0 and 4 for RXB1: RXF0, RXF1, RXF2, RXF3, RXF4, RXF5
- *
- */
-#define MC_CAN_LEGACY_MODE (0)
-
-/* Mode 1 - Enhanced Legacy Mode is similar to Mode 0, with the exception that more resources are available in Mode 1.
- * There are 16 acceptance filters and two acceptance mask registers. Acceptance Filter 15 can be used as either an
- * acceptance filter or an acceptance mask register. In addition to three transmit and two receive buffers, there
- * are six more message buffers. One or more of these additional buffers can be programmed as transmit or
- * receive buffers. These additional buffers can also be programmed to automatically handle RTR messages.
- * The following is the list of resources available in Mode 1:
- *    - Three transmit buffers: TXB0, TXB1 and TXB2
- *    - Two receive buffers: RXB0 and RXB1
- *    - Six buffers programmable as TX or RX: B0-B5
- *    - Automatic RTR handling on B0-B5
- *    - Sixteen dynamically assigned acceptance filters: RXF0-RXF15
- *    - Two dedicated acceptance mask registers; RXF15 programmable as third mask: RXM0-RXM1, RXF15
- *    - Programmable data filter on standard identifier messages: SDFLC
- *
- */
-#define MC_CAN_ENHANCE_LEGACY_MODE (1)
-
-/* In Mode 2 -  Enhanced FIFO Mode, two or more receive buffers are used to form the receive FIFO (first in, first out) buffer. There is no
- * one-to-one relationship between the receive buffer and acceptance filter registers. Any filter that is enabled and
- * linked to any FIFO receive buffer can generate acceptance and cause FIFO to be updated.
- * FIFO length is user-programmable, from 2-8 buffers deep. FIFO length is determined by the very first
- * programmable buffer that is configured as a transmit buffer. For example, if Buffer 2 (B2) is programmed as a
- * transmit buffer, FIFO consists of RXB0, RXB1, B0 and B1, creating a FIFO length of 4. If all programmable
- * buffers are configured as receive buffers, FIFO will have the maximum length of 8.
- * The following is the list of resources available in Mode 2:
- *    - Three transmit buffers: TXB0, TXB1 and TXB2
- *    - Two receive buffers: RXB0 and RXB1
- *    - Six buffers programmable as TX or RX; receive buffers form FIFO: B0-B5
- *    - Automatic RTR handling on B0-B5
- *    - Sixteen acceptance filters: RXF0-RXF15
- *    - Two dedicated acceptance mask registers; RXF15 programmable as third mask: RXM0-RXM1, RXF15
- *    - Programmable data filter on standard identifier messages: SDFLC, useful for DeviceNet protocol
- */
-#define MC_CAN_ENHANCED_FIFO_MODE (2)
-
-//Todo: DG: make this whole thing an enum!
-#define MC_CAN_CHOSEN_MODE MC_CAN_LEGACY_MODE
-
-/* === For ease of implementation we chose to use MC_CAN_LEGACY_MODE ====== END OF ECANCON SECTION ============================================ */
-
-
 /* RB0DBEN: Receive Buffer 0 Double-Buffer Enable bit
  * 1 = Receive Buffer 0 overflow will write to Receive Buffer 1
  * 0 = No Receive Buffer 0 overflow to Receive Buffer 1 
@@ -200,20 +142,6 @@
 #define MC_CAN_INTERRUPT_ENABLE (1)
 #define MC_CAN_INTERRUPT_DISABLE (0)
 
-/* CAN Operation Modes
- * 1xx = Configuration mode
- * 011 = Listen Only mode
- * 010 = Loopback mode
- * 001 = Disabled/Sleep mode
- * 000 = Normal mode 
- * See datasheet page 394/5
- */
-#define MC_CAN_CONFIG_MODE      (0b100)
-#define MC_CAN_LISTEN_ONLY_MODE (0b011)
-#define MC_CAN_LOOPBACK_MODE    (0b010)
-#define MC_CAN_SLEEP_MODE       (0b001)
-#define MC_CAN_NORMAL_MODE      (0b000)
-
 /* EXIDE: Extended Identifier Enable
  * 1 = Message will transmit extended ID, SID<10:0> become EID<28:18>
  * 0 = Message will transmit standard ID, EID<17:0> are ignored 
@@ -245,6 +173,36 @@
 #define MC_CAN_RECEIVE_BUFFER_SIZE (8)
 
 
+/* ===========================================================================================================================
+ * Private Enumerated type definitions
+ * ===========================================================================================================================
+ */
+
+typedef enum mc_can_register_E
+{
+    MC_CAN_REGISTER_CLEAR  = 0u,
+    MC_CAN_REGISTER_SET    = 1u,        
+} mc_can_register_E;
+
+
+/* CAN Operation Modes
+ * 1xx = Configuration mode
+ * 011 = Listen Only mode
+ * 010 = Loopback mode
+ * 001 = Disabled/Sleep mode
+ * 000 = Normal mode 
+ * See datasheet page 394/5
+ */
+typedef enum mc_can_operatingMode_E
+{
+    MC_CAN_NORMAL_MODE         = 0u,
+    MC_CAN_SLEEP_MODE          = 1u,
+    MC_CAN_LOOPBACK_MODE       = 2u,
+    MC_CAN_LISTEN_ONLY_MODE    = 3u,
+    MC_CAN_CONFIG_MODE         = 4u,
+            
+} mc_can_operatingMode_E;
+
 
 /* ===========================================================================================================================
  * Private module variables
@@ -254,7 +212,9 @@ mc_can_frame_S CAN_receiveBuffer[MC_CAN_RECEIVE_BUFFER_SIZE];
 uint8_t CAN_receiveBufferIn;
 uint8_t CAN_receiveBufferOut;
 
-mc_can_receivePending_S CAN_receivePending;
+mc_can_receivePending_S CAN_pendingHWBuffers;
+mc_can_mode_E CAN_requestedOperatingMode;
+mc_can_baud_E CAN_requestedBaudrate;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -262,14 +222,15 @@ mc_can_receivePending_S CAN_receivePending;
  */
 
 void MC_CAN_setupCANPins();
-void MC_CAN_enterMode(uint8_t CANMode);
+void MC_CAN_enterMode(mc_can_operatingMode_E CANMode);
 void MC_CAN_enableRecieveBufferInterrupts();
 void MC_CAN_enableTansmitBufferInterrupts();
-void MC_CAN_setBaudRate(mc_can_baud_E baudrate);
+void MC_CAN_setBaudrate();
 void MC_CAN_setCANIOControlRegister();
 void MC_CAN_setEnhancedCANControlRegister();
 void MC_CAN_setRecieveBuffer0ControlRegister();
 void MC_CAN_setRecieveBuffer1ControlRegister();
+void MC_CAN_updatePendingHWBuffers();
 
 void MC_CAN_getRXBuffer0();
 void MC_CAN_getRXBuffer1();
@@ -288,12 +249,22 @@ void CAN_receiveBufferOutIncriment();
  * ===========================================================================================================================
  */
 
-void MC_CAN_init(mc_can_baud_E baudrate)
+void MC_CAN_setRequestedBaudrate(mc_can_baud_E baudrate)
+{
+    CAN_requestedBaudrate = baudrate;
+}
+
+void MC_CAN_setRequestedOperatingMode(mc_can_mode_E CANOperatingMode)
+{
+    CAN_requestedOperatingMode = CANOperatingMode;
+}
+
+void MC_CAN_init()
 {
     //Initialize module variables
     CAN_receiveBufferIn = 0;
     CAN_receiveBufferOut = 0;
-    CAN_receivePending.pending = 0;
+    CAN_pendingHWBuffers.pending = 0;
     
     MC_CAN_setupCANPins();
     //MC_INTERRUPTS_DISABLE_PIE3();
@@ -301,7 +272,7 @@ void MC_CAN_init(mc_can_baud_E baudrate)
     MC_CAN_enableRecieveBufferInterrupts();
     MC_CAN_enableTansmitBufferInterrupts();
     MC_CAN_enterMode(MC_CAN_CONFIG_MODE);
-    MC_CAN_setBaudRate(baudrate);
+    MC_CAN_setBaudrate();
     MC_CAN_setCANIOControlRegister();
     MC_CAN_setEnhancedCANControlRegister();
     MC_CAN_setRecieveBuffer0ControlRegister();
@@ -320,7 +291,7 @@ void MC_CAN_setupCANPins()
     MC_pin_setDirection(MC_BOARD_CANRX, MC_PIN_INPUT);
 }
 
-void MC_CAN_enterMode(uint8_t CANMode)
+void MC_CAN_enterMode(mc_can_operatingMode_E CANMode)
 {
     CANCONbits.REQOP = CANMode;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
     while(CANSTATbits.OPMODE != CANMode){
@@ -328,12 +299,12 @@ void MC_CAN_enterMode(uint8_t CANMode)
     }
 }
 
-void MC_CAN_setBaudRateControlRegisters(mc_can_baud_E baudrate)
+void MC_CAN_setBaudrate()
 {
     uint24_t canBitrate;
     uint8_t baudRatePrescaler;
     
-    switch (baudrate)
+    switch (CAN_requestedBaudrate)
     {
         case MC_UART_BAUD_125K:
         {
@@ -387,7 +358,7 @@ void MC_CAN_setCANIOControlRegister()
 
 void MC_CAN_setEnhancedCANControlRegister()
 {
-    ECANCONbits.MDSEL = MC_CAN_CHOSEN_MODE;
+    ECANCONbits.MDSEL = CAN_requestedOperatingMode;
 }
 
 void MC_CAN_setRecieveBuffer0ControlRegister()
@@ -420,7 +391,6 @@ void MC_CAN_setRecieveBuffer1ControlRegister()
     RXM1SIDLbits.SID = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
 }
 
-
 void MC_CAN_enableRecieveBufferInterrupts()
 {
     PIE5bits.RXB1IE = MC_CAN_INTERRUPT_ENABLE;
@@ -434,7 +404,7 @@ void MC_CAN_enableTansmitBufferInterrupts()
     PIE5bits.TXB2IE = MC_CAN_INTERRUPT_ENABLE;
 }
 
-uint8_t MC_CAN_Transmit(mc_can_frame_S data)
+uint8_t MC_CAN_transmit(mc_can_frame_S data)
 {
     uint8_t returnValue = 0;
     
@@ -532,7 +502,7 @@ uint8_t MC_CAN_Transmit(mc_can_frame_S data)
     return returnValue;
 }
 
-void MC_CAN_dequeueMessage(mc_can_frame_S * canFrameOut)
+void MC_CAN_getMessage(mc_can_frame_S * canFrameOut)
 {
     canFrameOut->addr = CAN_receiveBuffer[CAN_receiveBufferOut].addr;
     canFrameOut->data[0] = CAN_receiveBuffer[CAN_receiveBufferOut].data[0];
@@ -550,62 +520,63 @@ void MC_CAN_dequeueMessage(mc_can_frame_S * canFrameOut)
     CAN_receiveBufferOutIncriment();
 }
 
-uint8_t MC_CAN_BufferIsEmpty()
+uint8_t MC_CAN_bufferIsEmpty()
 {
     return (CAN_receiveBufferOut == CAN_receiveBufferIn);
 }
 
 
-void MC_CAN_updatePending()
+void MC_CAN_updatePendingHWBuffers()
 {
-    CAN_receivePending.RXB0 = RXB0CONbits.RXFUL;
-    CAN_receivePending.RXB1 = RXB1CONbits.RXFUL;
-#if (MC_CAN_CHOSEN_MODE != MC_CAN_LEGACY_MODE)
-    CAN_receivePending.RXB2 = B0CONbits.RXFUL;
-    CAN_receivePending.RXB3 = B1CONbits.RXFUL;
-    CAN_receivePending.RXB4 = B2CONbits.RXFUL;
-    CAN_receivePending.RXB5 = B3CONbits.RXFUL;
-    CAN_receivePending.RXB6 = B4CONbits.RXFUL;
-    CAN_receivePending.RXB7 = B5CONbits.RXFUL;
-#endif
+    CAN_pendingHWBuffers.RXB0 = RXB0CONbits.RXFUL;
+    CAN_pendingHWBuffers.RXB1 = RXB1CONbits.RXFUL;
+    if (CAN_requestedOperatingMode != MC_CAN_LEGACY_MODE)
+    {
+        CAN_pendingHWBuffers.RXB2 = B0CONbits.RXFUL;
+        CAN_pendingHWBuffers.RXB3 = B1CONbits.RXFUL;
+        CAN_pendingHWBuffers.RXB4 = B2CONbits.RXFUL;
+        CAN_pendingHWBuffers.RXB5 = B3CONbits.RXFUL;
+        CAN_pendingHWBuffers.RXB6 = B4CONbits.RXFUL;
+        CAN_pendingHWBuffers.RXB7 = B5CONbits.RXFUL;
+    }
 }
 
 
 void MC_CAN_getBuffers()
 {
-    MC_CAN_updatePending();
-    if (CAN_receivePending.pending != 0)
+    MC_CAN_updatePendingHWBuffers();
+    if (CAN_pendingHWBuffers.pending != 0)
     {
-        if (CAN_receivePending.RXB0)
+        if (CAN_pendingHWBuffers.RXB0)
         {
             MC_CAN_getRXBuffer0();
         }
-        if (CAN_receivePending.RXB1)
+        if (CAN_pendingHWBuffers.RXB1)
         {
             MC_CAN_getRXBuffer1();
         }
 #if (MC_CAN_CHOSEN_MODE != MC_CAN_LEGACY_MODE)
-        if (CAN_receivePending.RXB2)
+        if (CAN_pendingHWBuffers.RXB2)
         {
             MC_CAN_getRXBuffer2();
         }
-        if (CAN_receivePending.RXB3)
+        if (CAN_pendingHWBuffers.RXB3)
         {
             MC_CAN_getRXBuffer3();
         }
-        if (CAN_receivePending.RXB4)
+        if (CAN_pendingHWBuffers.RXB4)
         {
             MC_CAN_getRXBuffer4();
         }
-        if (CAN_receivePending.RXB5)
+        if (CAN_pendingHWBuffers.RXB5)
         {
             MC_CAN_getRXBuffer5();
         }
-        if (CAN_receivePending.RXB6)
+        if (CAN_pendingHWBuffers.RXB6)
         {
             MC_CAN_getRXBuffer6();
         }
-        if (CAN_receivePending.RXB7)
+        if (CAN_pendingHWBuffers.RXB7)
         {
             MC_CAN_getRXBuffer7();
         }
