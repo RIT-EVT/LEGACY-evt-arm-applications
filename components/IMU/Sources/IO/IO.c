@@ -6,12 +6,14 @@
 
 #include "IO.h"
 #include "IO_timer.h"
+#include "IO_UART.h"
 
 void IO_init()
 {
     //Initialize the IO layer
 
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+    IO_UART_initUART(IO_UART_CHANNEL2, IO_UART_BAUD_9600);
 }
 
 void IO_1ms()
@@ -22,6 +24,7 @@ void IO_1ms()
 void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
+    IO_UART_processState();
 }
 
 void IO_100ms()
