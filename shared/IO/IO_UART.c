@@ -4,7 +4,8 @@
 */
 
 #include "IO_UART.h"
-
+#include <usart.h>
+#include <stdio.h>
 /* ========================================================================
  * Private Macro Definitions
  * ========================================================================
@@ -126,6 +127,22 @@ void initRingBuffer(RING_BUFFER_S *rb)
 /* Opens a Serial communication port. */
 void IO_UART_initUART(IO_UART_CHANNEL_E port, IO_UART_BAUD_E baud)
 {
+    /* Code copied from UART validation*/
+    TRISBbits.TRISB6=0;
+    TRISBbits.TRISB7=0;
+    const unsigned SPBRG=((8000000/9600)/16)-1;
+    Open2USART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG);
+    puts2USART("Welcome to UART!");
+    
+     UARTChannel = port;
+
+    /* Initialize the ring buffers. */
+    initRingBuffer(&UARTTxBuffer);
+    initRingBuffer(&UARTRxBuffer);
+
+    UARTStatus = IO_UART_GOOD;
+    //printf("Welcome to UART!\n");
+#if 0 /* Disable all this code */
     /* TODO: covert IO channels and baud to MC channels and baud */
     /* If the current channel is open, there's nothing we can do. */
     if(MC_UART_isChannelOpen(UARTChannel))
@@ -146,13 +163,8 @@ void IO_UART_initUART(IO_UART_CHANNEL_E port, IO_UART_BAUD_E baud)
     
     /* Initialize the desired UART Channel */
     MC_UART_initUART(port);
-    UARTChannel = port;
-
-    /* Initialize the ring buffers. */
-    initRingBuffer(&UARTTxBuffer);
-    initRingBuffer(&UARTRxBuffer);
-
-    UARTStatus = IO_UART_GOOD;
+   
+#endif
 }
 
 void IO_UART_closeUART()
