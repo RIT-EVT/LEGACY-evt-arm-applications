@@ -267,7 +267,6 @@
                   value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
-        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -508,10 +507,6 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
-        <property key="warningmessagebreakoptions.W0109_SIM_PERIPHERAL_IN_DEVELOPMENT"
-                  value="report"/>
-        <property key="warningmessagebreakoptions.W0110_SIM_UNEXPECTED_EVENT"
-                  value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0202_ADC_GO_DONE_BIT" value="report"/>
@@ -591,9 +586,6 @@
         <property key="warningmessagebreakoptions.W0241_ADC_FRACTIONAL_NOT_ALLOWED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0242_ADC_BG_INT_BEFORE_PWR"
-                  value="report"/>
-        <property key="warningmessagebreakoptions.W0243_ADC_INVALID_TAD" value="report"/>
-        <property key="warningmessagebreakoptions.W0244_ADC_CONVERSION_ABORTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0400_PWM_PWM_FASTER_THAN_FOSC"
                   value="report"/>
@@ -753,7 +745,6 @@
                   value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
-        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -1228,12 +1219,11 @@
                   value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
-        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
-        <property key="optimization-assembler" value="true"/>
-        <property key="optimization-assembler-files" value="true"/>
-        <property key="optimization-debug" value="true"/>
+        <property key="optimization-assembler" value="false"/>
+        <property key="optimization-assembler-files" value="false"/>
+        <property key="optimization-debug" value="false"/>
         <property key="optimization-global" value="true"/>
         <property key="optimization-invariant-enable" value="false"/>
         <property key="optimization-invariant-value" value="16"/>
@@ -1282,7 +1272,7 @@
         <property key="initialize-data" value="true"/>
         <property key="keep-generated-startup.as" value="false"/>
         <property key="link-in-c-library" value="true"/>
-        <property key="link-in-peripheral-library" value="false"/>
+        <property key="link-in-peripheral-library" value="true"/>
         <property key="managed-stack" value="false"/>
         <property key="opt-xc8-linker-file" value="false"/>
         <property key="opt-xc8-linker-link_startup" value="false"/>
