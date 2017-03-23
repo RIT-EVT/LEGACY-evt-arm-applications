@@ -15,13 +15,6 @@
 #define UART_RING_BUFFER_SIZE (128)
 
 /* ========================================================================
- * Private Macro Definitions
- * ========================================================================
-*/
-#define RING_BUFFER_SIZE (128)
-#define UART_BAUDRATE (MC_UART_BAUD_9600)
-
-/* ========================================================================
  * Private Structure Definitions
  * ========================================================================
 */
@@ -126,7 +119,6 @@ void io_uart_initUART(io_uart_channel_E port, io_uart_baud_E baud)
 {
         
     uartChannel = (mc_uart_channel_E) port;
-
     /* If the current channel is open, there's nothing we can do. */
     if(mc_uart_isChannelOpen(uartChannel))
     {
