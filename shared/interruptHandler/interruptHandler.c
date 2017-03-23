@@ -32,13 +32,13 @@ void interrupt interruptHandler()
     if (RXBnIE && RXB0IF)
     {
         RXB0IF = 0; //turn off triggered flag
-        MC_CAN_getBuffers(); //Handle the message
+        MC_CAN_getRXBuffer0(); //Handle the message
     }
     
     //CAN RX Buffer 1 interrupt flag
     if (RXBnIE && RXB1IF)
     {
         RXB1IF = 0; //turn off triggered flag
-        MC_CAN_getBuffers(); //Handle the message
+        MC_CAN_getRXBuffer1(); //Handle the message
     }
 }

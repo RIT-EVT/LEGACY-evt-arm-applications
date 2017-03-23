@@ -6,6 +6,7 @@
 #include "MC_CAN.h"
 #include "MC_board.h"
 #include "MC_processor.h"
+#include <string.h> // for memcpy())
 
 /* =============================================================================
  * Private Module constant definitions
@@ -404,7 +405,7 @@ void MC_CAN_enableTansmitBufferInterrupts()
     PIE5bits.TXB2IE = MC_CAN_INTERRUPT_ENABLE;
 }
 
-uint8_t MC_CAN_transmit(mc_can_frame_S data)
+uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
 {
     uint8_t returnValue = 0;
     
@@ -414,26 +415,26 @@ uint8_t MC_CAN_transmit(mc_can_frame_S data)
 
         /* Transmit Buffer 0 Standard Identifier Registers*/
         TXB0SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
-        TXB0SIDLbits.SID = data.addr0_2;
-        TXB0SIDHbits.SID = data.addr3_10;
+        TXB0SIDLbits.SID = frame->addr0_2;
+        TXB0SIDHbits.SID = frame->addr3_10;
         
         
         /* Transmit Buffer 0 Data Length Code Register*/
         TXB0DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
-        TXB0DLCbits.DLC = data.numBytes;
+        TXB0DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 0 Data Field Registers*/
-        TXB0D0 = data.data[0];
-        TXB0D1 = data.data[1];
-        TXB0D2 = data.data[2];
-        TXB0D3 = data.data[3];
-        TXB0D4 = data.data[4];
-        TXB0D5 = data.data[5];
-        TXB0D6 = data.data[6];
-        TXB0D7 = data.data[7];
+        TXB0D0 = frame->data[0];
+        TXB0D1 = frame->data[1];
+        TXB0D2 = frame->data[2];
+        TXB0D3 = frame->data[3];
+        TXB0D4 = frame->data[4];
+        TXB0D5 = frame->data[5];
+        TXB0D6 = frame->data[6];
+        TXB0D7 = frame->data[7];
 
         /* Transmit Buffer 0 Control Register*/
-        TXB0CONbits.TXPRI = data.priority;
+        TXB0CONbits.TXPRI = frame->priority;
         TXB0CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
@@ -445,25 +446,25 @@ uint8_t MC_CAN_transmit(mc_can_frame_S data)
 
         /* Transmit Buffer 1 Standard Identifier Registers*/
         TXB1SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
-        TXB1SIDLbits.SID = data.addr0_2;
-        TXB1SIDHbits.SID = data.addr3_10;
+        TXB1SIDLbits.SID = frame->addr0_2;
+        TXB1SIDHbits.SID = frame->addr3_10;
         
         /* Transmit Buffer 1 Data Length Code Register*/
         TXB1DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
-        TXB1DLCbits.DLC = data.numBytes;
+        TXB1DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 1 Data Field Registers*/
-        TXB1D0 = data.data[0];
-        TXB1D1 = data.data[1];
-        TXB1D2 = data.data[2];
-        TXB1D3 = data.data[3];
-        TXB1D4 = data.data[4];
-        TXB1D5 = data.data[5];
-        TXB1D6 = data.data[6];
-        TXB1D7 = data.data[7];
+        TXB1D0 = frame->data[0];
+        TXB1D1 = frame->data[1];
+        TXB1D2 = frame->data[2];
+        TXB1D3 = frame->data[3];
+        TXB1D4 = frame->data[4];
+        TXB1D5 = frame->data[5];
+        TXB1D6 = frame->data[6];
+        TXB1D7 = frame->data[7];
 
         /* Transmit Buffer 1 Control Register*/
-        TXB1CONbits.TXPRI = data.priority;
+        TXB1CONbits.TXPRI = frame->priority;
         TXB1CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
@@ -475,25 +476,25 @@ uint8_t MC_CAN_transmit(mc_can_frame_S data)
 
         /* Transmit Buffer 2 Standard Identifier Registers*/
         TXB2SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
-        TXB2SIDLbits.SID = data.addr0_2;
-        TXB2SIDHbits.SID = data.addr3_10;
+        TXB2SIDLbits.SID = frame->addr0_2;
+        TXB2SIDHbits.SID = frame->addr3_10;
         
         /* Transmit Buffer 2 Data Length Code Register*/
         TXB2DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
-        TXB2DLCbits.DLC = data.numBytes;
+        TXB2DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 2 Data Field Registers*/
-        TXB2D0 = data.data[0];
-        TXB2D1 = data.data[1];
-        TXB2D2 = data.data[2];
-        TXB2D3 = data.data[3];
-        TXB2D4 = data.data[4];
-        TXB2D5 = data.data[5];
-        TXB2D6 = data.data[6];
-        TXB2D7 = data.data[7];
+        TXB2D0 = frame->data[0];
+        TXB2D1 = frame->data[1];
+        TXB2D2 = frame->data[2];
+        TXB2D3 = frame->data[3];
+        TXB2D4 = frame->data[4];
+        TXB2D5 = frame->data[5];
+        TXB2D6 = frame->data[6];
+        TXB2D7 = frame->data[7];
 
         /* Transmit Buffer 2 Control Register*/
-        TXB2CONbits.TXPRI = data.priority;
+        TXB2CONbits.TXPRI = frame->priority;
         TXB2CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
@@ -504,8 +505,12 @@ uint8_t MC_CAN_transmit(mc_can_frame_S data)
 
 void MC_CAN_getMessage(mc_can_frame_S * canFrameOut)
 {
-    canFrameOut->addr = CAN_receiveBuffer[CAN_receiveBufferOut].addr;
-    canFrameOut->data[0] = CAN_receiveBuffer[CAN_receiveBufferOut].data[0];
+    canFrameOut->address = CAN_receiveBuffer[CAN_receiveBufferOut].address;
+    canFrameOut->numBytes = CAN_receiveBuffer[CAN_receiveBufferOut].numBytes;
+    canFrameOut->priority = CAN_receiveBuffer[CAN_receiveBufferOut].priority;
+    
+    memcpy(canFrameOut->data, CAN_receiveBuffer[CAN_receiveBufferOut].data, CAN_receiveBuffer[CAN_receiveBufferOut].numBytes ); 
+/*    canFrameOut->data[0] = CAN_receiveBuffer[CAN_receiveBufferOut].data[0];
     canFrameOut->data[1] = CAN_receiveBuffer[CAN_receiveBufferOut].data[1];
     canFrameOut->data[2] = CAN_receiveBuffer[CAN_receiveBufferOut].data[2];
     canFrameOut->data[3] = CAN_receiveBuffer[CAN_receiveBufferOut].data[3];
@@ -513,8 +518,7 @@ void MC_CAN_getMessage(mc_can_frame_S * canFrameOut)
     canFrameOut->data[5] = CAN_receiveBuffer[CAN_receiveBufferOut].data[5];
     canFrameOut->data[6] = CAN_receiveBuffer[CAN_receiveBufferOut].data[6];
     canFrameOut->data[7] = CAN_receiveBuffer[CAN_receiveBufferOut].data[7];
-    canFrameOut->numBytes = CAN_receiveBuffer[CAN_receiveBufferOut].numBytes;
-    canFrameOut->priority = CAN_receiveBuffer[CAN_receiveBufferOut].priority;
+ */
     
     /* Since we just wrote all of the data out of CAN_receiveBuffer, increment the out index */
     CAN_receiveBufferOutIncriment();

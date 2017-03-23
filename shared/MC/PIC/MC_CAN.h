@@ -94,7 +94,7 @@ typedef struct mc_can_frame_S
     {
         struct
         {
-            uint16_t addr;
+            uint16_t address;
         };
         struct
         {
@@ -153,7 +153,7 @@ void MC_CAN_init();
 
 
 /* Immediate transmission of a CAN frame */
-uint8_t MC_CAN_transmit(mc_can_frame_S data);
+uint8_t MC_CAN_transmit(mc_can_frame_S * frame);
 
 void MC_CAN_getMessage(mc_can_frame_S * canFrameOut);
 uint8_t MC_CAN_bufferIsEmpty();
