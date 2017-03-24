@@ -41,7 +41,7 @@ typedef struct IO_can_message_S
  */
 void IO_CAN_init();
 
-uint8_t IO_CAN_transmitMessage(IO_can_message_S message);
+uint8_t IO_CAN_transmitMessage(IO_can_message_S * message);
 void IO_CAN_getMessage(IO_can_message_S * returnMessage);
 uint8_t IO_CAN_bufferIsEmpty();
 

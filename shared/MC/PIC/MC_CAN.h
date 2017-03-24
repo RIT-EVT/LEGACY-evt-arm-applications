@@ -20,11 +20,11 @@
  */
 typedef enum mc_can_baud_E
 {
-    MC_UART_BAUD_DEFAULT,
-    MC_UART_BAUD_125K,
-    MC_UART_BAUD_250K,
-    MC_UART_BAUD_500K,
-    MC_UART_BAUD_1M,
+    MC_CAN_BAUD_DEFAULT,
+    MC_CAN_BAUD_125K,
+    MC_CAN_BAUD_250K,
+    MC_CAN_BAUD_500K,
+    MC_CAN_BAUD_1M,
 } mc_can_baud_E;
 
 /* ============== This section is dedicated to setting up the operational mode register ECANCON (see page 439 of Datasheet)=====================*/
@@ -157,6 +157,9 @@ uint8_t MC_CAN_transmit(mc_can_frame_S * frame);
 
 void MC_CAN_getMessage(mc_can_frame_S * canFrameOut);
 uint8_t MC_CAN_bufferIsEmpty();
+
+void MC_CAN_getRXBuffer0();
+void MC_CAN_getRXBuffer1();
 
 
 #endif  /* MC_CAN_H */

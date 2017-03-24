@@ -233,8 +233,6 @@ void MC_CAN_setRecieveBuffer0ControlRegister();
 void MC_CAN_setRecieveBuffer1ControlRegister();
 void MC_CAN_updatePendingHWBuffers();
 
-void MC_CAN_getRXBuffer0();
-void MC_CAN_getRXBuffer1();
 void MC_CAN_getRXBuffer2();
 void MC_CAN_getRXBuffer3();
 void MC_CAN_getRXBuffer4();
@@ -307,30 +305,30 @@ void MC_CAN_setBaudrate()
     
     switch (CAN_requestedBaudrate)
     {
-        case MC_UART_BAUD_125K:
+        case MC_CAN_BAUD_125K:
         {
             canBitrate = 125000;
             break;
         }
         
-        case MC_UART_BAUD_250K:
+        case MC_CAN_BAUD_250K:
         {
             canBitrate = 250000;
             break;
         }
         
-        case MC_UART_BAUD_500K:
+        case MC_CAN_BAUD_500K:
         {
             canBitrate = 500000;
             break;
         }
         
-        case MC_UART_BAUD_1M:
+        case MC_CAN_BAUD_1M:
         {
             canBitrate = 1000000;
             break;
         }
-        case MC_UART_BAUD_DEFAULT:
+        case MC_CAN_BAUD_DEFAULT:
         {
             canBitrate = 0;
             break;

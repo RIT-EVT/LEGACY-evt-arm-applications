@@ -5,6 +5,7 @@
  */
 
 #include "MC.h"
+#include "MC_CAN.h"
 
 void MC_init()
 {

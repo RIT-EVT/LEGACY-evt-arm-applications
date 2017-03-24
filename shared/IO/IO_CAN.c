@@ -12,7 +12,7 @@
 void IO_CAN_init()
 {
     /* Set up MC CAN parameters */
-    MC_CAN_setRequestedBaudrate(MC_UART_BAUD_250K);
+    MC_CAN_setRequestedBaudrate(MC_CAN_BAUD_250K);
     MC_CAN_setRequestedOperatingMode(MC_CAN_LEGACY_MODE);
 }
 
@@ -24,10 +24,10 @@ uint8_t IO_CAN_transmitMessage(IO_can_message_S * message)
     MC_frame.priority = 0;
     
     //I think this will work. Should just make the target of the MC_frame data pointer the same as the message data pointer, which should work as MC_CAN_transmit copies the data before returning 
-    MC_frame.data = message->data;
+    //*(MC_frame.data) = message->data;
     
     //If not, this will definitely work (copy the data locally first)
-    //memcpy(MC_frame.data, message->data, message->numBytes );
+    memcpy(MC_frame.data, message->data, message->numBytes );
     
     //Send it!
     return MC_CAN_transmit(&MC_frame);
