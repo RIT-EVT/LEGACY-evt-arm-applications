@@ -29,6 +29,7 @@
             <itemPath>../../shared/MC/PIC/MC_processor.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -136,6 +137,7 @@
             <itemPath>../../shared/MC/PIC/MC_GPIO.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
