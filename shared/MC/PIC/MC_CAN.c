@@ -174,6 +174,14 @@
 #define MC_CAN_RECEIVE_BUFFER_SIZE (8)
 
 
+
+#define PACK_ADDR(low0_2, high3_10) ( (((unsigned int)high3_10) << 3) | (((unsigned int)low0_2) & (unsigned int)(0x7))  )
+#define EXTRACT_ADDR_LOW0_2(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0x7) ) )
+#define EXTRACT_ADDR_HIGH3_10(ID) ( (unsigned char)(((unsigned int)ID) >> 3) )
+
+
+
+
 /* ===========================================================================================================================
  * Private Enumerated type definitions
  * ===========================================================================================================================
@@ -301,7 +309,7 @@ void MC_CAN_enterMode(mc_can_operatingMode_E CANMode)
 void MC_CAN_setBaudrate()
 {
     uint24_t canBitrate;
-    uint8_t baudRatePrescaler;
+    int8_t baudRatePrescaler;
     
     switch (CAN_requestedBaudrate)
     {
@@ -337,7 +345,7 @@ void MC_CAN_setBaudrate()
           
     baudRatePrescaler = MC_CAN_BAUD_RATE_PRESCALER(canBitrate);
     
-    BRGCON1bits.BRP = baudRatePrescaler;
+    BRGCON1bits.BRP = 0; //0
     BRGCON1bits.SJW = MC_CAN_SYNC_JUMP_WIDTH;
 
     BRGCON2bits.SEG2PHTS = MC_CAN_PHASE_SEGMENT_2_SELECT;
@@ -406,6 +414,10 @@ void MC_CAN_enableTansmitBufferInterrupts()
 uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
 {
     uint8_t returnValue = 0;
+    
+    frame->addr0_2 = EXTRACT_ADDR_LOW0_2(frame->address);
+    frame->addr3_10 = EXTRACT_ADDR_HIGH3_10(frame->address);
+    
     
     /* Use Transmit Buffer 0 if it is free*/
     if (TXB0CONbits.TXREQ == MC_CAN_BUFFER_NO_REQUEST) 
@@ -595,6 +607,7 @@ void MC_CAN_getRXBuffer0()
     /* Fill the address */
     CAN_receiveBuffer[CAN_receiveBufferIn].addr0_2  = RXB0SIDLbits.SID;
     CAN_receiveBuffer[CAN_receiveBufferIn].addr3_10 = RXB0SIDH;
+    CAN_receiveBuffer[CAN_receiveBufferIn].address = PACK_ADDR(CAN_receiveBuffer[CAN_receiveBufferIn].addr0_2, CAN_receiveBuffer[CAN_receiveBufferIn].addr3_10) ;
     
     /* Fill the data length counter */
     CAN_receiveBuffer[CAN_receiveBufferIn].numBytes = RXB0DLCbits.DLC;
@@ -634,6 +647,8 @@ void MC_CAN_getRXBuffer1()
     /* Fill the address */
     CAN_receiveBuffer[CAN_receiveBufferIn].addr0_2  = RXB1SIDLbits.SID;
     CAN_receiveBuffer[CAN_receiveBufferIn].addr3_10 = RXB1SIDH;
+    CAN_receiveBuffer[CAN_receiveBufferIn].address = PACK_ADDR(CAN_receiveBuffer[CAN_receiveBufferIn].addr0_2, CAN_receiveBuffer[CAN_receiveBufferIn].addr3_10) ;
+    
     
     /* Fill the data length counter */
     CAN_receiveBuffer[CAN_receiveBufferIn].numBytes = RXB1DLCbits.DLC;

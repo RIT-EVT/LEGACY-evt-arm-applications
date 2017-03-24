@@ -90,19 +90,14 @@ typedef enum mc_can_mode_E
  */
 typedef struct mc_can_frame_S
 {
-    union
-    {
-        struct
-        {
-            uint16_t address;
-        };
-        struct
-        {
-            uint8_t addr3_10     :8;
-            uint8_t addr0_2      :3;
-            uint8_t              :5;
-        };
-    };
+
+    /* We can NOT use a bitfield union here as
+     * "If insufficient space remains, whether a bit-field that does not fit is put into the next unit or overlaps adjacent units is implementation-defined." - C standard section 6.7.2.1
+     * But it does not appear that XC8 allows using bitfields across storage boundary
+     */
+    uint16_t address;
+    uint8_t addr0_2      :3;
+    uint8_t addr3_10     :8;
     
     uint8_t data[8];
     /* numBytes must be <= 8! */
