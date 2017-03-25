@@ -11,6 +11,7 @@
  * =============================================================================
  */
 
+#define PIC_SLAVE_ADDR      (0x01)  /* If we ever use slave mode in the future*/
 #define I2C_MAX_QSIZE       (20)
 #define I2C_ADDR_READ_BIT   (1)
 #define I2C_ADDR_WRITE_BIT  (0)
@@ -79,14 +80,14 @@ typedef struct i2c_tx_queue_S
  * Private module variables
  * =============================================================================
  */
-bool I2CStateChanged = false;
-int I2CNumRead = 0;
-int I2CNumWritten = 0;
-i2c_state_E I2CCurrentState = I2C_IDLE;
-i2c_state_E I2CNextState = I2C_IDLE;
+bool I2CStateChanged;
+int I2CNumRead;
+int I2CNumWritten;
+i2c_state_E I2CCurrentState;
+i2c_state_E I2CNextState;
 i2c_trb_S I2CCurrentTRB;
 io_i2c_status_E I2CCurrentStatus;
-static i2c_tx_queue_S I2CTxQueue = {0,0,0}; /* numInQueue, frontPos, backPos */
+static i2c_tx_queue_S I2CTxQueue;
 
 /* =============================================================================
  * Private module function declarations
@@ -101,6 +102,26 @@ i2c_queue_status_E IO_I2C_dequeueTRB();
  * Private module function definitions
  * =============================================================================
  */
+
+/* Initialize IO layer of I2C protocol */
+void IO_I2C_init()
+{
+    /* Set baud rate */
+    MC_I2C_SetBaud(MC_I2C_100KHZ);
+    
+    /* Initialize local variables */
+    I2CStateChanged = false;
+    I2CNumRead = 0;
+    I2CNumWritten = 0;
+    I2CCurrentState = I2C_IDLE;
+    I2CNextState = I2C_IDLE;
+    
+    /* Initialize I2C Queue */
+    I2CTxQueue.numInQueue = 0;
+    I2CTxQueue.frontPos = 0;
+    I2CTxQueue.backPos = 0;
+    
+}
 
 /* Function that is called during each iteration of Task Manager */
 void IO_I2C_stateMachine() 
@@ -153,7 +174,11 @@ void IO_I2C_processState()
                     I2CNextState = I2C_STAGE_TRANSFER;
                     I2CStateChanged = true;
                 }
-            } 
+                else
+                {
+                    I2CCurrentState = IO_I2C_TX_NOT_RDY;
+                }
+            }
             else 
             {
                 /* I2C lines currently active, cannot conduct transmission */

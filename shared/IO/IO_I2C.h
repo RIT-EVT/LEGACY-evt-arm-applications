@@ -38,6 +38,18 @@ typedef enum io_i2c_status_E
  */
 
 /* Name:
+ *      IO_I2C_init
+ * Parameters:
+ *      NONE
+ * Returns:
+ *      VOID
+ * Description
+ *      Initialize the IO layer of the I2C protocol. Sets baud rate
+ *      and PIC slave address.
+ */
+void IO_I2C_init();
+
+/* Name:
  *      IO_I2C_stateMachine
  * Parameters:
  *      NONE
