@@ -14,7 +14,20 @@ typedef enum {
   MC_TIMER_3 = 2,
   MC_TIMER_4 = 3,
   NUM_MC_TIMERS
-} MC_timers;
+} MC_timer;
+
+typedef enum {
+  MC_TIMER_100US,
+  MC_TIMER_200US,
+  MC_TIMER_300US,
+  MC_TIMER_400US,
+  MC_TIMER_500US,
+  MC_TIMER_600US,
+  MC_TIMER_700US,
+  MC_TIMER_800US,
+  MC_TIMER_900US,
+  MC_TIMER_1MS      
+} MC_timer_interrupt_periods_E;
 
 /* Name: 
  *      MC_timer_init
@@ -37,5 +50,5 @@ void MC_timer_init(MC_timers timer);
  * Description:
  *      Modifies the value of the counter register
  */
-void MC_timer_set_interrupt_value(MC_timers timer, unsigned int interrupt_value);
+//void MC_timer_set_interrupt_value(MC_timers timer, unsigned int interrupt_value);
 #endif    /* MC_TIMER_H */
