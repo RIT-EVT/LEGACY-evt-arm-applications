@@ -14,14 +14,20 @@ typedef enum {
   IO_TIMER_3 = 2,
   IO_TIMER_4 = 3,
   NUM_IO_TIMERS
-} IO_timers;
+} IO_timer;
 
 typedef enum {
-  IO_TIMER_100US = (unsigned int) 25,
-  IO_TIMER_200US = (unsigned int) 50,
-  IO_TIMER_500US = (unsigned int) 125,
-  IO_TIMER_1MS   = (unsigned int) 250
-} IO_timer_interrupt_periods;
+  IO_TIMER_100US,
+  IO_TIMER_200US,
+  IO_TIMER_300US,
+  IO_TIMER_400US,
+  IO_TIMER_500US,
+  IO_TIMER_600US,
+  IO_TIMER_700US,
+  IO_TIMER_800US,
+  IO_TIMER_900US,
+  IO_TIMER_1MS      
+} IO_timer_interrupt_periods_E;
 
 /* Name: 
  *      IO_timer_init
