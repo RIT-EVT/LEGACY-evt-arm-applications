@@ -5,6 +5,7 @@
 
 #include "MC_SPI.h"
 #include "MC_processor.h"
+#include <spi.h>
 
 /* ========================================================================
  * Private Macro Definitions
@@ -34,7 +35,12 @@
  * ===========================================================================================================================
 */
 
-void SPIInit()
+void mc_spi_open()
 {
+    OpenSPI(SPI_SYNC_MODE, SPI_MODE, SPI_SAMPLE_MODE);
+}
 
+void mc_spi_close()
+{
+    CloseSPI();
 }

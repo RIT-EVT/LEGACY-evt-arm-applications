@@ -4,7 +4,7 @@
 */
 
 #include "MC_SPI.h"
-#include "MC_board.h"
+#include "MC_GPIO.h"
 
 /* ========================================================================
  * Private Macro Definitions
@@ -34,23 +34,15 @@
  * ===========================================================================================================================
 */
 
-void IO_SPI_init()
+void io_spi_init()
+{   
+    mc_spi_close(); //make sure nothing else has the SPI in use
+    mc_spi_open();
+}
+
+void io_spi_open_CS(MC_PIN_E csPin)
 {
-    MC_pin_setDirection(MC_BOARD_CS_ADC, MC_PIN_OUTPUT);
-    MC_pin_setDirection(MC_BOARD_CS_P, MC_PIN_OUTPUT);
-
-    //make sure CSs start high
-    MC_GPIO_write(MC_BOARD_CS_ADC, MC_PIN_HIGH);
-    MC_GPIO_write(MC_BOARD_CS_P, MC_PIN_HIGH);
-    
-    //Should be calls to the MC layer
-    CloseSPI(); //make sure nothing else has the SPI in use
-    OpenSPI(SPI_SYNC_MODE, SPI_MODE, SPI_SAMPLE_MODE); // init SPI with parameters from config.h
-
-
-    //ADC Specific stuff
-    TRISB4 = 0; //Set RB4 to output (start pin)
-    ANSEL4 = 0; //set AN4 (RA5) to 0 in order to make it a digital input
-    TRISA5 = 1; //Set RA5 to input (!DRDY)
-    TRISB6 = 0; //Set RB6 to output (!RESET)
+    MC_pin_setDirection(csPin, MC_PIN_OUTPUT);
+    //make sure CS starts high
+    MC_GPIO_write(csPin, MC_PIN_HIGH);
 }

@@ -19,6 +19,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -128,6 +129,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
