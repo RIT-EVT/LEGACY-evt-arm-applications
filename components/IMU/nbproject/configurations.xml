@@ -201,9 +201,10 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -444,6 +445,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W0109_SIM_PERIPHERAL_IN_DEVELOPMENT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0110_SIM_UNEXPECTED_EVENT"
+                  value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0202_ADC_GO_DONE_BIT" value="report"/>
@@ -523,6 +528,9 @@
         <property key="warningmessagebreakoptions.W0241_ADC_FRACTIONAL_NOT_ALLOWED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0242_ADC_BG_INT_BEFORE_PWR"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0243_ADC_INVALID_TAD" value="report"/>
+        <property key="warningmessagebreakoptions.W0244_ADC_CONVERSION_ABORTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0400_PWM_PWM_FASTER_THAN_FOSC"
                   value="report"/>
@@ -622,6 +630,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
+                  value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
@@ -675,9 +687,10 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -1149,9 +1162,10 @@
         <property key="define-macros" value="REV1_0"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
+                  value="Sources;Sources/app;Sources/dev;Sources/IO;Sources/MC;Sources/MC/MC_config;../../shared;../../shared/IO;../../shared/MC/PIC;../../shared/Bootloader;../../shared/interruptHandler;../../shared/taskManager;../../shared/Microchip/include;../../shared/Microchip/include/plib"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
