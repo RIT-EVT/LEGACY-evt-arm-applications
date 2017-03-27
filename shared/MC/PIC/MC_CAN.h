@@ -81,9 +81,6 @@ typedef enum mc_can_mode_E
     MC_CAN_ENHANCED_FIFO_MODE   = 2u,
 } mc_can_mode_E;
 
-
-
-
 /* ===========================================================================================================================
  * Public Structure definitions
  * ===========================================================================================================================
@@ -102,8 +99,7 @@ typedef struct mc_can_frame_S
     uint8_t priority             :2;
 } mc_can_frame_S;
 
-
-typedef union mc_can_receivePending_S
+typedef union mc_can_receive_pending_S
 {
     struct
     {
@@ -120,36 +116,59 @@ typedef union mc_can_receivePending_S
         uint8_t RXB6     :1;
         uint8_t RXB7     :1;
     };
-} mc_can_receivePending_S;
-
+} mc_can_receive_pending_S;
 
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
  */
 
-
-/* Sets the initialization parameters of the CAN module.
+/* These 2 functions set the initialization parameters of the CAN module.
+ * These MUST be set before the MC_CAN_INIT() gets called by the task manager
  */
-void MC_CAN_setRequestedBaudrate(mc_can_baud_E baudrate);
-void MC_CAN_setRequestedOperatingMode(mc_can_mode_E CANOperatingMode);
+void mc_can_setRequestedBaudrate(mc_can_baud_E baudrate);
+void mc_can_setRequestedOperatingMode(mc_can_mode_E operatingMode);
 
+/* mc_can_transmit()
+ * This function initiates the immediate transmission of a CAN frame
+ * Note, this is NOT a queued function, the transmission happens immediately
+ */
+uint8_t mc_can_transmit(mc_can_frame_S * frame);
 
-/* Sets the CAN module up as defined by variables set via MC_CAN_setup().
+/* mc_can_getMessage() 
+ * This function returns (via pointer) a CAN message from the bus
+ * Note, this is a queued function. CAN messages are received via interrupt and stored in this layer.
+ * This function dequeues the next message and returns it. Should be run continuously until the received message buffer is empty
+ */
+void mc_can_getMessage(mc_can_frame_S * frameOut);
+
+/* mc_can_bufferIsEmpty() 
+ * This function returns the status of the can receive buffer
+ *    1 = buffer is empty
+ *    0 = buffer is not empty
+ */
+uint8_t mc_can_bufferIsEmpty();
+
+/*  ========================== Functions for the interrupt handler ONLY =============================================================*/
+
+/* mc_can_init()
+ * Sets the CAN module up as defined by variables set via MC_CAN_setup().
  * SHOULD ONLY BE CALLED BY TASK MANAGER.
  * Must be called after setRequests are done by the IO layer
  */
-void MC_CAN_init();
+void mc_can_init();
 
-
-/* Immediate transmission of a CAN frame */
-uint8_t MC_CAN_transmit(mc_can_frame_S * frame);
-
-void MC_CAN_getMessage(mc_can_frame_S * canFrameOut);
-uint8_t MC_CAN_bufferIsEmpty();
-
-void MC_CAN_getRXBuffer0();
-void MC_CAN_getRXBuffer1();
-
+/* mc_can_getRXBuffer'n'()
+ * Retrieves the can frame from buffer 'n' and stores it in the FIFO Queue
+ */
+void mc_can_getRXBuffer0();
+void mc_can_getRXBuffer1();
+void mc_can_getRXBuffer2();
+void mc_can_getRXBuffer3();
+void mc_can_getRXBuffer4();
+void mc_can_getRXBuffer5();
+void mc_can_getRXBuffer6();
+void mc_can_getRXBuffer7();
+/*  =================================================================================================================================*/
 
 #endif  /* MC_CAN_H */

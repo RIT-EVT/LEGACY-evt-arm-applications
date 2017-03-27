@@ -135,10 +135,10 @@
         <itemPath>../../shared/main.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f5" displayName="Sources" projectFiles="true">
-        <logicalFolder name="f1" displayName="f1" projectFiles="true">
+        <logicalFolder name="f1" displayName="app" projectFiles="true">
           <itemPath>Sources/app/app.c</itemPath>
         </logicalFolder>
-        <logicalFolder name="f2" displayName="f2" projectFiles="true">
+        <logicalFolder name="f2" displayName="dev" projectFiles="true">
           <itemPath>Sources/dev/dev.c</itemPath>
         </logicalFolder>
         <logicalFolder name="f3" displayName="IO" projectFiles="true">

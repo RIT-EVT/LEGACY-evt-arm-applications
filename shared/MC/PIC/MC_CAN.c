@@ -16,8 +16,8 @@
 /* By definition, the Nominal Bit Time is programmable from a minimum of 8 TQ to a maximum of 25 TQ.
  * A value of 16 seems pretty standard 
  */
-#define MC_CAN_TIME_QUANTA_MULTIPLIER (16)
-#define MC_CAN_TIME_QUANTA(can_bitrate) (1 / ( MC_CAN_TIME_QUANTA_MULTIPLIER * can_bitrate ) )
+#define CAN_TIME_QUANTA_MULTIPLIER_16 (16)
+#define CAN_TIME_QUANTA_MULTIPLIER_8 (8)
 
 /* The Sync Jump Width could be the maximum of 4 TQ. However, normally a large SJW is
  * only necessary when the clock generation of the different nodes is inaccurate or unstable, such as using
@@ -25,22 +25,24 @@
  * We picked 2 as a seemingly safe value
  * This bit is stored offset by 1 (See datasheet pg. 430)
  */
-#define MC_CAN_SYNC_JUMP_WIDTH ((2) - 1)
+#define CAN_SYNC_JUMP_WIDTH ((2) - 1)
 
-#define MC_CAN_BAUD_RATE_PRESCALER(can_bitrate) ( ( (FREQUENCY * MC_CAN_TIME_QUANTA(can_bitrate)) / 2 ) - 1 )
+/* See page 446 of the datasheet for details on where this equation came from */
+#define CAN_BAUD_RATE_PRESCALER(can_bitrate, time_quanta_multiplier) (((FREQUENCY)/(2*can_bitrate*time_quanta_multiplier)) - 1)
+
 
 /* This part of the bit time is used to compensate for physical delay times within the network. These delay times
  * consist of the signal propagation time on the bus line and the internal delay time of the nodes. The length of
  * the propagation segment can be programmed from 1 TQ to 8 TQ by setting the PRSEG<2:0> bits.
  * This bit is stored offset by 1 (See datasheet pg. 431)
  */
-#define MC_CAN_PROPOGATION_SEGMENT ((2) - 1)
+#define CAN_PROPOGATION_SEGMENT ((2) - 1)
 
 /* The SEG1PH bits set the length of Phase Segment 1 in TQ
  * This added to MC_CAN_PROPOGATION_SEGMENT needs to be greater than or equal to MC_CAN_PHASE_SEGMENT_2
  * This bit is stored offset by 1 (See datasheet pg. 431)
  */
-#define MC_CAN_PHASE_SEGMENT_1 ((8) - 1)
+#define CAN_PHASE_SEGMENT_1 ((8) - 1)
 
 /* The SEG2PHTS bit controls how the length of Phase Segment 2 is determined. 
  * If this bit is set to a ?1?, then the length of Phase Segment 2 is determined by the SEG2PH bits of BRGCON3.
@@ -50,14 +52,14 @@
  * 1 = programmable (BRGCON3.SEGPH)
  * 0 = max of PHEG1 or IPT, whichever is greater
  */
-#define MC_CAN_PHASE_SEGMENT_2_SELECT (1)
+#define CAN_PHASE_SEGMENT_2_SELECT (1)
 
 /*The SEG2PH<2:0> bits set the length (in TQ) of Phase Segment 2
  * Needs to be greater than or equal to than MC_CAN_SYNC_JUMP_WIDTH
  * Needs to be smaller than (MC_CAN_PROPOGATION_SEGMENT + MC_CAN_PHASE_SEGMENT_1)
  * This bit is stored offset by 1 (See datasheet pg. 432)
  */
-#define MC_CAN_PHASE_SEGMENT_2 ((5) - 1)
+#define CAN_PHASE_SEGMENT_2 ((5) - 1)
 
 /* The SAM bit controls how many times the RXCAN pin is sampled. Setting this bit
  * to a ?1? causes the bus to be sampled three times: twice at TQ/2 before the sample point and once at the normal
@@ -68,7 +70,7 @@
  * 1 = sample bus 3 times (2 time prior, and one at the sample point).
  * 0 = sample bus once at sample point.
  */
-#define MC_CAN_NUM_SAMPLES (0)
+#define CAN_NUM_SAMPLES (0)
 
 /* The WAKIF interrupt is the only module interrupt that is still active in the Disable/Sleep mode. If the WAKDIS is
  * cleared and WAKIE is set, the processor will receive an interrupt whenever the module detects recessive to
@@ -84,26 +86,26 @@
  * 1 = Disable CAN bus activity wake-up feature.
  * 0 = Enable CAN bus activity wake-up feature.
  */
-#define MC_CAN_WAKE_UP_DISABLED (1)
+#define CAN_WAKE_UP_DISABLED (1)
 
 /* Selects CAN bus Line Filter for Wake-up bit
  * 1 = Use CAN bus line filter for wake-up
  * 0 = CAN bus line filter is not used for wake-up
  */
-#define MC_CAN_WAKE_UP_FILTER (1)
+#define CAN_WAKE_UP_FILTER (1)
 
 /* CLKSEL: CAN Clock Source Selection bit
  * 1 = Use the oscillator as the source of the CAN system clock
  * 0 = Use the PLL as the source of the CAN system clock
  */
-#define MC_CAN_CLOCK_SOURCE_OSCILLATOR (1)
+#define CAN_CLOCK_SOURCE_OSCILLATOR (1)
 
 /* RB0DBEN: Receive Buffer 0 Double-Buffer Enable bit
  * 1 = Receive Buffer 0 overflow will write to Receive Buffer 1
  * 0 = No Receive Buffer 0 overflow to Receive Buffer 1 
  */
-#define MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE (0)
-#define MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_ENABLE  (1)
+#define CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE (0)
+#define CAN_RECEIVE_BUFFER_0_OVERFLOW_ENABLE  (1)
 
 /* Mode 0:
  * RXM<1:0>: Receive Buffer Mode bit 1 (combines with RXM0 to form RXM<1:0> bits, see bit 5)
@@ -114,8 +116,8 @@
  * 
  * for now, '01'  is chosen
  */
-#define MC_CAN_RECEIVE_BUFFER_MODE_BIT1 (0)
-#define MC_CAN_RECEIVE_BUFFER_MODE_BIT0 (1)
+#define CAN_RECEIVE_BUFFER_MODE_BIT1 (0)
+#define CAN_RECEIVE_BUFFER_MODE_BIT0 (1)
 
 /* Mode 0:
  * FILHIT<2:0>: Filter Hit bits
@@ -129,54 +131,47 @@
  * 001 = Acceptance Filter 1 (RXF1), only possible when RXB0DBEN bit is set
  * 000 = Acceptance Filter 0 (RXF0), only possible when RXB0DBEN bit is set
  */
-#define MC_CAN_RECEIVE_FILTER_HIT_0 (0)
+#define CAN_RECEIVE_FILTER_HIT_0 (0)
 
 /* Receive acceptance filter value
  */
-#define MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL (0)
+#define CAN_RECEIVE_ACCEPTANCE_MASK_ALL (0)
 
 /* Interrupt control flags
  * See data sheet page 435:
  * 1 = Enable interrupt
  * 0 = Disable interrupt
  */
-#define MC_CAN_INTERRUPT_ENABLE (1)
-#define MC_CAN_INTERRUPT_DISABLE (0)
+#define CAN_INTERRUPT_ENABLE (1)
+#define CAN_INTERRUPT_DISABLE (0)
 
 /* EXIDE: Extended Identifier Enable
  * 1 = Message will transmit extended ID, SID<10:0> become EID<28:18>
  * 0 = Message will transmit standard ID, EID<17:0> are ignored 
  * See page 401 of datasheet
  */
-#define MC_CAN_EXTENDED_ID (1)
-#define MC_CAN_STANDARD_ID (0)
+#define CAN_EXTENDED_ID (1)
+#define CAN_STANDARD_ID (0)
 
 /* TXRTR: Transmit Remote Frame Transmission Request
  * 1 = Transmitted message will have the TXRTR bit set
  * 0 = Transmitted message will have the TXRTR bit cleared
  * See page 403 of the datasheet
  */
-#define MC_CAN_TRANSMIT_REMOTE_FRAME_REQUEST (1)
-#define MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST (0)
-
-/* TXREQ: Transmit Request Status bit
- * 1 = Requests sending a message; clears the TXABT, TXLARB and TXERR bits
- * 0 = Automatically cleared when the message is successfully sent 
- */
-#define MC_CAN_BUFFER_REQUEST_TRANSMIT (1)
-#define MC_CAN_BUFFER_NO_REQUEST (0)
-#define MC_CAN_BUFFER_TRANSMITTING (1)
-#define MC_CAN_BUFFER_FINISHED_TRANSMITTING (0)
+#define CAN_TRANSMIT_REMOTE_FRAME_REQUEST (1)
+#define CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST (0)
 
 /* Max CAN receive buffer size
- * standard 2 + up to 6 programmable ones = 8
+ * Needs to be big enough to handle all of the messages received via interrupt before the task manager can get the IO layer to take care of them
+ * 1,000 kbits/sec * (1 byte/8 bits) * (1 sec / 1000 msec) * (1 message / 16 bytes) = ~8 messages/msec
+ * Mathematically, we should be pretty safe with a fairly conservative value (8 should be fine)
+ * We should start high and check it empirically
  */
-#define MC_CAN_RECEIVE_BUFFER_SIZE (8)
+#define CAN_RECEIVE_BUFFER_SIZE (16)
 
-
-#define MC_CAN_PACK_ADDRESS(low0_2, high3_10) ( (((unsigned int)high3_10) << 3) | (((unsigned int)low0_2) & (unsigned int)(0x7))  )
-#define MC_CAN_EXTRACT_ADDRESS_LOW0_2(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0x7) ) )
-#define MC_CAN_EXTRACT_ADDRESS_HIGH3_10(ID) ( (unsigned char)(((unsigned int)ID) >> 3) )
+#define CAN_PACK_ADDRESS(low0_2, high3_10) ( (((unsigned int)high3_10) << 3) | (((unsigned int)low0_2) & (unsigned int)(0x7))  )
+#define CAN_EXTRACT_ADDRESS_LOW0_2(ID) ( (unsigned char)(((unsigned int)ID) & ((unsigned int)0x7) ) )
+#define CAN_EXTRACT_ADDRESS_HIGH3_10(ID) ( (unsigned char)(((unsigned int)ID) >> 3) )
 
 
 /* ===========================================================================================================================
@@ -184,11 +179,11 @@
  * ===========================================================================================================================
  */
 
-typedef enum mc_can_register_E
+typedef enum can_register_E
 {
-    MC_CAN_REGISTER_CLEAR  = 0u,
-    MC_CAN_REGISTER_SET    = 1u,        
-} mc_can_register_E;
+    CAN_REGISTER_CLEAR  = 0u,
+    CAN_REGISTER_SET    = 1u,        
+} can_register_E;
 
 
 /* CAN Operation Modes
@@ -199,93 +194,95 @@ typedef enum mc_can_register_E
  * 000 = Normal mode 
  * See datasheet page 394/5
  */
-typedef enum mc_can_operatingMode_E
+typedef enum can_operating_mode_E
 {
-    MC_CAN_NORMAL_MODE         = 0u,
-    MC_CAN_SLEEP_MODE          = 1u,
-    MC_CAN_LOOPBACK_MODE       = 2u,
-    MC_CAN_LISTEN_ONLY_MODE    = 3u,
-    MC_CAN_CONFIG_MODE         = 4u,
+    CAN_NORMAL_MODE         = 0u,
+    CAN_SLEEP_MODE          = 1u,
+    CAN_LOOPBACK_MODE       = 2u,
+    CAN_LISTEN_ONLY_MODE    = 3u,
+    CAN_CONFIG_MODE         = 4u,
             
-} mc_can_operatingMode_E;
+} can_operating_mode_E;
+
+
+/* TXREQ: Transmit Request Status bit
+ * 1 = Requests sending a message; clears the TXABT, TXLARB and TXERR bits
+ * 0 = Automatically cleared when the message is successfully sent 
+ */
+typedef enum can_transmit_request_E
+{
+    CAN_BUFFER_NO_REQUEST = 0u,
+    CAN_BUFFER_FINISHED_TRANSMITTING = 0u,
+    CAN_BUFFER_REQUEST_TRANSMIT = 1u,
+    CAN_BUFFER_TRANSMITTING = 1u,
+} can_transmit_request_E;
 
 
 /* ===========================================================================================================================
  * Private module variables
  * ===========================================================================================================================
  */
-mc_can_frame_S CAN_receiveBuffer[MC_CAN_RECEIVE_BUFFER_SIZE];
-uint8_t CAN_receiveBufferIn;
-uint8_t CAN_receiveBufferOut;
+mc_can_frame_S canReceiveBuffer[CAN_RECEIVE_BUFFER_SIZE];
+uint8_t canReceiveBufferIn;
+uint8_t canReceiveBufferOut;
 
-mc_can_receivePending_S CAN_pendingHWBuffers;
-mc_can_mode_E CAN_requestedOperatingMode;
-mc_can_baud_E CAN_requestedBaudrate;
+mc_can_receive_pending_S canPendingHWBuffers;
+mc_can_mode_E canRequestedOperatingMode;
+mc_can_baud_E canRequestedBaudrate;
 
 /* ===========================================================================================================================
  * Private module function declarations
  * ===========================================================================================================================
  */
 
-void MC_CAN_setupCANPins();
-void MC_CAN_enterMode(mc_can_operatingMode_E CANMode);
-void MC_CAN_enableRecieveBufferInterrupts();
-void MC_CAN_enableTansmitBufferInterrupts();
-void MC_CAN_setBaudrate();
-void MC_CAN_setCANIOControlRegister();
-void MC_CAN_setEnhancedCANControlRegister();
-void MC_CAN_setRecieveBuffer0ControlRegister();
-void MC_CAN_setRecieveBuffer1ControlRegister();
-void MC_CAN_updatePendingHWBuffers();
-
-void MC_CAN_getRXBuffer2();
-void MC_CAN_getRXBuffer3();
-void MC_CAN_getRXBuffer4();
-void MC_CAN_getRXBuffer5();
-void MC_CAN_getRXBuffer6();
-void MC_CAN_getRXBuffer7();
-
-void CAN_receiveBufferInIncriment();
-void CAN_receiveBufferOutIncriment();
+void can_setupCANPins();
+void can_enterMode(can_operating_mode_E canMode);
+void can_enableRecieveBufferInterrupts();
+void can_enableTansmitBufferInterrupts();
+void can_setBaudrate();
+void can_setCANIOControlRegister();
+void can_setEnhancedCANControlRegister();
+void can_setRecieveBuffer0ControlRegister();
+void can_setRecieveBuffer1ControlRegister();
+void can_updatePendingHWBuffers();
+void can_receiveBufferInIncriment();
+void can_receiveBufferOutIncriment();
 
 /* ===========================================================================================================================
  *  Module function definitions
  * ===========================================================================================================================
  */
 
-void MC_CAN_setRequestedBaudrate(mc_can_baud_E baudrate)
+void mc_can_setRequestedBaudrate(mc_can_baud_E baudrate)
 {
-    CAN_requestedBaudrate = baudrate;
+    canRequestedBaudrate = baudrate;
 }
 
-void MC_CAN_setRequestedOperatingMode(mc_can_mode_E CANOperatingMode)
+void mc_can_setRequestedOperatingMode(mc_can_mode_E operatingMode)
 {
-    CAN_requestedOperatingMode = CANOperatingMode;
+    canRequestedOperatingMode = operatingMode;
 }
 
-void MC_CAN_init()
+void mc_can_init()
 {
     //Initialize module variables
-    CAN_receiveBufferIn = 0;
-    CAN_receiveBufferOut = 0;
-    CAN_pendingHWBuffers.pending = 0;
+    canReceiveBufferIn = 0;
+    canReceiveBufferOut = 0;
+    canPendingHWBuffers.pending = 0;
     
-    MC_CAN_setupCANPins();
-    //MC_INTERRUPTS_DISABLE_PIE3();
-    //MC_INTERRUPTS_DISABLE_PIR3();
-    MC_CAN_enableRecieveBufferInterrupts();
-    MC_CAN_enableTansmitBufferInterrupts();
-    MC_CAN_enterMode(MC_CAN_CONFIG_MODE);
-    MC_CAN_setBaudrate();
-    MC_CAN_setCANIOControlRegister();
-    MC_CAN_setEnhancedCANControlRegister();
-    MC_CAN_setRecieveBuffer0ControlRegister();
-    MC_CAN_setRecieveBuffer1ControlRegister();
-    MC_CAN_enterMode(MC_CAN_NORMAL_MODE);
+    can_setupCANPins();
+    can_enableRecieveBufferInterrupts();
+    can_enableTansmitBufferInterrupts();
+    can_enterMode(CAN_CONFIG_MODE);
+    can_setBaudrate();
+    can_setCANIOControlRegister();
+    can_setEnhancedCANControlRegister();
+    can_setRecieveBuffer0ControlRegister();
+    can_setRecieveBuffer1ControlRegister();
+    can_enterMode(CAN_NORMAL_MODE);
 }
 
-
-void MC_CAN_setupCANPins()
+void can_setupCANPins()
 {
     //Set CANTX to an output pin and set it low
     MC_pin_setDirection(MC_BOARD_CANTX, MC_PIN_OUTPUT);
@@ -295,142 +292,148 @@ void MC_CAN_setupCANPins()
     MC_pin_setDirection(MC_BOARD_CANRX, MC_PIN_INPUT);
 }
 
-void MC_CAN_enterMode(mc_can_operatingMode_E CANMode)
+void can_enterMode(can_operating_mode_E canMode)
 {
-    CANCONbits.REQOP = CANMode;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
-    while(CANSTATbits.OPMODE != CANMode){
+    CANCONbits.REQOP = canMode;  /*Set Configuration Mode i.e. CANCON = '10XXXXXX'*/
+    while(CANSTATbits.OPMODE != canMode){
         /* Wait until mode is set */
     }
 }
 
-void MC_CAN_setBaudrate()
+void can_setBaudrate()
 {
     uint24_t canBitrate;
+    uint8_t timeQuantaMultiplier;
     int8_t baudRatePrescaler;
     
-    switch (CAN_requestedBaudrate)
+    switch (canRequestedBaudrate)
     {
         case MC_CAN_BAUD_125K:
         {
             canBitrate = 125000;
+            timeQuantaMultiplier = CAN_TIME_QUANTA_MULTIPLIER_16;
             break;
         }
         
         case MC_CAN_BAUD_250K:
         {
             canBitrate = 250000;
+            timeQuantaMultiplier = CAN_TIME_QUANTA_MULTIPLIER_16;
             break;
         }
         
         case MC_CAN_BAUD_500K:
         {
             canBitrate = 500000;
+            timeQuantaMultiplier = CAN_TIME_QUANTA_MULTIPLIER_8;
             break;
         }
         
         case MC_CAN_BAUD_1M:
         {
             canBitrate = 1000000;
+            //not possible without a clock speed increase!
+            timeQuantaMultiplier = 0;
             break;
         }
         case MC_CAN_BAUD_DEFAULT:
         {
             canBitrate = 0;
+            timeQuantaMultiplier = 0;
             break;
         }
     }
           
-    baudRatePrescaler = MC_CAN_BAUD_RATE_PRESCALER(canBitrate);
+    baudRatePrescaler = CAN_BAUD_RATE_PRESCALER(canBitrate, timeQuantaMultiplier);
     
-    BRGCON1bits.BRP = 0; //0
-    BRGCON1bits.SJW = MC_CAN_SYNC_JUMP_WIDTH;
+    BRGCON1bits.BRP = baudRatePrescaler; //0
+    BRGCON1bits.SJW = CAN_SYNC_JUMP_WIDTH;
 
-    BRGCON2bits.SEG2PHTS = MC_CAN_PHASE_SEGMENT_2_SELECT;
-    BRGCON2bits.SAM = MC_CAN_NUM_SAMPLES;
-    BRGCON2bits.SEG1PH = MC_CAN_PHASE_SEGMENT_1;
-    BRGCON2bits.PRSEG = MC_CAN_PROPOGATION_SEGMENT;
+    BRGCON2bits.SEG2PHTS = CAN_PHASE_SEGMENT_2_SELECT;
+    BRGCON2bits.SAM = CAN_NUM_SAMPLES;
+    BRGCON2bits.SEG1PH = CAN_PHASE_SEGMENT_1;
+    BRGCON2bits.PRSEG = CAN_PROPOGATION_SEGMENT;
 
-    BRGCON3bits.WAKDIS = MC_CAN_WAKE_UP_DISABLED;
-    BRGCON3bits.WAKFIL = MC_CAN_WAKE_UP_FILTER;
-    BRGCON3bits.SEG2PH = MC_CAN_PHASE_SEGMENT_2;
+    BRGCON3bits.WAKDIS = CAN_WAKE_UP_DISABLED;
+    BRGCON3bits.WAKFIL = CAN_WAKE_UP_FILTER;
+    BRGCON3bits.SEG2PH = CAN_PHASE_SEGMENT_2;
 }
 
-void MC_CAN_setCANIOControlRegister()
+void can_setCANIOControlRegister()
 {
-    CIOCONbits.CLKSEL = MC_CAN_CLOCK_SOURCE_OSCILLATOR;
+    CIOCONbits.CLKSEL = CAN_CLOCK_SOURCE_OSCILLATOR;
 }
 
-void MC_CAN_setEnhancedCANControlRegister()
+void can_setEnhancedCANControlRegister()
 {
-    ECANCONbits.MDSEL = CAN_requestedOperatingMode;
+    ECANCONbits.MDSEL = canRequestedOperatingMode;
 }
 
-void MC_CAN_setRecieveBuffer0ControlRegister()
+void can_setRecieveBuffer0ControlRegister()
 {
     /* Initialize RBX0CON*/
     //Turn the mask/filter on. 
     //This is needed to stop the the receive buffer from picking up the transmit's messages
-    RXB0CONbits.RXM1 = MC_CAN_RECEIVE_BUFFER_MODE_BIT1;
-    RXB0CONbits.RXM0 = MC_CAN_RECEIVE_BUFFER_MODE_BIT0;
-    RXB0CONbits.RB0DBEN = MC_CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE;
+    RXB0CONbits.RXM1 = CAN_RECEIVE_BUFFER_MODE_BIT1;
+    RXB0CONbits.RXM0 = CAN_RECEIVE_BUFFER_MODE_BIT0;
+    RXB0CONbits.RB0DBEN = CAN_RECEIVE_BUFFER_0_OVERFLOW_DISABLE;
     
     //set the mask to 0 to see everything on the bus
-    RXM0SIDH = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
-    RXM0SIDLbits.SID = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM0SIDH = CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM0SIDLbits.SID = CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
 }
 
-
-void MC_CAN_setRecieveBuffer1ControlRegister()
+void can_setRecieveBuffer1ControlRegister()
 {
    /* Initialize RBX1CON */
-    RXB1CONbits.RXM1 = MC_CAN_RECEIVE_BUFFER_MODE_BIT1;
-    RXB1CONbits.RXM0 = MC_CAN_RECEIVE_BUFFER_MODE_BIT0;
+    RXB1CONbits.RXM1 = CAN_RECEIVE_BUFFER_MODE_BIT1;
+    RXB1CONbits.RXM0 = CAN_RECEIVE_BUFFER_MODE_BIT0;
     
     // DG: I don't know why we are setting this, seems to be a read only register...
-    RXB1CONbits.FILHIT2 = MC_CAN_RECEIVE_FILTER_HIT_0;  
+    RXB1CONbits.FILHIT2 = CAN_RECEIVE_FILTER_HIT_0;  
     
     //set the mask to 0 to see everything on the bus
     /* same filter as RXB0CON */
-    RXM1SIDH = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
-    RXM1SIDLbits.SID = MC_CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM1SIDH = CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
+    RXM1SIDLbits.SID = CAN_RECEIVE_ACCEPTANCE_MASK_ALL;
 }
 
-void MC_CAN_enableRecieveBufferInterrupts()
+void can_enableRecieveBufferInterrupts()
 {
-    PIE5bits.RXB1IE = MC_CAN_INTERRUPT_ENABLE;
-    PIE5bits.RXB0IE = MC_CAN_INTERRUPT_ENABLE;
+    PIE5bits.RXB1IE = CAN_INTERRUPT_ENABLE;
+    PIE5bits.RXB0IE = CAN_INTERRUPT_ENABLE;
 }
 
-void MC_CAN_enableTansmitBufferInterrupts()
+void can_enableTansmitBufferInterrupts()
 {
-    PIE5bits.TXB0IE = MC_CAN_INTERRUPT_ENABLE;
-    PIE5bits.TXB1IE = MC_CAN_INTERRUPT_ENABLE;
-    PIE5bits.TXB2IE = MC_CAN_INTERRUPT_ENABLE;
+    PIE5bits.TXB0IE = CAN_INTERRUPT_ENABLE;
+    PIE5bits.TXB1IE = CAN_INTERRUPT_ENABLE;
+    PIE5bits.TXB2IE = CAN_INTERRUPT_ENABLE;
 }
 
-uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
+uint8_t mc_can_transmit(mc_can_frame_S * frame)
 {
     uint8_t addr0_2;
     uint8_t addr3_10;
     
     uint8_t returnValue = 0;
     
-    addr0_2 = MC_CAN_EXTRACT_ADDRESS_LOW0_2(frame->address);
-    addr3_10 = MC_CAN_EXTRACT_ADDRESS_HIGH3_10(frame->address);
+    addr0_2 = CAN_EXTRACT_ADDRESS_LOW0_2(frame->address);
+    addr3_10 = CAN_EXTRACT_ADDRESS_HIGH3_10(frame->address);
     
     
     /* Use Transmit Buffer 0 if it is free*/
-    if (TXB0CONbits.TXREQ == MC_CAN_BUFFER_NO_REQUEST) 
+    if (TXB0CONbits.TXREQ == CAN_BUFFER_NO_REQUEST) 
     {
 
         /* Transmit Buffer 0 Standard Identifier Registers*/
-        TXB0SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
+        TXB0SIDLbits.EXIDE = CAN_STANDARD_ID;        
         TXB0SIDLbits.SID = addr0_2;
         TXB0SIDHbits.SID = addr3_10;
         
         
         /* Transmit Buffer 0 Data Length Code Register*/
-        TXB0DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
+        TXB0DLCbits.TXRTR = CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
         TXB0DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 0 Data Field Registers*/
@@ -445,22 +448,22 @@ uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
 
         /* Transmit Buffer 0 Control Register*/
         TXB0CONbits.TXPRI = frame->priority;
-        TXB0CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
+        TXB0CONbits.TXREQ = CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
         
     /* Use Transmit Buffer 1 if it is free*/
     } 
-    else if (TXB1CONbits.TXREQ == MC_CAN_BUFFER_NO_REQUEST)
+    else if (TXB1CONbits.TXREQ == CAN_BUFFER_NO_REQUEST)
     {
 
         /* Transmit Buffer 1 Standard Identifier Registers*/
-        TXB1SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
+        TXB1SIDLbits.EXIDE = CAN_STANDARD_ID;        
         TXB1SIDLbits.SID = addr0_2;
         TXB1SIDHbits.SID = addr3_10;
         
         /* Transmit Buffer 1 Data Length Code Register*/
-        TXB1DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
+        TXB1DLCbits.TXRTR = CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
         TXB1DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 1 Data Field Registers*/
@@ -475,22 +478,22 @@ uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
 
         /* Transmit Buffer 1 Control Register*/
         TXB1CONbits.TXPRI = frame->priority;
-        TXB1CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
+        TXB1CONbits.TXREQ = CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
         
     /* Use Transmit Buffer 2 if it is free*/    
     }
-    else if (TXB2CONbits.TXREQ == MC_CAN_BUFFER_NO_REQUEST)
+    else if (TXB2CONbits.TXREQ == CAN_BUFFER_NO_REQUEST)
     {
 
         /* Transmit Buffer 2 Standard Identifier Registers*/
-        TXB2SIDLbits.EXIDE = MC_CAN_STANDARD_ID;        
+        TXB2SIDLbits.EXIDE = CAN_STANDARD_ID;        
         TXB2SIDLbits.SID = addr0_2;
         TXB2SIDHbits.SID = addr3_10;
         
         /* Transmit Buffer 2 Data Length Code Register*/
-        TXB2DLCbits.TXRTR = MC_CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
+        TXB2DLCbits.TXRTR = CAN_TRANSMIT_REMOTE_FRAME_NO_REQUEST;
         TXB2DLCbits.DLC = frame->numBytes;
 
         /* Transmit Buffer 2 Data Field Registers*/
@@ -505,7 +508,7 @@ uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
 
         /* Transmit Buffer 2 Control Register*/
         TXB2CONbits.TXPRI = frame->priority;
-        TXB2CONbits.TXREQ = MC_CAN_BUFFER_REQUEST_TRANSMIT;		
+        TXB2CONbits.TXREQ = CAN_BUFFER_REQUEST_TRANSMIT;		
         
         returnValue = 1;
     }
@@ -513,206 +516,196 @@ uint8_t MC_CAN_transmit(mc_can_frame_S * frame)
     return returnValue;
 }
 
-void MC_CAN_getMessage(mc_can_frame_S * canFrameOut)
+void mc_can_getMessage(mc_can_frame_S * frameOut)
 {
-    canFrameOut->address = CAN_receiveBuffer[CAN_receiveBufferOut].address;
-    canFrameOut->numBytes = CAN_receiveBuffer[CAN_receiveBufferOut].numBytes;
-    canFrameOut->priority = CAN_receiveBuffer[CAN_receiveBufferOut].priority;
-    
-    memcpy(canFrameOut->data, CAN_receiveBuffer[CAN_receiveBufferOut].data, CAN_receiveBuffer[CAN_receiveBufferOut].numBytes ); 
-/*    canFrameOut->data[0] = CAN_receiveBuffer[CAN_receiveBufferOut].data[0];
-    canFrameOut->data[1] = CAN_receiveBuffer[CAN_receiveBufferOut].data[1];
-    canFrameOut->data[2] = CAN_receiveBuffer[CAN_receiveBufferOut].data[2];
-    canFrameOut->data[3] = CAN_receiveBuffer[CAN_receiveBufferOut].data[3];
-    canFrameOut->data[4] = CAN_receiveBuffer[CAN_receiveBufferOut].data[4];
-    canFrameOut->data[5] = CAN_receiveBuffer[CAN_receiveBufferOut].data[5];
-    canFrameOut->data[6] = CAN_receiveBuffer[CAN_receiveBufferOut].data[6];
-    canFrameOut->data[7] = CAN_receiveBuffer[CAN_receiveBufferOut].data[7];
- */
+    frameOut->address = canReceiveBuffer[canReceiveBufferOut].address;
+    frameOut->numBytes = canReceiveBuffer[canReceiveBufferOut].numBytes;
+    frameOut->priority = canReceiveBuffer[canReceiveBufferOut].priority;
+  
+    memcpy(frameOut->data, canReceiveBuffer[canReceiveBufferOut].data, canReceiveBuffer[canReceiveBufferOut].numBytes ); 
     
     /* Since we just wrote all of the data out of CAN_receiveBuffer, increment the out index */
-    CAN_receiveBufferOutIncriment();
+    can_receiveBufferOutIncriment();
 }
 
-uint8_t MC_CAN_bufferIsEmpty()
+uint8_t mc_can_bufferIsEmpty()
 {
-    return (CAN_receiveBufferOut == CAN_receiveBufferIn);
+    return (canReceiveBufferOut == canReceiveBufferIn);
 }
 
-
-void MC_CAN_updatePendingHWBuffers()
+void can_updatePendingHWBuffers()
 {
-    CAN_pendingHWBuffers.RXB0 = RXB0CONbits.RXFUL;
-    CAN_pendingHWBuffers.RXB1 = RXB1CONbits.RXFUL;
-    if (CAN_requestedOperatingMode != MC_CAN_LEGACY_MODE)
+    canPendingHWBuffers.RXB0 = RXB0CONbits.RXFUL;
+    canPendingHWBuffers.RXB1 = RXB1CONbits.RXFUL;
+    if (canRequestedOperatingMode != MC_CAN_LEGACY_MODE)
     {
-        CAN_pendingHWBuffers.RXB2 = B0CONbits.RXFUL;
-        CAN_pendingHWBuffers.RXB3 = B1CONbits.RXFUL;
-        CAN_pendingHWBuffers.RXB4 = B2CONbits.RXFUL;
-        CAN_pendingHWBuffers.RXB5 = B3CONbits.RXFUL;
-        CAN_pendingHWBuffers.RXB6 = B4CONbits.RXFUL;
-        CAN_pendingHWBuffers.RXB7 = B5CONbits.RXFUL;
+        canPendingHWBuffers.RXB2 = B0CONbits.RXFUL;
+        canPendingHWBuffers.RXB3 = B1CONbits.RXFUL;
+        canPendingHWBuffers.RXB4 = B2CONbits.RXFUL;
+        canPendingHWBuffers.RXB5 = B3CONbits.RXFUL;
+        canPendingHWBuffers.RXB6 = B4CONbits.RXFUL;
+        canPendingHWBuffers.RXB7 = B5CONbits.RXFUL;
     }
 }
-
 
 void MC_CAN_getBuffers()
 {
-    MC_CAN_updatePendingHWBuffers();
-    if (CAN_pendingHWBuffers.pending != 0)
+    can_updatePendingHWBuffers();
+    if (canPendingHWBuffers.pending != 0)
     {
-        if (CAN_pendingHWBuffers.RXB0)
+        if (canPendingHWBuffers.RXB0)
         {
-            MC_CAN_getRXBuffer0();
+            mc_can_getRXBuffer0();
         }
-        if (CAN_pendingHWBuffers.RXB1)
+        if (canPendingHWBuffers.RXB1)
         {
-            MC_CAN_getRXBuffer1();
+            mc_can_getRXBuffer1();
         }
-#if (MC_CAN_CHOSEN_MODE != MC_CAN_LEGACY_MODE)
-        if (CAN_pendingHWBuffers.RXB2)
+        if (canRequestedOperatingMode != MC_CAN_LEGACY_MODE)
         {
-            MC_CAN_getRXBuffer2();
+
+            if (canPendingHWBuffers.RXB2)
+            {
+                mc_can_getRXBuffer2();
+            }
+            if (canPendingHWBuffers.RXB3)
+            {
+                mc_can_getRXBuffer3();
+            }
+            if (canPendingHWBuffers.RXB4)
+            {
+                mc_can_getRXBuffer4();
+            }
+            if (canPendingHWBuffers.RXB5)
+            {
+                mc_can_getRXBuffer5();
+            }
+            if (canPendingHWBuffers.RXB6)
+            {
+                mc_can_getRXBuffer6();
+            }
+            if (canPendingHWBuffers.RXB7)
+            {
+                mc_can_getRXBuffer7();
+            }
         }
-        if (CAN_pendingHWBuffers.RXB3)
-        {
-            MC_CAN_getRXBuffer3();
-        }
-        if (CAN_pendingHWBuffers.RXB4)
-        {
-            MC_CAN_getRXBuffer4();
-        }
-        if (CAN_pendingHWBuffers.RXB5)
-        {
-            MC_CAN_getRXBuffer5();
-        }
-        if (CAN_pendingHWBuffers.RXB6)
-        {
-            MC_CAN_getRXBuffer6();
-        }
-        if (CAN_pendingHWBuffers.RXB7)
-        {
-            MC_CAN_getRXBuffer7();
-        }
-#endif
     }
 }
 
-void MC_CAN_getRXBuffer0()
+void mc_can_getRXBuffer0()
 {
     uint8_t addr0_2;
     uint8_t addr3_10;
     
     //disable interrupts while reading the CAN messages so we don't get corrupted data
     //maybe use PIE instead?
-    GIE = MC_CAN_REGISTER_CLEAR;
+    GIE = CAN_REGISTER_CLEAR;
   
     /* Fill the address */
     addr0_2  = RXB0SIDLbits.SID;
     addr3_10 = RXB0SIDH;
-    CAN_receiveBuffer[CAN_receiveBufferIn].address = MC_CAN_PACK_ADDRESS(addr0_2, addr3_10) ;
+    canReceiveBuffer[canReceiveBufferIn].address = CAN_PACK_ADDRESS(addr0_2, addr3_10) ;
     
     /* Fill the data length counter */
-    CAN_receiveBuffer[CAN_receiveBufferIn].numBytes = RXB0DLCbits.DLC;
+    canReceiveBuffer[canReceiveBufferIn].numBytes = RXB0DLCbits.DLC;
 
     /* Fill the data field */
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[0] = RXB0D0;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[1] = RXB0D1;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[2] = RXB0D2;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[3] = RXB0D3;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[4] = RXB0D4;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[5] = RXB0D5;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[6] = RXB0D6;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[7] = RXB0D7;
+    canReceiveBuffer[canReceiveBufferIn].data[0] = RXB0D0;
+    canReceiveBuffer[canReceiveBufferIn].data[1] = RXB0D1;
+    canReceiveBuffer[canReceiveBufferIn].data[2] = RXB0D2;
+    canReceiveBuffer[canReceiveBufferIn].data[3] = RXB0D3;
+    canReceiveBuffer[canReceiveBufferIn].data[4] = RXB0D4;
+    canReceiveBuffer[canReceiveBufferIn].data[5] = RXB0D5;
+    canReceiveBuffer[canReceiveBufferIn].data[6] = RXB0D6;
+    canReceiveBuffer[canReceiveBufferIn].data[7] = RXB0D7;
 
     /* Clear Buffer Full Status bit and RXB0IF 
      * MUST HAPPEN or the interrupt will trigger again! (see page 407 of data sheet) 
      */
-    RXB0CONbits.RXFUL  = MC_CAN_REGISTER_CLEAR;
-    PIR5bits.RXB0IF    = MC_CAN_REGISTER_CLEAR;
+    RXB0CONbits.RXFUL  = CAN_REGISTER_CLEAR;
+    PIR5bits.RXB0IF    = CAN_REGISTER_CLEAR;
     
     //re-enable interrupts now that we are done reading/writing the message from registers
-    GIE = MC_CAN_REGISTER_SET;
+    GIE = CAN_REGISTER_SET;
     
     /* Invalid for received messages, clear it just to be safe */
-    CAN_receiveBuffer[CAN_receiveBufferIn].priority = 0;
+    canReceiveBuffer[canReceiveBufferIn].priority = 0;
     
     /* Since we just wrote to CAN_receiveBuffer, increment the index */
-    CAN_receiveBufferInIncriment();
+    can_receiveBufferInIncriment();
 }
 
-void MC_CAN_getRXBuffer1()
-{
-    
+void mc_can_getRXBuffer1()
+{   
     uint8_t addr0_2;
     uint8_t addr3_10;
     //disable interrupts while reading the CAN messages so we don't get corrupted data
     //maybe use PIE instead?
-    GIE = MC_CAN_REGISTER_CLEAR;
+    GIE = CAN_REGISTER_CLEAR;
 
     /* Fill the address */
     addr0_2  = RXB1SIDLbits.SID;
     addr3_10 = RXB1SIDH;
-    CAN_receiveBuffer[CAN_receiveBufferIn].address = MC_CAN_PACK_ADDRESS(addr0_2, addr3_10) ;
+    canReceiveBuffer[canReceiveBufferIn].address = CAN_PACK_ADDRESS(addr0_2, addr3_10) ;
     
     
     /* Fill the data length counter */
-    CAN_receiveBuffer[CAN_receiveBufferIn].numBytes = RXB1DLCbits.DLC;
+    canReceiveBuffer[canReceiveBufferIn].numBytes = RXB1DLCbits.DLC;
 
     /* Fill the data field */
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[0] = RXB1D0;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[1] = RXB1D1;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[2] = RXB1D2;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[3] = RXB1D3;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[4] = RXB1D4;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[5] = RXB1D5;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[6] = RXB1D6;
-    CAN_receiveBuffer[CAN_receiveBufferIn].data[7] = RXB1D7;
+    canReceiveBuffer[canReceiveBufferIn].data[0] = RXB1D0;
+    canReceiveBuffer[canReceiveBufferIn].data[1] = RXB1D1;
+    canReceiveBuffer[canReceiveBufferIn].data[2] = RXB1D2;
+    canReceiveBuffer[canReceiveBufferIn].data[3] = RXB1D3;
+    canReceiveBuffer[canReceiveBufferIn].data[4] = RXB1D4;
+    canReceiveBuffer[canReceiveBufferIn].data[5] = RXB1D5;
+    canReceiveBuffer[canReceiveBufferIn].data[6] = RXB1D6;
+    canReceiveBuffer[canReceiveBufferIn].data[7] = RXB1D7;
 
     /* Clear Buffer Full Status bit and RXB0IF 
      * MUST HAPPEN or the interrupt will trigger again! (see page 407 of data sheet) 
      */
-    RXB1CONbits.RXFUL  = MC_CAN_REGISTER_CLEAR;
-    PIR5bits.RXB1IF    = MC_CAN_REGISTER_CLEAR;
+    RXB1CONbits.RXFUL  = CAN_REGISTER_CLEAR;
+    PIR5bits.RXB1IF    = CAN_REGISTER_CLEAR;
     
     //re-enable interrupts now that we are done reading/writing the message from registers
-    GIE = MC_CAN_REGISTER_SET;
+    GIE = CAN_REGISTER_SET;
     
     /* Invalid for received messages, clear it just to be safe */
-    CAN_receiveBuffer[CAN_receiveBufferIn].priority = 0;
+    canReceiveBuffer[canReceiveBufferIn].priority = 0;
     
     /* Since we just wrote to CAN_receiveBuffer, increment the index */
-    CAN_receiveBufferInIncriment();
+    can_receiveBufferInIncriment();
 }
 
-void MC_CAN_getRXBuffer2(){}
-void MC_CAN_getRXBuffer3(){}
-void MC_CAN_getRXBuffer4(){}
-void MC_CAN_getRXBuffer5(){}
-void MC_CAN_getRXBuffer6(){}
-void MC_CAN_getRXBuffer7(){}
+/* Todo: Fill these out like mc_can_getRXBuffer0/1 */
+void mc_can_getRXBuffer2(){}
+void mc_can_getRXBuffer3(){}
+void mc_can_getRXBuffer4(){}
+void mc_can_getRXBuffer5(){}
+void mc_can_getRXBuffer6(){}
+void mc_can_getRXBuffer7(){}
 
-
-void CAN_receiveBufferInIncriment()
+void can_receiveBufferInIncriment()
 {
-    if (CAN_receiveBufferIn >= MC_CAN_RECEIVE_BUFFER_SIZE)
+    if (canReceiveBufferIn >= CAN_RECEIVE_BUFFER_SIZE)
     {
-        CAN_receiveBufferIn = 0;
+        canReceiveBufferIn = 0;
     }
     else
     {
-        CAN_receiveBufferIn++;
+        canReceiveBufferIn++;
     }
 }
 
-void CAN_receiveBufferOutIncriment()
+void can_receiveBufferOutIncriment()
 {
-    if (CAN_receiveBufferOut >= MC_CAN_RECEIVE_BUFFER_SIZE)
+    if (canReceiveBufferOut >= CAN_RECEIVE_BUFFER_SIZE)
     {
-        CAN_receiveBufferOut = 0;
+        canReceiveBufferOut = 0;
     }
     else
     {
-        CAN_receiveBufferOut++;
+        canReceiveBufferOut++;
     }
 }

@@ -6,10 +6,9 @@
  */
 
 #ifndef IO_CAN_H
-#define    IO_CAN_H
+#define IO_CAN_H
 
 #include "EVT_std_includes.h"
-
 
 /* ===========================================================================================================================
  * Public precompiler definitions
@@ -27,23 +26,23 @@
  * ===========================================================================================================================
  */
 
-typedef struct IO_can_message_S
+typedef struct io_can_message_S
 {
     uint16_t address;  
     uint8_t data[8];
     /* numBytes must be <= 8! */
     uint8_t numBytes             :4;
-} IO_can_message_S;
+} io_can_message_S;
 
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
  */
-void IO_CAN_init();
+void io_can_init();
 
-uint8_t IO_CAN_transmitMessage(IO_can_message_S * message);
-void IO_CAN_getMessage(IO_can_message_S * returnMessage);
-uint8_t IO_CAN_bufferIsEmpty();
+uint8_t io_can_transmitMessage(io_can_message_S * message);
+void io_can_getMessage(io_can_message_S * returnMessage);
+uint8_t io_can_bufferIsEmpty();
 
 #endif    /* IO_CAN_H */
 

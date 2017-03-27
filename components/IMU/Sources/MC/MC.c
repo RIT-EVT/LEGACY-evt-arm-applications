@@ -10,7 +10,7 @@
 void MC_init()
 {
     //Initialize the MC layer
-    MC_CAN_init();
+    mc_can_init();
     
 }
 
