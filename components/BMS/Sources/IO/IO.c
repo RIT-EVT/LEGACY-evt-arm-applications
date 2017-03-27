@@ -15,9 +15,19 @@ void IO_init()
     //Initialize the IO layer
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
     io_can_init();
-    io_spi_init();
-    io_spi_open_CS(MC_BOARD_CS_ADC);
-    io_spi_open_CS(MC_BOARD_CS_P);
+    /* SPI inits ===============================================================================================================================*/
+    io_spi_openCS(MC_BOARD_CS_ADC);
+    io_spi_openCS(MC_BOARD_CS_P);
+    
+    // SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
+    // mode 3 because this is required by the LTC chip as per the Arduino documentation
+    // no reason middle sample was chosen, seems like a middle sample should be reasonable
+    io_spi_open( IO_SPI_FOSC_8,  IO_SPI_MODE_11,  IO_SPI_SAMPLE_MID);
+    
+    /* END SPI inits ================================================================================================================================ 
+     * NOTE: we won't actually do any of this here, it seems like the ADC and LTC modules are actually what will set this up since they need unique special settings
+     * This is just here for example for now using LTC settings
+     */
     
 }
 
