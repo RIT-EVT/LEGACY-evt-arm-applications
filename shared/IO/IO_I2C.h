@@ -17,13 +17,9 @@
 /* Return status for higher layers using the I2C protocol */
 typedef enum io_i2c_status_E
 {
-    IO_I2C_RX_NOT_RDY = -5,
-    IO_I2C_TX_INCOMPLETE = -4,
-    IO_I2C_TX_NOT_RDY = -3,
-    IO_I2C_MISSING_ACK = -2,
-    IO_I2C_LINE_BUSY = -1,
+    IO_I2C_MISSING_ACK = -1,
     IO_I2C_IDLE = 0,
-    IO_I2C_STATUS_OK = 1
+    IO_I2C_NOT_IDLE = 1
 
 } io_i2c_status_E;
 
@@ -38,19 +34,19 @@ typedef enum io_i2c_status_E
  */
 
 /* Name:
- *      IO_I2C_init
+ *      io_i2c_init
  * Parameters:
  *      NONE
  * Returns:
  *      VOID
  * Description
  *      Initialize the IO layer of the I2C protocol. Sets baud rate
- *      and PIC slave address.
+ *      and initializes local variables and the FIFO queue.
  */
-void IO_I2C_init();
+void io_i2c_init();
 
 /* Name:
- *      IO_I2C_stateMachine
+ *      io_i2c_stateMachine
  * Parameters:
  *      NONE
  * Returns:
@@ -61,10 +57,10 @@ void IO_I2C_init();
  *      pending data transfers, one transfer will take place per
  *      iteration of the state machine
  */
-void IO_I2C_stateMachine();
+void io_i2c_stateMachine();
 
 /* Name:
- *      IO_I2C_read
+ *      io_i2c_read
  * Parameters:
  *      addr: UNSHIFTED I2C address of slave device to be read from
  *      numBytes: Desired number of bytes to be read from slave
@@ -73,14 +69,14 @@ void IO_I2C_stateMachine();
  *      VOID
  * Description:
  *      Shifts the given address and sets the first bit to a 1, indicating
- *      a read as per the I2C protocol. Successively calls IO_I2C_createTRB()
- *      and IO_I2C_enqueueTRB() to create a new transaction block and place it
+ *      a read as per the I2C protocol. Successively calls io_i2c_createTRB()
+ *      and io_i2c_enqueueTRB() to create a new transaction block and place it
  *      on the active queue of pending data transmissions.
  */
-void IO_I2C_read(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
+void io_i2c_read(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
 
 /* Name:
- *      IO_I2C_write
+ *      io_i2c_write
  * Parameters:
  *      addr: UNSHIFTED I2C address of slave device to be written to
  *      numBytes: Desired number of bytes to be written to slave
@@ -89,14 +85,14 @@ void IO_I2C_read(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
  *      VOID
  * Description:
  *      Shifts the given address and sets the first bit to a 0, indicating
- *      a write as per the I2C protocol. Successively calls IO_I2C_createTRB()
- *      and IO_I2C_enqueueTRB() to create a new transaction block and place it
+ *      a write as per the I2C protocol. Successively calls io_i2c_createTRB()
+ *      and io_i2c_enqueueTRB() to create a new transaction block and place it
  *      on the active queue of pending data transmissions.
  */
-void IO_I2C_write(uint8_t, uint8_t, uint8_t*);
+void io_i2c_write(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
 
 /* Name:
- *      IO_I2C_getStatus
+ *      io_i2c_getStatus
  * Parameters:
  *      NONE
  * Returns:
@@ -105,6 +101,6 @@ void IO_I2C_write(uint8_t, uint8_t, uint8_t*);
  *      Used for error checking purposes to examine the current status
  *      of the I2C state machine
  */
-io_i2c_status_E IO_I2C_getStatus();
+io_i2c_status_E io_i2c_getStatus();
 
 #endif
