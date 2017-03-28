@@ -17,7 +17,7 @@ void IO_init()
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
     io_can_init();
     io_i2c_init();
-    IO_UART_initUART(IO_UART_CHANNEL2, IO_UART_BAUD_9600);
+    io_uart_initUART(IO_UART_CHANNEL2, IO_UART_BAUD_9600);
 }
 
 void IO_1ms()
@@ -29,7 +29,7 @@ void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
     io_i2c_stateMachine();
-    IO_UART_processState();
+    io_uart_process();
 }
 
 void IO_100ms()
