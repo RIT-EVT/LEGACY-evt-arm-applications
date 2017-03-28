@@ -6,10 +6,12 @@
  */
 
 #include "MC.h"
+#include "MC_CAN.h"
 
 void MC_init()
 {
     //Initialize the HW layer
+    mc_can_init();
 }
 
 void MC_1ms()
