@@ -69,6 +69,7 @@ void uart_enqueueByte(uart_ring_buffer_S *rb, uint8_t data)
             /* We've hit the end of the buffer and need to wrap around */
             rb->tail += 1;
         }
+
         rb->elements += 1;
     }
 }
@@ -96,6 +97,7 @@ uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
             /* Increase the head location and retrieve the data */
             rb->head += 1;
         }
+        
         rb->elements -= 1;
     }
     
@@ -119,6 +121,7 @@ void io_uart_initUART(io_uart_channel_E port, io_uart_baud_E baud)
 {
         
     uartChannel = (mc_uart_channel_E) port;
+
     /* If the current channel is open, there's nothing we can do. */
     if(mc_uart_isChannelOpen(uartChannel))
     {
