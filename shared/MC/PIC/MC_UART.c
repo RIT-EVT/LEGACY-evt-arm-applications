@@ -47,8 +47,8 @@ mc_uart_channel_E uartActiveChannel;
 */
 /* Tracks the assigned baud rate as it can be difficult to determine
  * the approximate baud rate when the microcontroller clock can vary. */
-MC_UART_BAUD_E baud_channel1 = MC_UART_BAUD_DEFAULT;
-MC_UART_BAUD_E baud_channel2 = MC_UART_BAUD_DEFAULT;
+mc_uart_baud_E uart_baud_channel1 = MC_UART_BAUD_9600;
+mc_uart_baud_E uart_baud_channel2 = MC_UART_BAUD_9600;
 
 /* ========================================================================
  * Module Function Definitions
@@ -99,7 +99,6 @@ uint8_t uart_calcBaudRate(mc_uart_baud_E baud)
     
     return spbrg;
 }
-
 
 /* Opens and configures a UART channel by setting the appropriate bits in
  * the special function registers. Currently supports two channels.
@@ -168,27 +167,31 @@ void mc_uart_close()
     }
 }
 
-void MC_UART_closeUART(MC_UART_CHANNEL_E channel)
+void putch(unsigned char byte)
+{
+    while (mc_uart_channelBusy(MC_UART_CHANNEL2))
+    {
+        ; /* NULL statement */
+    }
+    mc_uart_writeData(MC_UART_CHANNEL2, byte);
+}
+
+void mc_uart_closeUART(mc_uart_channel_E channel)
 {
     switch (channel)
     {
         case MC_UART_CHANNEL1:
-            /* Reset UART1 registers to POR state. */
-            TXSTA1 = 0;
-            RCSTA1 = 0;
-
+            Close1USART();
             break;
 
         case MC_UART_CHANNEL2:
-            /* Reset UART2 registers to POR state. */
-            TXSTA2 = 0;
-            RCSTA2 = 0;
-            
+            Close2USART();
             break;
 
         default:
+        {
             /* Invalid channel. */
-            ;
+        }
     }
 }
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
@@ -471,6 +474,8 @@ mc_uart_interrupt_status_E mc_uart_getReceiveInterrupt()
             return 0;
         }
     }
+    
+    return spbrg;
 }
 
 /* Gets the current baud rate for the UART channel. */

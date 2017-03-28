@@ -57,16 +57,6 @@ typedef enum mc_uart_baud_E
     MC_UART_BAUD_115200    = 5
 } mc_uart_baud_E;
 
-typedef enum MC_UART_BAUD_E
-{
-    MC_UART_BAUD_DEFAULT   = 0,
-    MC_UART_BAUD_9600      = 1,
-    MC_UART_BAUD_19200     = 2,
-    MC_UART_BAUD_38400     = 3,
-    MC_UART_BAUD_57600     = 4,
-    MC_UART_BAUD_115200    = 5
-} MC_UART_BAUD_E;
-
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
@@ -99,8 +89,9 @@ void mc_uart_close();
 /*
  * Closes a UART channel
  */
-void MC_UART_closeUART(MC_UART_CHANNEL_E channel);
+void mc_uart_closeUART(mc_uart_channel_E channel);
 
+void putch(unsigned char byte);
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
  *
@@ -181,14 +172,14 @@ void mc_uart_setTransmitInterrupt(mc_uart_interrupt_status_E status);
  */
 mc_uart_interrupt_status_E mc_uart_getTransmitInterrupt();
 
-/* Enables the interrupt trigger when a byte is received on the active UART
+/* enables the interrupt trigger when a byte is received on the active uart
  * channel.
  *
- * Arguments:
- *  - status: The setting for the Receive Interrupt.
+ * arguments:
+ *  - status: the setting for the receive interrupt.
  *
- * Preconditions:
- *  - None.
+ * preconditions:
+ *  - none.
  */
 void mc_uart_setReceiveInterrupt(mc_uart_interrupt_status_E status);
 
