@@ -4,14 +4,15 @@
 */
 
 #include "IO_UART.h"
+#include "MC_UART.h"
 #include <usart.h>
 #include <stdio.h>
+#include <xc.h>
 /* ========================================================================
  * Private Macro Definitions
  * ========================================================================
 */
-#define RING_BUFFER_SIZE (128)
-#define UART_BAUDRATE (MC_UART_BAUD_9600)
+#define UART_RING_BUFFER_SIZE (128)
 
 /* ========================================================================
  * Private Structure Definitions
@@ -23,24 +24,24 @@
  * ========================================================================
 */
 
-typedef struct RING_BUFFER_S
+typedef struct
 {
-    uint8_t buffer[RING_BUFFER_SIZE];  /* The buffer to store the data */
+    uint8_t buffer[UART_RING_BUFFER_SIZE];  /* The buffer to store the data */
     uint8_t elements;               /* Number of elements in the buffer*/
     volatile uint8_t head;          /* Index of the first element */
     volatile uint8_t tail;          /* Index of the last element */
-} RING_BUFFER_S;
+} uart_ring_buffer_S;
 
 /* ========================================================================
  * Private Module Variables
  * ========================================================================
 */
 
-IO_UART_STATUS_E UARTStatus = IO_UART_OFF;
-MC_UART_CHANNEL_E UARTChannel;
+io_uart_status_E uartStatus = IO_UART_OFF;
+mc_uart_channel_E uartChannel;
 
-RING_BUFFER_S UARTTxBuffer;
-RING_BUFFER_S UARTRxBuffer;
+uart_ring_buffer_S uartTXBuffer;
+uart_ring_buffer_S uartRXBuffer;
 
 /* ========================================================================
  * Private Function Definitions
@@ -51,30 +52,24 @@ RING_BUFFER_S UARTRxBuffer;
  * Enqueues a byte to the back of the ring buffer
  * Returns without modifying the buffer if it's full.
  */
-void enqueueByte(RING_BUFFER_S *rb, uint8_t data)
+void uart_enqueueByte(uart_ring_buffer_S *rb, uint8_t data)
 {
-    /* If the buffer is full, quit */
-    if (rb->elements >= RING_BUFFER_SIZE)
+    /* if the buffer is not full, enqueue the data */    
+    if (rb->elements < UART_RING_BUFFER_SIZE)
     {
-        return;
-    }
-
-    /* Otherwise enqueue the data */
-    else
-    {
-        if (rb->tail < RING_BUFFER_SIZE-1)
+        rb->buffer[rb->tail] = data;
+        if (rb->tail == UART_RING_BUFFER_SIZE - 1)
         {
             /* Increase the tail location and store the data */
-            rb->tail += 1;
-            rb->buffer[rb->tail] = data;
-        }
+            rb->tail = 0;
 
+        }
         else
         {
             /* We've hit the end of the buffer and need to wrap around */
-            rb->tail = 0;
-            rb->buffer[rb->tail] = data;
+            rb->tail += 1;
         }
+
         rb->elements += 1;
     }
 }
@@ -83,38 +78,35 @@ void enqueueByte(RING_BUFFER_S *rb, uint8_t data)
  * Dequeues and returns a byte from the head of the desired ring buffer
  * If there are no bytes to dequeue, returns 0 without changing the buffer
  */
-uint8_t dequeueByte(RING_BUFFER_S *rb)
+uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
 {
-    uint8_t retData;
-    /* If the buffer is empty, return 0 and quit */
-    if (rb->elements == 0)
-    {
-        return 0;
-    }
-
-    /* Otherwise dequeue the data */
-    else
+    uint8_t retData = 0;
+    /* If the buffer is not empty, dequeue the data and return it */
+    if (0 != rb->elements)
     {
         retData = rb->buffer[rb->head];
-
-        if (rb->head < RING_BUFFER_SIZE-1)
-        {
-            /* Increase the head location and retrieve the data */
-            rb->head += 1;
-        }
-
-        else
+  
+        if (rb->head == UART_RING_BUFFER_SIZE - 1)
         {
             /* We've hit the end of the buffer and need to wrap around */
             rb->head = 0;
         }
+
+        else
+        {
+            /* Increase the head location and retrieve the data */
+            rb->head += 1;
+        }
+        
         rb->elements -= 1;
     }
+    
     return retData;
 }
 
-void initRingBuffer(RING_BUFFER_S *rb)
+void uart_initRingBuffer(uart_ring_buffer_S *rb)
 {
+    rb->elements = 0;
     rb->head = 0;
     rb->tail = 0;
 }
@@ -125,132 +117,110 @@ void initRingBuffer(RING_BUFFER_S *rb)
 */
 
 /* Opens a Serial communication port. */
-void IO_UART_initUART(IO_UART_CHANNEL_E port, IO_UART_BAUD_E baud)
+void io_uart_initUART(io_uart_channel_E port, io_uart_baud_E baud)
 {
-    /* Code copied from UART validation*/
-    TRISBbits.TRISB6=0;
-    TRISBbits.TRISB7=0;
-    const unsigned SPBRG=((8000000/9600)/16)-1;
-    Open2USART(USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH, SPBRG);
-    puts2USART("Welcome to UART!");
-    
-     UARTChannel = port;
+        
+    uartChannel = (mc_uart_channel_E) port;
 
-    /* Initialize the ring buffers. */
-    initRingBuffer(&UARTTxBuffer);
-    initRingBuffer(&UARTRxBuffer);
-
-    UARTStatus = IO_UART_GOOD;
-    //printf("Welcome to UART!\n");
-#if 0 /* Disable all this code */
-    /* TODO: covert IO channels and baud to MC channels and baud */
     /* If the current channel is open, there's nothing we can do. */
-    if(MC_UART_isChannelOpen(UARTChannel))
+    if(mc_uart_isChannelOpen(uartChannel))
     {
         return;
-    }
-/* Set the baud rate. */
-    if (baud == MC_UART_BAUD_DEFAULT)
-    {
-        /* Use the default baud rate defined by config.h. */
-        MC_UART_setBaudRate(UARTChannel, UART_BAUDRATE);
-    }
-
-    else
-    {
-        MC_UART_setBaudRate(UARTChannel, baud);
     }
     
     /* Initialize the desired UART Channel */
-    MC_UART_initUART(port);
-   
-#endif
+    mc_uart_initUART(uartChannel, baud);
+    
+    /* Initialize the ring buffers. */
+    uart_initRingBuffer(&uartTXBuffer);
+    uart_initRingBuffer(&uartRXBuffer);
+
+    uartStatus = IO_UART_GOOD;
 }
 
-void IO_UART_closeUART()
+void io_uart_closeUART()
 {
-    /* TODO: make this actually closeUART */
-    MC_UART_closeUART(UARTChannel);
+    mc_uart_closeUART(uartChannel);
 }
 
-/* Handles the UART state machine */
-void IO_UART_processState()
+/* Handles the UART operations */
+void io_uart_process()
 {
-    MC_UART_DATA_STATUS_E rxStat;
+    mc_uart_data_status_E rxStat;
 
     /* See if the selected channel is open */
-    if (!MC_UART_isChannelOpen(UARTChannel))
+    if (true == mc_uart_isChannelOpen(uartChannel))
     {
-        return;
-    }
+        /*----------Transmit----------*/
 
-    /*----------Transmit----------*/
-
-    /* See if there is data to transmit */
-    if (UARTTxBuffer.elements)
-    {
-        /* See if we're free to send data out */
-        if (!MC_UART_channelBusy(UARTChannel))
+        /* See if there is data to transmit */
+        if (0 != uartTXBuffer.elements)
         {
-            /* If so, dequeue a byte and send it out */
-            MC_UART_writeData(UARTChannel, dequeueByte(&UARTTxBuffer));
+            /* See if we're free to send data out */
+            if (!mc_uart_channelBusy(uartChannel))
+            {
+                 /* If so, dequeue a byte and send it out */
+                mc_uart_writeData(uartChannel, uart_dequeueByte(&uartTXBuffer));
+            }
+        }
+
+        /*----------Receive----------*/
+
+        /* See if there is data to receive */
+        rxStat = mc_uart_dataReady(uartChannel);
+
+        /* If there is data and the buffer isn't full, load store it in the RXBuffer */
+        if (rxStat == MC_UART_DATA_READY)
+        {
+            if (uartRXBuffer.elements != UART_RING_BUFFER_SIZE)
+            {
+                uart_enqueueByte(&uartRXBuffer, mc_uart_readData(uartChannel));
+            }
+            
+            else
+            {
+                uartStatus = IO_UART_DATA_LOST;
+            }
+            
+        }
+
+        /* See if there was an overrun error in the UART module */
+        else if (rxStat == MC_UART_OVERRUN_ERROR)
+        {
+            uartStatus = IO_UART_DATA_LOST;
+        }
+
+        /* See if there was a frame error in the UART module */
+        else if (rxStat == MC_UART_FRAME_ERROR)
+        {
+            uartStatus = IO_UART_FRAME_ERROR;
         }
     }
-
-    /*----------Receive----------*/
-
-    /* See if there is data to receive */
-    rxStat = MC_UART_dataReady(UARTChannel);
-
-    /* If there's no data, quit */
-    if (rxStat == MC_UART_NO_DATA)
-    {
-        return;
-    }
-            
-    /* If there is data and the buffer isn't full, load store it in the RxBuffer */
-    else if (rxStat == MC_UART_DATA_READY && UARTRxBuffer.elements != RING_BUFFER_SIZE)
-    {
-        enqueueByte(&UARTRxBuffer, MC_UART_readData(UARTChannel));
-    }
-
-    /* See if there was an overrun error in the UART module */
-    else if (rxStat == MC_UART_OVERRUN_ERROR)
-    {
-        UARTStatus == IO_UART_DATA_LOST;
-    }
-
-    /* See if there was a frame error in the UART module */
-    else if (rxStat == MC_UART_FRAME_ERROR)
-    {
-        UARTStatus == IO_UART_FRAME_ERROR;
-    }
-
 }
 
-uint8_t IO_UART_readN(uint8_t *data, uint8_t num)
+uint8_t io_uart_readN(uint8_t *data, uint8_t num)
 {
     uint8_t i = 0;
-
+    
     /* while there is data to read and we haven't read 'num' bytes */
-    while (UARTRxBuffer.elements && i < num)
+    while (0 != uartRXBuffer.elements && i < num)
     {
-        data[i] = dequeueByte(&UARTRxBuffer);
+        data[i] = uart_dequeueByte(&uartRXBuffer);
         ++i;
     }
-
+   
     /* returns the number of bytes read */
     return i;
 }
 
-uint8_t IO_UART_writeN(uint8_t *data, uint8_t num)
+uint8_t io_uart_writeN(uint8_t *data, uint8_t num)
 {
     uint8_t i = 0;
 
     /* While there is data to write and our buffer isn't full */
-    while (UARTTxBuffer.elements < RING_BUFFER_SIZE && i < num)
+    while (uartTXBuffer.elements < UART_RING_BUFFER_SIZE && i < num)
     {
-        enqueueByte(&UARTTxBuffer, data[i]);
+        uart_enqueueByte(&uartTXBuffer, data[i]);
         ++i;
     }
 
@@ -259,52 +229,56 @@ uint8_t IO_UART_writeN(uint8_t *data, uint8_t num)
 }
 
 /* Writes an hexadecimal number to the Serial port as a string. */
-int8_t IO_UART_printHex(uint16_t data)
+int8_t io_uart_printHex(uint16_t data)
 {
 
-    uint8_t i;                  /* Index variavble */
+    int8_t retData;             /* Data to return */
+    uint8_t i;                  /* Index variable */
     uint8_t digit;              /* Temporary variable for a single digit */
     char temp[7] = "0x0000\0";  /* The buffer to hold the resulting string */
 
-    /* If we don't have space for the string return an error */
-    if (UARTTxBuffer.elements > RING_BUFFER_SIZE-7)
+    /* Default to return -1, indicating an error */
+    retData = -1;
+    
+    /* If we have enough space in the buffer, print the number */
+    if (UART_RING_BUFFER_SIZE-7 >= uartTXBuffer.elements)
     {
-        return -1;
-    }
-
-    /* It's a 16-bit number so we'll need four digits */
-    for (i=0; i != 4; ++i)
-    {
-        /* Isolate the nibble */
-        digit = (data >> i) & 0xFF;
-
-        /* see if we need a number or a letter for the digit */
-        if (digit < 10)
+        /* It's a 16-bit number so we'll need four digits */
+        for (i=0; i != 4; ++i)
         {
-            digit += '0';
+            /* Isolate the nibble */
+            digit = (data >> (i*4)) & 0xFF;
+
+            /* see if we need a number or a letter for the digit */
+            if (digit < 10)
+            {
+                digit += '0';
+            }
+
+            else
+            {
+                digit += 'A';
+            }
+
+            temp[5-i] = digit;
         }
 
-        else
+        /* Print the data to the buffer and make sure we didn't overflow the buffer */
+        if (7 != io_uart_writeN((uint8_t*)temp, 7))
         {
-            digit += 'A';
+            uartStatus = IO_UART_DATA_LOST;
         }
-
-        temp[i] = digit;
+        
+        /* Print was successful, so return 0 */
+        retData = 0;
     }
 
-    /* Print the data to the buffer and make sure we didn't overflow the buffer */
-    if (IO_UART_writeN((uint8_t*)temp, 7) != 7)
-    {
-        UARTStatus = IO_UART_DATA_LOST;
-    }
-
-    return 0;
+    return retData;
 }
 
 /* Determines whether data is being held in the serial port buffer or if an
  * error has occurred in the transmission. */
-IO_UART_STATUS_E IO_UART_getStatus()
+io_uart_status_E io_uart_getStatus()
 {
-    return UARTStatus;
+    return uartStatus;
 }
-
