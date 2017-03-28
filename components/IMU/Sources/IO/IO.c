@@ -26,7 +26,7 @@ void IO_1ms()
 void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
-    IO_UART_processState();
+    io_uart_process();
 }
 
 void IO_100ms()

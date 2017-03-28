@@ -13,36 +13,37 @@
  * ========================================================================
  */
 
-typedef enum MC_UART_CHANNEL_E
+/* These enums correspond with the io_uart_channel_E enums*/
+typedef enum mc_uart_channel_E
 {
-    MC_UART_CHANNEL1,
-    MC_UART_CHANNEL2,
+    MC_UART_CHANNEL1            = 1,
+    MC_UART_CHANNEL2            = 2,
     MC_UART_NUM_CHANNELS
-} MC_UART_CHANNEL_E;
+} mc_uart_channel_E;
 
-typedef enum MC_UART_INTERRUPT_STATUS_E
+typedef enum mc_uart_interrupt_status_E
 {
     MC_UART_INTERRUPT_DISABLED     = 0,
     MC_UART_INTERRUPT_ENABLED      = 1,
-} MC_UART_INTERRUPT_STATUS_E;
+} mc_uart_interrupt_status_E;
 
-typedef enum MC_UART_DATA_STATUS_E
+typedef enum mc_uart_data_status_E
 {
     MC_UART_NO_DATA        =  0,
     MC_UART_DATA_READY     =  1,
     MC_UART_OVERRUN_ERROR  =  2,
     MC_UART_FRAME_ERROR    =  3,
-} MC_UART_DATA_STATUS_E;
+} mc_uart_data_status_E;
 
-typedef enum MC_UART_BAUD_E
+/* These enums correspond with the io_uart_baud_E enums*/
+typedef enum mc_uart_baud_E
 {
-    MC_UART_BAUD_DEFAULT   = 0,
     MC_UART_BAUD_9600      = 1,
     MC_UART_BAUD_19200     = 2,
     MC_UART_BAUD_38400     = 3,
     MC_UART_BAUD_57600     = 4,
     MC_UART_BAUD_115200    = 5
-} MC_UART_BAUD_E;
+} mc_uart_baud_E;
 
 /* ========================================================================
  * Public Function Declarations
@@ -61,13 +62,14 @@ typedef enum MC_UART_BAUD_E
  * Postconditions:
  *  - Two GPIOs directions are set. 
  */
-void MC_UART_initUART(MC_UART_CHANNEL_E channel);
+void mc_uart_initUART(mc_uart_channel_E channel, mc_uart_baud_E baud);
 
 /*
  * Closes a UART channel
  */
-void MC_UART_closeUART(MC_UART_CHANNEL_E channel);
+void mc_uart_closeUART(mc_uart_channel_E channel);
 
+void putch(unsigned char byte);
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
  *
@@ -84,7 +86,7 @@ void MC_UART_closeUART(MC_UART_CHANNEL_E channel);
  * Postconditions:
  *  - TXREG for the specified channel is written to.
 */
-void MC_UART_writeData(MC_UART_CHANNEL_E channel, uint8_t data);
+void mc_uart_writeData(mc_uart_channel_E channel, uint8_t data);
 
 /* Reads data from the UART channel's hardware data buffer.
  * 
@@ -97,7 +99,7 @@ void MC_UART_writeData(MC_UART_CHANNEL_E channel, uint8_t data);
  * Preconditions:
  *  - There is data ready to be read from the peripheral.
  */
-uint8_t MC_UART_readData(MC_UART_CHANNEL_E channel);
+uint8_t mc_uart_readData(mc_uart_channel_E channel);
 
 /* Checks the UART registers to determine if a byte of data has been
  * received.
@@ -109,7 +111,7 @@ uint8_t MC_UART_readData(MC_UART_CHANNEL_E channel);
  *  - An enum containing values for status of data in the received data buffer
  *    and errors in the transmission.
  */
-MC_UART_DATA_STATUS_E MC_UART_dataReady(MC_UART_CHANNEL_E channel);
+mc_uart_data_status_E mc_uart_dataReady(mc_uart_channel_E channel);
 
 /* Checks the UART channel's hardware register to determine if the channel is
  * busy transmitting or is idle.
@@ -120,7 +122,7 @@ MC_UART_DATA_STATUS_E MC_UART_dataReady(MC_UART_CHANNEL_E channel);
  * Returns:
  *  - A boolean representing whether the channel is busy or idle.
  */
-bool MC_UART_channelBusy(MC_UART_CHANNEL_E channel);
+bool mc_uart_channelBusy(mc_uart_channel_E channel);
 
 /* Checks whether a UART channel is currently open.
  *
@@ -134,7 +136,7 @@ bool MC_UART_channelBusy(MC_UART_CHANNEL_E channel);
  * Preconditions:
  *  - None.
  */
-bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel);
+bool mc_uart_isChannelOpen(mc_uart_channel_E channel);
 
 /* Enables the interrupt trigger when a byte is transmitted on the
  * UART channel specified.
@@ -146,7 +148,7 @@ bool MC_UART_isChannelOpen(MC_UART_CHANNEL_E channel);
  * Preconditions:
  *  - None.
  */
-void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status);
+void mc_uart_setTransmitInterrupt(mc_uart_channel_E channel, mc_uart_interrupt_status_E status);
 
 /* Checks if the interrupt trigger for a transmission on a given UART channel
  * is set.
@@ -157,7 +159,7 @@ void MC_UART_setTransmitInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_S
  * Preconditions:
  *  - None.
  */
-MC_UART_INTERRUPT_STATUS_E MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channel);
+mc_uart_interrupt_status_E mc_uart_getTransmitInterrupt(mc_uart_channel_E channel);
 
 /* Enables the interrupt trigger when a byte is received on the UART
  * channel specified.
@@ -169,7 +171,7 @@ MC_UART_INTERRUPT_STATUS_E MC_UART_getTransmitInterrupt(MC_UART_CHANNEL_E channe
  * Preconditions:
  *  - None.
  */
-void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_STATUS_E status);
+void mc_uart_setReceiveInterrupt(mc_uart_channel_E channel, mc_uart_interrupt_status_E status);
 
 /* Checks if the interrupt trigger for a received byte on a UART channel is
  * set.
@@ -180,7 +182,7 @@ void MC_UART_setReceiveInterrupt(MC_UART_CHANNEL_E channel, MC_UART_INTERRUPT_ST
  * Preconditions:
  *  - None.
  */
-MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel);
+mc_uart_interrupt_status_E mc_uart_getReceiveInterrupt(mc_uart_channel_E channel);
 
 /* Configures the baud rate for a UART channel. 
  *
@@ -191,7 +193,7 @@ MC_UART_INTERRUPT_STATUS_E MC_UART_getReceiveInterrupt(MC_UART_CHANNEL_E channel
  * Preconditions:
  *  - None.
  */
-void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, MC_UART_BAUD_E baud);
+void mc_uart_setBaudRate(mc_uart_channel_E channel, mc_uart_baud_E baud);
 
 /* Gets the current baud rate for the UART channel.
  *
@@ -201,11 +203,6 @@ void MC_UART_setBaudRate(MC_UART_CHANNEL_E channel, MC_UART_BAUD_E baud);
  * Preconditions:
  *  - None.
  */
-MC_UART_BAUD_E MC_UART_getBaudRate(MC_UART_CHANNEL_E channel);
-
-/* Quick and dirty test for the functionality of the functions in this
- * module.
- */
-void MC_UART_test();
+mc_uart_baud_E mc_uart_getBaudRate(mc_uart_channel_E channel);
 
 #endif 	/* MC_UART_H */
