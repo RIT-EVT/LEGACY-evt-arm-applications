@@ -22,7 +22,7 @@ class CANDatabase():
     _txNodes = list()
     _extended = False
     _attributes = list()
-
+    _iter_index = 0
 
     def __init__(self, dbcPath):
         """
@@ -34,6 +34,16 @@ class CANDatabase():
         self._dbcPath = dbcPath
 
         return self
+
+    def __iter__(self):
+        self._iter_index = 0
+        return self
+
+    def __next__(self):
+        if self._iter_index == len(self._messages):
+            raise StopIteration
+        self._iter_index += 1
+        return self._messages[self._iter_index]
 
     def Load(self):
         """
@@ -152,11 +162,35 @@ class CANMessage():
 
         return self
 
-    def AddSignal(signal):
+    def __iter__():
+        _iter_index = 0
+        return self
+
+    def __next__():
+        if self._iter_index == len(self._signals):
+            raise StopIteration
+        self._iter_index += 1
+        return self._signals[_iter_index]
+
+    def AddSignal(self, signal):
         """
         Takes a CANSignal object and adds it to the list of signals.
         """
         self._signals += [signal]
+        return self
+
+    def Signals(self):
+        """
+        Gets the signals in a CANMessage object.
+        """
+        return self._signals
+
+    def SetComment(self, comment_str):
+        """
+        Sets the Comment property for the CANMessage.
+        """
+        self._comment = comment_str
+
         return self
 
 
