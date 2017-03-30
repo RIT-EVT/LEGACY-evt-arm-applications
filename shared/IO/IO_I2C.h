@@ -25,6 +25,14 @@ typedef enum io_i2c_status_E
 
 } io_i2c_status_E;
 
+typedef enum io_i2c_sm_status_E
+{
+    IO_I2C_NO_ACK,
+    IO_I2C_IDLE,
+    IO_I2C_RUNNING
+
+} io_i2c_sm_status_E;
+
 /* =============================================================================
  * Public Structure definitions
  * =============================================================================
@@ -106,4 +114,15 @@ void io_i2c_read(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage);
  */
 void io_i2c_write(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage);
 
+/* Name:
+ *      io_i2c_getStatus
+ * Parameters:
+ *      NONE
+ * Returns:
+ *      io_i2c_sm_status_E
+ * Description:
+ *      Returns current status of state machine for error checking
+ *      purposes
+ */
+io_i2c_sm_status_E io_i2c_getStatus();
 #endif

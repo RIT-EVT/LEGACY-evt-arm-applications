@@ -87,6 +87,7 @@ int i2cNumWritten;
 i2c_state_E i2cCurrentState;
 i2c_state_E i2cNextState;
 i2c_trb_S i2cCurrentTRB;
+io_i2c_sm_status_E i2cCurrentStatus;
 static i2c_tx_queue_S i2cTXQueue;
 
 /* =============================================================================
@@ -115,6 +116,7 @@ void io_i2c_init()
     i2cNumWritten = 0;
     i2cCurrentState = I2C_IDLE;
     i2cNextState = I2C_IDLE;
+    i2cCurrentStatus = IO_I2C_IDLE;
     
     /* Initialize I2C Queue */
     i2cTXQueue.numInQueue = 0;
@@ -140,8 +142,7 @@ void io_i2c_stateMachine()
         }
         
         /* If error state, abort transfer */
-        if(i2cCurrentTRB.pMessage->messageStatus == IO_I2C_MISSING_ACK &&
-                i2cNextState != I2C_DEQUEUE_TRB) /* Avoids uninitialized i2cCurrentTRB */
+        if(i2cCurrentStatus == IO_I2C_NO_ACK)
         {
             i2cCurrentState = I2C_IDLE;
             i2cNextState = I2C_IDLE;
@@ -157,6 +158,7 @@ void io_i2c_processState()
     switch (i2cCurrentState) 
     {       
         case I2C_IDLE:
+            i2cCurrentStatus = IO_I2C_IDLE;
             /* If a TRB has not been created then remain at idle state */
             if (i2cTXQueue.numInQueue != 0) 
             {
@@ -166,6 +168,7 @@ void io_i2c_processState()
             break;
 
         case I2C_DEQUEUE_TRB:
+            i2cCurrentStatus = IO_I2C_RUNNING;
             /* Dequeue the TRB */
             io_i2c_dequeueTRB();
             i2cCurrentTRB.pMessage->messageStatus = IO_I2C_IN_PROGRESS;
@@ -221,6 +224,7 @@ void io_i2c_processState()
             {
                 /* No ACK received */
                 i2cCurrentTRB.pMessage->messageStatus = IO_I2C_MISSING_ACK;
+                i2cCurrentStatus = IO_I2C_NO_ACK;
             }
 
             break;
@@ -295,6 +299,7 @@ void io_i2c_processState()
                 {
                     /* Transfer failed */
                     i2cCurrentTRB.pMessage->messageStatus = IO_I2C_MISSING_ACK;
+                    i2cCurrentStatus = IO_I2C_NO_ACK;
                 }
             }
 
@@ -392,6 +397,12 @@ i2c_queue_status_E io_i2c_dequeueTRB()
     return returnStatus;
 }
 
+
+
+io_i2c_sm_status_E io_i2c_getStatus()
+{
+    return i2cCurrentStatus;
+}
 /* TEMPORARY FUNCTION FOR THE SAKE OF DEBUGGING*/
 /* RETURNS THE CURRENT STATE OF THE STATE MACHINE*/
 i2c_state_E io_i2c_getState() 
