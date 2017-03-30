@@ -113,3 +113,84 @@ class CANDatabase():
         signals being parsed.
         """
         result = __regex_pattern__.match(line)
+
+        #TODO: Make sure these match some enums.
+        name = result.group('name')
+        start_bit = int(result.group('start_bit'))
+        length = int(result.group('length'))
+        sig_format = result.group('format')
+        sig_type = result.group('type')
+        factor = int(result.group('factor'))
+        offset = int(result.group('offset'))
+        minimum = int(result.group('min'))
+        maximum = int(result.group('max'))
+        unit = result.group('unit')
+
+        # All of the values as arguments? I guess for now
+        return Signal(name, start_bit, length, sig_format, sig_type, factor, 
+            offset, minimum, maximum, unit)
+
+
+class CANMessage():
+    """
+    """
+    _name = ""
+    _canID = None
+    _idType = None
+    _dlc = 0
+    _txNode = ""
+    _comment = ""
+    _signals = list()
+
+    def __init__(self, msg_id, msg_name, msg_dlc, msg_tx):
+        """
+        Constructor.
+        """
+        self._canID = msg_id
+        self._name = msg_name
+        self._dlc = msg_dlc
+        self._txNode = msg_tx
+
+        return self
+
+    def AddSignal(signal):
+        """
+        Takes a CANSignal object and adds it to the list of signals.
+        """
+        self._signals += [signal]
+        return self
+
+
+class CANSignal():
+    """
+    """
+    _name = ""
+    _type = None
+    _format = None
+    # _mode = None # have to figure out why I wrote this one down...
+    _startbit = 0
+    _length = 0
+    _offset = 0
+    _factor = 1
+    _minVal = 0
+    _maxVal = 0
+    _units = ""
+    _values = list()
+
+    def __init__(self, name, type, format, startbit, length, offset, factor,
+        min, max, unit):
+        """
+        Constructor.
+        """
+        self._name = name
+        self._type = type
+        self._format = format
+        self._startbit = startbit
+        self._length = length
+        self._offset = offset
+        self._factor = factor
+        self._minVal = min
+        self._maxVal = max
+        self._units = unit
+
+        return self
