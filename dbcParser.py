@@ -4,6 +4,7 @@
 """
 
 import re
+from enum import Enum
 
 __regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>.*)\|(?P<length>.*)@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
 
@@ -114,11 +115,10 @@ class CANDatabase():
         """
         result = __regex_pattern__.match(line)
 
-        #TODO: Make sure these match some enums.
         name = result.group('name')
         start_bit = int(result.group('start_bit'))
         length = int(result.group('length'))
-        sig_format = result.group('format')
+        sig_format = int(result.group('format'))
         sig_type = result.group('type')
         factor = int(result.group('factor'))
         offset = int(result.group('offset'))
@@ -126,7 +126,6 @@ class CANDatabase():
         maximum = int(result.group('max'))
         unit = result.group('unit')
 
-        # All of the values as arguments? I guess for now
         return Signal(name, start_bit, length, sig_format, sig_type, factor, 
             offset, minimum, maximum, unit)
 
@@ -194,3 +193,27 @@ class CANSignal():
         self._units = unit
 
         return self
+
+
+class Format(Enum):
+    """
+    Enumeration for the endianness of the signals.
+    """
+    Motorola    = 0 # Big-Endian
+    Intel       = 1 # Little-Endian
+
+class Type(Enum):
+    """
+    Enumeration for whether a signal is signed or unsigned.
+    """
+    Unsigned = '-'
+    Signed   = '+'
+
+class IDType(Enum):
+    """
+    Enumeration containing whether a CAN ID is using an extended ID or standard
+    ID.
+    """
+    Standard = 0
+    Extended = 1
+
