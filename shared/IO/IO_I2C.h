@@ -14,12 +14,14 @@
  * =============================================================================
  */
 
-/* Return status for higher layers using the I2C protocol */
+/* Message status for higher layers using the I2C protocol */
 typedef enum io_i2c_status_E
 {
-    IO_I2C_MISSING_ACK = -1,
-    IO_I2C_IDLE = 0,
-    IO_I2C_NOT_IDLE = 1
+    IO_I2C_MISSING_ACK,
+    IO_I2C_PENDING,
+    IO_I2C_IN_QUEUE,
+    IO_I2C_IN_PROGRESS,
+    IO_I2C_SUCCESS
 
 } io_i2c_status_E;
 
@@ -28,6 +30,19 @@ typedef enum io_i2c_status_E
  * =============================================================================
  */
 
+/* Structure that is created by upper layers to pass into the IO layer. Becomes
+ * encapsulated in a TRB to be placed on the transmission queue. Contains a
+ * pointer to a data buffer, an error status code, and a function pointer that 
+ * determines if the transmission is complete (used for reads of indeterminate 
+ * lengths.
+ */
+typedef struct io_i2c_message_S
+{
+    uint8_t             *pBuffer;
+    io_i2c_status_E     messageStatus;
+    bool                (*messageComplete)(uint8_t *);
+    
+} io_i2c_message_S;
 /* =============================================================================
  * Public function declarations
  * =============================================================================
@@ -73,7 +88,7 @@ void io_i2c_stateMachine();
  *      and io_i2c_enqueueTRB() to create a new transaction block and place it
  *      on the active queue of pending data transmissions.
  */
-void io_i2c_read(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
+void io_i2c_read(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage);
 
 /* Name:
  *      io_i2c_write
@@ -89,18 +104,6 @@ void io_i2c_read(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
  *      and io_i2c_enqueueTRB() to create a new transaction block and place it
  *      on the active queue of pending data transmissions.
  */
-void io_i2c_write(uint8_t addr, uint8_t numBytes, uint8_t *pbuffer);
-
-/* Name:
- *      io_i2c_getStatus
- * Parameters:
- *      NONE
- * Returns:
- *      io_i2c_status_E: Current status of the I2C state machine
- * Description
- *      Used for error checking purposes to examine the current status
- *      of the I2C state machine
- */
-io_i2c_status_E io_i2c_getStatus();
+void io_i2c_write(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage);
 
 #endif
