@@ -89,16 +89,42 @@ typedef enum io_spi_sample_modes_E
  * ===========================================================================================================================
 */
 
+/* These 3 functions set the configuration parameters that are needed to open the SPI port.
+ * These MUST be set before calling io_spi_init() or it will open a port with undefined properties
+ * 
+ * syncMode   : The synchronization mode to use. Also sets whether Master or Slave 
+*  busMode    : The SPI bus mode to use. Sets clock and rising/falling edge mode
+*  sampleMode : Sample input in the middle of the data out or the end
+ */
+void io_spi_setRequestedSyncMode(io_spi_sync_modes_E syncMode);
+void io_spi_setRequestedBusMode(io_spi_bus_modes_E busMode);
+void io_spi_setRequestedSampleMode(io_spi_sample_modes_E sampleMode);
+
+/* These 3 functions are called to retrieve the current configuration of the SPI port */
+io_spi_sync_modes_E io_spi_getSyncMode();
+io_spi_bus_modes_E io_spi_getBusMode();
+io_spi_sample_modes_E io_spi_getSampleMode();
+
+
 /***********************************************************************************
-* Name        : io_spi_open
-* Description : Initializes the SPI port using the 
+* Name        : io_spi_init
+* Description : Initializes the SPI port using the values set by the setter functions
+* Pre         : Setters are all called and set
+* @param      : None
+* @return     : None
+***********************************************************************************/
+void io_spi_init();
+
+/***********************************************************************************
+* Name        : io_spi_reopen
+* Description : Initializes the SPI port using the parameter values
 * Pre         : None
 * @param      : syncMode   : The synchronization mode to use. Also sets whether Master or Slave 
 *               busMode    : The SPI bus mode to use. Sets clock and rising/falling edge mode
 *               sampleMode : Sample input in the middle of the data out or the end
 * @return     : None
 ***********************************************************************************/
-void io_spi_open(io_spi_sync_modes_E syncMode, io_spi_bus_modes_E busMode, io_spi_sample_modes_E sampleMode);
+void io_spi_reopen(io_spi_sync_modes_E syncMode, io_spi_bus_modes_E busMode, io_spi_sample_modes_E sampleMode);
 
 /***********************************************************************************
 * Name        : io_spi_openCS

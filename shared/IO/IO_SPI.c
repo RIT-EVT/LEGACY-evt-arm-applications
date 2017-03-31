@@ -16,6 +16,13 @@
  * Private module variables
  * ===========================================================================================================================
 */
+io_spi_sync_modes_E spiRequestedSyncMode;
+io_spi_bus_modes_E spiRequestedBusMode;
+io_spi_sample_modes_E spiRequestedSampleMode;
+
+io_spi_sync_modes_E spiSyncMode;
+io_spi_bus_modes_E spiBusMode;
+io_spi_sample_modes_E spiSampleMode;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -27,15 +34,59 @@
  * ===========================================================================================================================
 */
 
-void io_spi_open(io_spi_sync_modes_E syncMode, io_spi_bus_modes_E busMode, io_spi_sample_modes_E sampleMode)
+void io_spi_setRequestedSyncMode(io_spi_sync_modes_E syncMode)
+{
+    spiRequestedSyncMode = syncMode;
+}
+
+void io_spi_setRequestedBusMode(io_spi_bus_modes_E busMode)
+{
+    spiRequestedBusMode = busMode;
+}
+
+void io_spi_setRequestedSampleMode(io_spi_sample_modes_E sampleMode)
+{
+    spiRequestedSampleMode = sampleMode;
+}
+
+void io_spi_init()
 {   
     /* Set new initialization variables */
-    mc_spi_setRequestedSyncMode((mc_spi_sync_modes_E)syncMode);
-    mc_spi_setRequestedBusMode((mc_spi_bus_modes_E)busMode);
-    mc_spi_setRequestedSampleMode((mc_spi_sample_modes_E)sampleMode);
+    mc_spi_setRequestedSyncMode((mc_spi_sync_modes_E)spiRequestedSyncMode);
+    mc_spi_setRequestedBusMode((mc_spi_bus_modes_E)spiRequestedBusMode);
+    mc_spi_setRequestedSampleMode((mc_spi_sample_modes_E)spiRequestedSampleMode);
     
-    /* Open the SPI port using the settings we just set */
-    mc_spi_open();
+    /* Don't open the mc spi port, the task manager will take care of that */
+    
+    /* Set the current states to all default as we can't be sure that they are set */
+    spiSyncMode = IO_SPI_SYNC_DEFAULT;
+    spiBusMode = IO_SPI_MODE_DEFAULT;
+    spiSampleMode = IO_SPI_SAMPLE_DEFAULT;
+}
+
+void io_spi_close()
+{
+    spiRequestedSyncMode = IO_SPI_SYNC_DEFAULT;
+    spiRequestedBusMode = IO_SPI_MODE_DEFAULT;
+    spiRequestedSampleMode = IO_SPI_SAMPLE_DEFAULT; 
+    
+    mc_spi_close();
+}
+
+void io_spi_reopen(io_spi_sync_modes_E syncMode, io_spi_bus_modes_E busMode, io_spi_sample_modes_E sampleMode)
+{
+    /* Set new initialization variables */
+    io_spi_setRequestedSyncMode(syncMode);
+    io_spi_setRequestedBusMode(busMode);
+    io_spi_setRequestedSampleMode(sampleMode);
+    
+    /* Reopen the MC layer SPI channel */
+    mc_spi_reopen( (mc_spi_sync_modes_E)spiRequestedSyncMode, (mc_spi_bus_modes_E)spiRequestedBusMode, (mc_spi_sample_modes_E)spiRequestedSampleMode );
+    
+    /* Set the current states to the new values */
+    spiSyncMode = syncMode;
+    spiBusMode = busMode;
+    spiSampleMode = sampleMode;
 }
 
 void io_spi_openCS(MC_PIN_E csPin)
@@ -73,7 +124,18 @@ void io_spi_toggleCSHigh(MC_PIN_E csPin)
     MC_GPIO_write(csPin, MC_PIN_HIGH);
 }
 
-void io_spi_close()
+
+io_spi_sync_modes_E io_spi_getSyncMode()
 {
-    mc_spi_close();
+    return spiSyncMode;
+}
+
+io_spi_bus_modes_E io_spi_getBusMode()
+{
+    return spiBusMode;
+}
+
+io_spi_sample_modes_E io_spi_getSampleMode()
+{
+    return spiSampleMode;
 }

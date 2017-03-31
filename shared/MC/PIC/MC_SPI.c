@@ -60,12 +60,23 @@ void mc_spi_close()
     CloseSPI();
 }
 
-uint8_t mc_spi_read()
+void mc_spi_reopen(mc_spi_sync_modes_E syncMode, mc_spi_bus_modes_E busMode, mc_spi_sample_modes_E sampleMode)
+{
+    /* We probably don't need to actually close it, can probably just call open with new settings */
+    mc_spi_close();
+    spiRequestedSyncMode = syncMode;
+    spiRequestedBusMode = busMode;
+    spiRequestedSampleMode = sampleMode;
+    mc_spi_open();
+}
+
+
+uint8_t mc_spi_readChar()
 {
     return ReadSPI();
 }
 
-int8_t mc_spi_write(unsigned char data_out)
+int8_t mc_spi_writeChar(uint8_t data_out)
 {
     return WriteSPI(data_out);
 }

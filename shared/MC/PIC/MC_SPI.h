@@ -98,11 +98,19 @@ void mc_spi_open();
 
 /***********************************************************************************
 * Name        : mc_spi_close
-* Description : closes SPI. Returns pins as GPIO. Clears the values set by mc_spi_setRequestedSyncMode, mc_spi_setRequestedBusMode, and mc_spi_setRequestedSampleMode
+* Description : closes SPI. Sets pins back as GPIO. Clears the values set by mc_spi_setRequestedSyncMode, mc_spi_setRequestedBusMode, and mc_spi_setRequestedSampleMode
 * @param      : None
 * @return     : None
 ***********************************************************************************/
 void mc_spi_close();
+
+/***********************************************************************************
+* Name        : mc_spi_reopen
+* Description : closes SPI, sets the module variables for configuring SPI, re-opens spi to the new configuration
+* @param      : SPI config parameters
+* @return     : None
+***********************************************************************************/
+void mc_spi_reopen(mc_spi_sync_modes_E syncMode, mc_spi_bus_modes_E busMode, mc_spi_sample_modes_E sampleMode);
 
 /***********************************************************************************
 * Name        : mc_spi_readChar
@@ -120,6 +128,6 @@ uint8_t mc_spi_readChar();
 * @param      : data_out: Single data byte for SPI bus.
 * @return     : Status byte for WCOL detection.
 ***********************************************************************************/
-int8_t mc_spi_writeChar(unsigned char data_out);
+int8_t mc_spi_writeChar(uint8_t data_out);
 
 #endif 	/* MC_SPI_H */

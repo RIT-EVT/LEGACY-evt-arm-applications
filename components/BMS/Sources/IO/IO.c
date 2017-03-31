@@ -22,7 +22,11 @@ void IO_init()
     // SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
     // mode 3 because this is required by the LTC chip as per the Arduino documentation
     // no reason middle sample was chosen, seems like a middle sample should be reasonable
-    io_spi_open( IO_SPI_FOSC_8,  IO_SPI_MODE_11,  IO_SPI_SAMPLE_MID);
+    io_spi_setRequestedSyncMode(IO_SPI_FOSC_8);
+    io_spi_setRequestedBusMode(IO_SPI_MODE_11);
+    io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID); 
+   
+    io_spi_init();
     
     /* END SPI inits ================================================================================================================================ 
      * NOTE: we won't actually do any of this here, it seems like the ADC and LTC modules are actually what will set this up since they need unique special settings
