@@ -16,6 +16,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -26,6 +27,7 @@
             <itemPath>../../shared/MC/PIC/MC_processor.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_UART.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -118,6 +120,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -127,6 +130,7 @@
             <itemPath>../../shared/MC/PIC/MC_GPIO.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">

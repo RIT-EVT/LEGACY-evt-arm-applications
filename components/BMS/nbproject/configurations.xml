@@ -19,6 +19,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -29,6 +30,7 @@
             <itemPath>../../shared/MC/PIC/MC_processor.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -61,6 +63,29 @@
                    projectFiles="true">
     </logicalFolder>
     <logicalFolder name="f1" displayName="Microchip Libraries" projectFiles="true">
+      <logicalFolder name="SPI" displayName="SPI" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1writ.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2writ.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_writ.c</itemPath>
+      </logicalFolder>
       <logicalFolder name="Timers" displayName="Timers" projectFiles="true">
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0close.c</itemPath>
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0open.c</itemPath>
@@ -127,6 +152,7 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -136,6 +162,7 @@
             <itemPath>../../shared/MC/PIC/MC_GPIO.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_CAN.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
