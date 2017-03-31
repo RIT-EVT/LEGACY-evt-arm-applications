@@ -15,7 +15,7 @@ void IO_init()
     //Initialize the IO layer
     IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
     io_can_init();
-    IO_UART_initUART(IO_UART_CHANNEL2, IO_UART_BAUD_9600);
+    io_uart_init();
 }
 
 void IO_1ms()
