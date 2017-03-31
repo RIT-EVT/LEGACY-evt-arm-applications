@@ -72,7 +72,7 @@ typedef struct i2c_trb_S
 typedef struct i2c_tx_queue_S
 {
     i2c_trb_S       TRBList[I2C_MAX_QSIZE];
-    uint8_t			numInQueue;
+    int8_t			numInQueue;
     uint8_t			frontPos;
     uint8_t			backPos;
 
@@ -89,7 +89,7 @@ i2c_state_E i2cCurrentState;
 i2c_state_E i2cNextState;
 i2c_trb_S i2cCurrentTRB;
 io_i2c_sm_status_E i2cCurrentStatus;
-static i2c_tx_queue_S i2cTXQueue;
+i2c_tx_queue_S i2cTXQueue;
 
 /* =============================================================================
  * Private module function declarations
@@ -147,7 +147,6 @@ void io_i2c_stateMachine()
         {
             i2cCurrentState = I2C_IDLE;
             i2cNextState = I2C_IDLE;
-            break;
         }
     }while(i2cCurrentState != I2C_IDLE);
 
@@ -353,7 +352,7 @@ i2c_queue_status_E i2c_enqueueTRB(i2c_trb_S *newTransaction)
     i2c_queue_status_E returnStatus = I2C_QUEUE_OP_SUCCESS;
     
     /* Can't enqueue into a full queue */
-    if (i2cTXQueue.numInQueue == I2C_MAX_QSIZE)
+    if (i2cTXQueue.numInQueue >= I2C_MAX_QSIZE)
     {
         returnStatus = I2C_QUEUE_FULL;
     }
@@ -382,7 +381,7 @@ i2c_queue_status_E i2c_dequeueTRB()
     i2c_queue_status_E returnStatus = I2C_QUEUE_OP_SUCCESS;
     
     /* Can't dequeue from an empty queue */
-    if (i2cTXQueue.numInQueue == 0) 
+    if (i2cTXQueue.numInQueue <= 0) 
     {
         returnStatus = I2C_QUEUE_EMPTY;
     }
