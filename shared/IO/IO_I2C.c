@@ -5,6 +5,7 @@
 
 #include "IO_I2C.h"
 #include "MC_I2C.h"
+#include <string.h>
 
 /* =============================================================================
  * Private Module constant definitions
@@ -94,10 +95,10 @@ static i2c_tx_queue_S i2cTXQueue;
  * Private module function declarations
  * =============================================================================
  */
-void io_i2c_processState();
-i2c_trb_S io_i2c_createTRB(uint8_t addr, uint16_t numBytes, io_i2c_message_S *newMessage);
-i2c_queue_status_E io_i2c_enqueueTRB(i2c_trb_S* newTransaction);
-i2c_queue_status_E io_i2c_dequeueTRB();
+void i2c_processState();
+void i2c_createTRB(uint8_t addr, uint16_t numBytes, io_i2c_message_S *newMessage, i2c_trb_S *newTRB);
+i2c_queue_status_E i2c_enqueueTRB(i2c_trb_S* newTransaction);
+i2c_queue_status_E i2c_dequeueTRB();
 
 /* =============================================================================
  * Private module function definitions
@@ -133,7 +134,7 @@ void io_i2c_stateMachine()
     do
     {
         /* Tasks related to current state */
-        io_i2c_processState();
+        i2c_processState();
         if (i2cStateChanged) 
         {
             /* Prep the next state */
@@ -153,7 +154,7 @@ void io_i2c_stateMachine()
 }
 
 /* Perform tasks necessary for completion of each state */
-void io_i2c_processState() 
+void i2c_processState() 
 { 
     switch (i2cCurrentState) 
     {       
@@ -170,7 +171,7 @@ void io_i2c_processState()
         case I2C_DEQUEUE_TRB:
             i2cCurrentStatus = IO_I2C_RUNNING;
             /* Dequeue the TRB */
-            io_i2c_dequeueTRB();
+            i2c_dequeueTRB();
             i2cCurrentTRB.pMessage->messageStatus = IO_I2C_IN_PROGRESS;
             /* Check if lines are active */
             while(!MC_I2C_IsIdle())
@@ -312,8 +313,9 @@ void io_i2c_read(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage)
 {
     uint8_t readAddr;
     readAddr = ((addr << 1) + I2C_ADDR_READ_BIT);
-    i2c_trb_S newTRB = io_i2c_createTRB(readAddr, numBytes, newMessage);
-    io_i2c_enqueueTRB(&newTRB);
+    i2c_trb_S newTRB;
+	i2c_createTRB(readAddr, numBytes, newMessage, &newTRB);
+    i2c_enqueueTRB(&newTRB);
 
 }
 
@@ -321,33 +323,32 @@ void io_i2c_read(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage)
 void io_i2c_write(uint8_t addr, uint8_t numBytes, io_i2c_message_S *newMessage) 
 {
     uint8_t writeAddr = ((addr << 1) + I2C_ADDR_WRITE_BIT);
-    i2c_trb_S newTRB = io_i2c_createTRB(writeAddr, numBytes, newMessage);
-    io_i2c_enqueueTRB(&newTRB);
+    i2c_trb_S newTRB;
+	i2c_createTRB(writeAddr, numBytes, newMessage, &newTRB);
+    i2c_enqueueTRB(&newTRB);
 }
 
 /* Creates a transaction request block to encapsulate one I2C transaction */
 
 /* Assumes the address is pre-adjusted for read and write operations*/
-i2c_trb_S io_i2c_createTRB(uint8_t addr, uint16_t numBytes, io_i2c_message_S *newMessage)
+void i2c_createTRB(uint8_t addr, uint16_t numBytes, io_i2c_message_S *newMessage, i2c_trb_S *newTRB)
 {
-    i2c_trb_S newTRB;
-    newTRB.address = addr;
+    newTRB->address = addr;
     if (addr & 1) 
     {
-        newTRB.requestType = I2C_READ_REQ;
+        newTRB->requestType = I2C_READ_REQ;
     } else 
     {
-        newTRB.requestType = I2C_WRITE_REQ;
+        newTRB->requestType = I2C_WRITE_REQ;
     }
-    newTRB.length = numBytes;
-    newTRB.pMessage = newMessage;
-    newTRB.pMessage->messageStatus = IO_I2C_PENDING;
+    newTRB->length = numBytes;
+    newTRB->pMessage = newMessage;
+    newTRB->pMessage->messageStatus = IO_I2C_PENDING;
 
-    return newTRB;
 }
 
 /* Inserts 1 new Transaction Request Block to the end of the queue */
-i2c_queue_status_E io_i2c_enqueueTRB(i2c_trb_S *newTransaction)
+i2c_queue_status_E i2c_enqueueTRB(i2c_trb_S *newTransaction)
 {
     i2c_queue_status_E returnStatus = I2C_QUEUE_OP_SUCCESS;
     
@@ -358,9 +359,12 @@ i2c_queue_status_E io_i2c_enqueueTRB(i2c_trb_S *newTransaction)
     }
     else
     {
-        /* Enqueue the transaction block and increment the front position */
-        i2cTXQueue.TRBList[i2cTXQueue.frontPos] = *newTransaction;
+        /* Enqueue the transaction block at the next available position */
+        /*memcpy(DEST, SRC, SIZE);*/
+        memcpy(&i2cTXQueue.TRBList[i2cTXQueue.frontPos], newTransaction, sizeof(i2c_trb_S));
         newTransaction->pMessage->messageStatus = IO_I2C_IN_QUEUE;
+		
+		/* Incremet the entry point and the number in the queue*/
         i2cTXQueue.frontPos++;
         i2cTXQueue.numInQueue++;
 
@@ -373,7 +377,7 @@ i2c_queue_status_E io_i2c_enqueueTRB(i2c_trb_S *newTransaction)
 }
 
 /* Dequeue 1 Transaction Request Block from the front of the queue */
-i2c_queue_status_E io_i2c_dequeueTRB()
+i2c_queue_status_E i2c_dequeueTRB()
 {
     i2c_queue_status_E returnStatus = I2C_QUEUE_OP_SUCCESS;
     
@@ -384,8 +388,11 @@ i2c_queue_status_E io_i2c_dequeueTRB()
     }
     else
     {
-        /*Dequeue the next transaction block and decrement the exit position */
-        i2cCurrentTRB = i2cTXQueue.TRBList[i2cTXQueue.backPos];
+        /*Dequeue the next transaction block*/
+        /*memcpy(DEST, SRC, SIZE);*/
+		memcpy(&i2cCurrentTRB, &i2cTXQueue.TRBList[i2cTXQueue.backPos], sizeof(i2c_trb_S));
+        
+        /* Increment the exit position and decrement the amount in the queue*/
         i2cTXQueue.backPos++;
         i2cTXQueue.numInQueue--;
 
