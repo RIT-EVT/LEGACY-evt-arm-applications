@@ -6,12 +6,13 @@
 
 #include "MC.h"
 #include "MC_CAN.h"
+#include "MC_UART.h"
 
 void MC_init()
 {
     //Initialize the MC layer
     mc_can_init();
-    
+    mc_uart_init();
 }
 
 void MC_1ms()
