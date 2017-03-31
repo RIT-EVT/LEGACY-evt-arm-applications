@@ -15,6 +15,7 @@
 */
 
 /* These enums correspond to the mc_uart_baud_E enums */
+/* Do not change these without changing the mc level enums */
 typedef enum io_uart_baud_E
 {
     IO_UART_BAUD_9600        = 1,
@@ -25,11 +26,12 @@ typedef enum io_uart_baud_E
 } io_uart_baud_E;
 
 /* These enums correspond to the mc_uart_channel_E enums*/
+/* Do not change these without changing the mc level enums */
 typedef enum io_uart_channel_E
 {
     IO_UART_CHANNEL1         = 1,
     IO_UART_CHANNEL2         = 2,
-    IO_UART_NUM_CHANNELS,
+    IO_UART_NUM_CHANNELS     = 2,
 } io_uart_channel_E;
 
 typedef enum io_uart_status_E
@@ -48,28 +50,36 @@ typedef enum io_uart_status_E
 /* Opens a Serial communication port. 
  *
  * Arguments:
- *  - port: The Serial port to be opened.
- *  - baud: The baud rate for the Serial port.
  * 
  * Notes:
- *  - The current UART port most be closed before a new one
- *      can be opened.
+ *  - should primarily be called by the task manager, others should
+ *      use io_uart_reopen
  */
-void io_uart_initUART(io_uart_channel_E port, io_uart_baud_E baud);
+void io_uart_init();
 
-/* Closes a UART port.
+/* Closes the current UART channel and opens a new one with a new
+ *  baud rate.
  *
  * Arguments:
- *  - port: The UART port to close.
+ *  channel - The new UART channel to open.
+ *  baud - The new baud rate to use.
+ *
+ * Notes:
  */
-void io_uart_closeUART();
+void io_uart_reopen(io_uart_channel_E channel, io_uart_baud_E baud);
 
-/* Handles the UART state machine.
+/* Closes the current UART port.
+ *
+ * Notes:
+ */
+void io_uart_close();
+
+/* Handles the UART transfers.
  * 
  * Notes:
  *  - Reads data into the receive buffer
  *  - Prints data from the transmit buffer
- *  - Updates the status if errors occured
+ *  - Updates the status if errors occur
  */
 void io_uart_process();
 
@@ -106,7 +116,7 @@ uint8_t io_uart_writeN(uint8_t *data, uint8_t num);
  */
 int8_t io_uart_printHex(uint16_t data);
 
-/* Returns the current status of the UART port.
+/* Returns the current status of the UART module.
  *
  * Returns:
  *  - An enum representing the current state.
