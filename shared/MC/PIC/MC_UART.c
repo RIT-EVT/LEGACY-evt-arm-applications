@@ -145,7 +145,6 @@ void mc_uart_close()
         }
     }
 }
-
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */

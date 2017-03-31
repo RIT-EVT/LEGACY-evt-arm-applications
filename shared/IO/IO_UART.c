@@ -5,8 +5,6 @@
 
 #include "IO_UART.h"
 #include "MC_UART.h"
-#include <usart.h>
-#include <stdio.h>
 
 /* ========================================================================
  * Private Macro Definitions
