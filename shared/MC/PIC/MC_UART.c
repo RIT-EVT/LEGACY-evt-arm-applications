@@ -45,10 +45,13 @@ mc_uart_channel_E uartActiveChannel;
  * Private Module Variables
  * ========================================================================
 */
-/* Tracks the assigned baud rate as it can be difficult to determine
- * the approximate baud rate when the microcontroller clock can vary. */
-mc_uart_baud_E uart_baud_channel1 = MC_UART_BAUD_9600;
-mc_uart_baud_E uart_baud_channel2 = MC_UART_BAUD_9600;
+/* Store the requested baud and channel to use for the init function */
+mc_uart_baud_E uartRequestedBaud;
+mc_uart_channel_E uartRequestedChannel;
+
+/* Keep track of the active baud and channel being used */
+mc_uart_baud_E uartActiveBaud;
+mc_uart_channel_E uartActiveChannel;
 
 /* ========================================================================
  * Private Module Variables
@@ -157,6 +160,11 @@ void mc_uart_setBaud(mc_uart_baud_E baud)
     uartRequestedBaud = baud;
 }
 
+void mc_uart_setChannel(mc_uart_channel_E channel)
+{
+    uartRequestedChannel = channel;
+}
+
 void mc_uart_close()
 {
     switch (uartActiveChannel)
@@ -176,33 +184,6 @@ void mc_uart_close()
     }
 }
 
-void putch(unsigned char byte)
-{
-    while (mc_uart_channelBusy(MC_UART_CHANNEL2))
-    {
-        ; /* NULL statement */
-    }
-    mc_uart_writeData(MC_UART_CHANNEL2, byte);
-}
-
-void mc_uart_closeUART(mc_uart_channel_E channel)
-{
-    switch (channel)
-    {
-        case MC_UART_CHANNEL1:
-            Close1USART();
-            break;
-
-        case MC_UART_CHANNEL2:
-            Close2USART();
-            break;
-
-        default:
-        {
-            /* Invalid channel. */
-        }
-    }
-}
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */
@@ -483,8 +464,6 @@ mc_uart_interrupt_status_E mc_uart_getReceiveInterrupt()
             return 0;
         }
     }
-    
-    return spbrg;
 }
 
 /* Gets the current baud rate for the UART channel. */
