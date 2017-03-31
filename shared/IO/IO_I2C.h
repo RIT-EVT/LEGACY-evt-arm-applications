@@ -6,7 +6,6 @@
 #ifndef IO_I2C_H
 #define IO_I2C_H
 
-#include<xc.h>
 #include "EVT_std_includes.h"
 
 /* =============================================================================
