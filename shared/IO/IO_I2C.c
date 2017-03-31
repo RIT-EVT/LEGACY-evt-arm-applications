@@ -397,12 +397,12 @@ i2c_queue_status_E io_i2c_dequeueTRB()
     return returnStatus;
 }
 
-
-
+/* Returns current status of I2C state machine */
 io_i2c_sm_status_E io_i2c_getStatus()
 {
     return i2cCurrentStatus;
 }
+
 /* TEMPORARY FUNCTION FOR THE SAKE OF DEBUGGING*/
 /* RETURNS THE CURRENT STATE OF THE STATE MACHINE*/
 i2c_state_E io_i2c_getState() 
