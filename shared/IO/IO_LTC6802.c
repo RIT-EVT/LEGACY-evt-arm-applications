@@ -6,6 +6,7 @@
 
 #include "IO_LTC6802.h"
 #include "IO_SPI.h"
+#include "MC_board.h"
 
 /* ========================================================================
  * Private Macro Definitions
@@ -42,11 +43,15 @@
 #define LTC6802_ADC_RESOLUTION_BITS (12)
 
 /* === Array Sizes === */
-#define CONFIG_ARR_SIZE (6)
-#define VOLTAGE_ARR_SIZE (12)
-#define VOLTAGE_REG_SIZE (19)
-#define TEMP_ARR_SIZE (3)
-#define TEMP_REG_SIZE (5)
+#define CONFIG_ARR_SIZE   (6)
+#define VOLTAGE_ARR_SIZE  (12)
+#define VOLTAGE_REG_SIZE  (18)
+#define PEC_REG_SIZE      (1)
+#define TEMP_ARR_SIZE     (3)
+#define TEMP_REG_SIZE     (5)
+
+#define LTC6802_VOLTAGE_BIT_MASK  (0x0FFF)
+#define LTC6802_VOLTAGE_BIT_SHIFT (4)
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
@@ -135,41 +140,41 @@ typedef enum ltc6802_discharge_cell_E
 
 typedef enum ltc6802_undervolt_compare_E
 {
-	LTC6802_UNDERVOLT_COMPARE_DEFAULT = 0u,
-	/* For the future we may use (VUV * 16* 1.5mV)
-	for undervoltage comparison, using CDC duty cycles
-	that are not 0 or 1*/
-}
+    LTC6802_UNDERVOLT_COMPARE_DEFAULT = 0u,
+    /* For the future we may use (VUV * 16* 1.5mV)
+    for undervoltage comparison, using CDC duty cycles
+    that are not 0 or 1*/
+} ltc6802_undervolt_compare_E;
 
 typedef enum ltc6802_overvolt_compare_E
 {
-	LTC6802_OVERVOLT_COMPARE_DEFAULT = 0u,
-	/* For the future we may use (VOV * 16* 1.5mV)
-	for undervoltage comparison, using CDC duty cycles
-	that are not 0 or 1*/
-}
+    LTC6802_OVERVOLT_COMPARE_DEFAULT = 0u,
+    /* For the future we may use (VOV * 16* 1.5mV)
+    for undervoltage comparison, using CDC duty cycles
+    that are not 0 or 1*/
+} ltc6802_overvolt_compare_E;
 
 typedef enum ltc6802_cell_interrupt_mask_E
 {
-	LTC6802_CELL_INTERRUPT_DEFAULT 	= 0u,
-	LTC6802_CELL_INTERRUPT_ENABLE	= 0u,  /* Enable cell interrupts for cell */
-	LTC6802_CELL_INTERRUPT_CLEAR	= 1u   /* Clear cell interrupt flag AND TURNS
-	                                        * OFF CELL INTERRUPTS */
-}
+    LTC6802_CELL_INTERRUPT_DEFAULT     = 0u,
+    LTC6802_CELL_INTERRUPT_ENABLE    = 0u,  /* Enable cell interrupts for cell */
+    LTC6802_CELL_INTERRUPT_CLEAR    = 1u   /* Clear cell interrupt flag AND TURNS
+                                            * OFF CELL INTERRUPTS */
+} ltc6802_cell_interrupt_mask_E;
 
 typedef enum ltc6802_cell_undervolt_flag_E
 {
-	LTC6802_CELL_UNDERVOLT_FLAG_DEFAULT = 0u,
-	LTC6802_CELL_UNDERVOLT_NOT_FLAGGED  = 0u, /* Cell not in undervolt state */
-	LTC6802_CELL_UNDERVOLT_FLAGGED      = 1u  /* Cell in undervolt state */
-}
+    LTC6802_CELL_UNDERVOLT_FLAG_DEFAULT = 0u,
+    LTC6802_CELL_UNDERVOLT_NOT_FLAGGED  = 0u, /* Cell not in undervolt state */
+    LTC6802_CELL_UNDERVOLT_FLAGGED      = 1u  /* Cell in undervolt state */
+} ltc6802_cell_undervolt_flag_E;
 
 typedef enum ltc6802_cell_overvolt_flag_E
 {
-	LTC6802_CELL_OVERVOLT_FLAG_DEFAULT = 0u,
-	LTC6802_CELL_OVERVOLT_NOT_FLAGGED  = 0u, /* Cell not in overvolt state */
-	LTC6802_CELL_OVERVOLT_FLAGGED      = 1u  /* Cell in overvolt state */
-}
+    LTC6802_CELL_OVERVOLT_FLAG_DEFAULT = 0u,
+    LTC6802_CELL_OVERVOLT_NOT_FLAGGED  = 0u, /* Cell not in overvolt state */
+    LTC6802_CELL_OVERVOLT_FLAGGED      = 1u  /* Cell in overvolt state */
+} ltc6802_cell_overvolt_flag_E;
 
 /* TODOs: Finish the other memory descriptions!
  *          - See table 12 on page 26 of the LTC Data sheet
@@ -217,91 +222,89 @@ typedef struct ltc6802_config_reg_group_S
         };
     };
 
-	union
-	{
-		struct
-		{
-			uint8_t CFGR2;
-		};
-		struct
-		{
-			uint8_t DCC9 :1;
-			uint8_t DCC10:1;
-			uint8_t DCC11:1;
-			uint8_t DCC12:1;
-			uint8_t MC1I :1;
-			uint8_t MC2I :1;
-			uint8_t MC3I :1;
-			uint8_t MC4I :1;
-		};
-	};
-	
-	union
-	{
-		struct
-		{
-			uint8_t CFGR3;
-		};
-		struct
-		{
-			uint8_t MC5I :1;
-			uint8_t MC6I :1;
-			uint8_t MC7I :1;
-			uint8_t MC8I :1;
-			uint8_t MC9I :1;
-			uint8_t MC10I:1;
-			uint8_t MC11I:1;
-			uint8_t MC12I:1;
-		};
-	};
-	
-	union
-	{
-		struct
-		{
-			uint8_t CFGR4;
-		};
-		struct
-		{
-			uint8_t VUV0 :1;
-			uint8_t VUV1 :1;
-			uint8_t VUV2 :1;
-			uint8_t VUV3 :1;
-			uint8_t VUV4 :1;
-			uint8_t VUV5 :1;
-			uint8_t VUV6 :1;
-			uint8_t VUV7 :1;
-		};
-	};
-	
-	union
-	{
-		struct
-		{
-			uint8_t CFGR4;
-		};
-		struct
-		{
-			uint8_t VOV0 :1;
-			uint8_t VOV1 :1;
-			uint8_t VOV2 :1;
-			uint8_t VOV3 :1;
-			uint8_t VOV4 :1;
-			uint8_t VOV5 :1;
-			uint8_t VOV6 :1;
-			uint8_t VOV7 :1;
-		};
-	};
-	
-	
+    union
+    {
+        struct
+        {
+            uint8_t CFGR2;
+        };
+        struct
+        {
+            uint8_t DCC9 :1;
+            uint8_t DCC10:1;
+            uint8_t DCC11:1;
+            uint8_t DCC12:1;
+            uint8_t MC1I :1;
+            uint8_t MC2I :1;
+            uint8_t MC3I :1;
+            uint8_t MC4I :1;
+        };
+    };
+    
+    union
+    {
+        struct
+        {
+            uint8_t CFGR3;
+        };
+        struct
+        {
+            uint8_t MC5I :1;
+            uint8_t MC6I :1;
+            uint8_t MC7I :1;
+            uint8_t MC8I :1;
+            uint8_t MC9I :1;
+            uint8_t MC10I:1;
+            uint8_t MC11I:1;
+            uint8_t MC12I:1;
+        };
+    };
+    
+    union
+    {
+        struct
+        {
+            uint8_t CFGR4;
+        };
+        struct
+        {
+            uint8_t VUV0 :1;
+            uint8_t VUV1 :1;
+            uint8_t VUV2 :1;
+            uint8_t VUV3 :1;
+            uint8_t VUV4 :1;
+            uint8_t VUV5 :1;
+            uint8_t VUV6 :1;
+            uint8_t VUV7 :1;
+        };
+    };
+    
+    union
+    {
+        struct
+        {
+            uint8_t CFGR4;
+        };
+        struct
+        {
+            uint8_t VOV0 :1;
+            uint8_t VOV1 :1;
+            uint8_t VOV2 :1;
+            uint8_t VOV3 :1;
+            uint8_t VOV4 :1;
+            uint8_t VOV5 :1;
+            uint8_t VOV6 :1;
+            uint8_t VOV7 :1;
+        };
+    };
+    
+    
     /* TODOs: Finish the other bytes in the config register!
      *          - See table 7 on page 24 of the LTC Data sheet
      *        Make sure bit order in the bitfields are correct
      *        Note: The types of an object that uses a bitfield cannot be an enum...
      */ 
 } ltc6802_config_reg_group_S;
-
-
 
 
 /* ===========================================================================================================================
@@ -313,8 +316,99 @@ typedef struct ltc6802_config_reg_group_S
  * Private module function declarations
  * ===========================================================================================================================
 */
-
+void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
+void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t numBoards);
+void ltc6802_startVoltageADConvert();
+void ltc6802_startTempADConvert();
 /* ===========================================================================================================================
  *  Module function definitions
  * ===========================================================================================================================
 */
+void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
+{
+    
+    
+}
+
+/* Reads the configuration register from the LTC */
+void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
+{
+    
+    
+}
+
+
+void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t numBoards)
+{
+    uint8_t readSize = ((VOLTAGE_REG_SIZE + PEC_REG_SIZE) * numBoards);
+    
+    uint8_t cellVoltageRegs[readSize];
+    
+    /* START AD CONVERSION */
+    ltc6802_startVoltageADConvert();
+    
+    /* DELAY ? */
+    
+    /* READ CELL VOLTAGES */
+    io_spi_toggleCSLow(MC_BOARD_CS_P);
+    io_spi_write(LTC6802_CMD_READ_CELL_VOLTAGES, 1);
+    io_spi_read(cellVoltageRegs, readSize);
+    io_spi_toggleCSHigh(MC_BOARD_CS_P);
+    
+    /* Make this data usable */
+    io_ltc6802_storeVoltages(cellVoltageRegs, cellVoltages, numBoards);
+    
+    
+}
+
+/* Converts the raw voltage data into the user friendly 12
+bit voltage values */
+void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages, uint8_t totalBoards)
+{
+    int i, wordCount, boardNum;
+    wordCount = 0;
+    
+    /* Convert and store voltage register values for each board */
+    for(boardNum = 0; boardNum < totalBoards; boardNum++)
+    {
+        /* Each voltage reading is 12 bits, and therefore two voltages
+         * are stored evenly across three 8-bit registers */
+        for(i = 0; i < VOLTAGE_REG_SIZE -1; i+=3)
+        {
+            /* First voltage reading in all of first reg and lower 4
+            * bits of second reg */
+            cellVoltages[wordCount + boardNum].lowBits  = cellVoltageReg[i];
+            cellVoltages[wordCount + boardNum].highBits = cellVoltageReg[i+1];
+            cellVoltages[wordCount + boardNum].Value    = cellVoltageReg[wordCount + boardNum].Value & LTC6802_VOLTAGE_BIT_MASK;
+            wordCount++;
+            
+            /* Second voltage reading in upper 4 bits of second reg
+            * and all of third reg */
+            cellVoltages[wordCount + boardNum].lowBits  = cellVoltageReg[i+1];
+            cellVoltages[wordCount + boardNum].highBits = cellVoltageReg[i+2];
+            cellVoltages[wordCount + boardNum].Value    = cellVoltageReg[wordCount + boardNum].Value >> LTC6802_VOLTAGE_BIT_SHIFT;
+            wordCount++;
+        }
+    }
+    
+    ltc6802_interpretVoltages(cellVoltages, totalBoards);
+}
+
+void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t numBoards)
+{
+    
+}
+
+void ltc6802_startVoltageADConvert()
+{
+    io_spi_toggleCSLow(MC_BOARD_CS_P);
+    io_spi_write(LTC6802_CMD_START_CELL_VOLTAGE_AD, 1);
+    io_spi_toggleCSHigh(MC_BOARD_CS_P);
+}
+
+void ltc6802_startTempADConvert()
+{
+    io_spi_toggleCSLow(MC_BOARD_CS_P);
+    io_spi_write(LTC6802_CMD_START_TEMP_AD, 1);
+    io_spi_toggleCSHigh(MC_BOARD_CS_P);
+}

@@ -47,10 +47,10 @@ typedef struct {
  * Public function declarations
  * ===========================================================================================================================
  */
-void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg);
-void io_ltc6802_readConfig(char *configRead);
-void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages);
-void io_ltc6802_readTemp(io_ltc6802_tempArray *temperatures);
+void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg, uint8_t numBoards);
+void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead, uint8_t numBoards);
+void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t numBoards);
+void io_ltc6802_readTemp(io_ltc6802_tempArray *temperatures, uint8_t numBoards);
 
 #endif    /* IO_LTC6802_H */
 
