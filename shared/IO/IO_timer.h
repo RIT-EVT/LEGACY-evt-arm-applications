@@ -8,15 +8,17 @@
 #ifndef IO_TIMER_H
 #define    IO_TIMER_H
 
-typedef enum {
+typedef enum IO_timer_E
+{
   IO_TIMER_1 = 0,
   IO_TIMER_2 = 1,
   IO_TIMER_3 = 2,
   IO_TIMER_4 = 3,
   NUM_IO_TIMERS
-} IO_timer;
+} IO_timer_E;
 
-typedef enum {
+typedef enum IO_timer_interrupt_periods_E
+{
   IO_TIMER_100US,
   IO_TIMER_200US,
   IO_TIMER_300US,
@@ -40,6 +42,6 @@ typedef enum {
  * Description:
  *      Set up a timer. This sets up and turns on a timer.
  * */
-void IO_timer_init(IO_timers timer, IO_timer_interrupt_periods interrupt_value);
+void IO_timer_init(IO_timer_E timer, IO_timer_interrupt_periods_E interrupt_value);
 
 #endif    /* IO_TIMER_H */
