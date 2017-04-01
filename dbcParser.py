@@ -8,6 +8,7 @@ from enum import Enum
 
 __regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>.*)\|(?P<length>.*)@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
 
+EnumValues = dict()
 
 class CANDatabase():
     """
@@ -57,23 +58,55 @@ class CANDatabase():
 
         building_message = False
 
+        line_number = 0
         for line in file:
+            line_number += 1 # keep track of the line number for error reporting
+
             if line[0:4] == "BU_:":
                 _parseTransmittingNodes(line)
+
             elif line[0:3] == "BO_":
                 can_msg = _parseMessageHeader(line)
                 building_message = True
+
             elif line[0:4] == " SG_" and building_message:
                 can_msg.AddSignal(_parseSignalEntry(line))
+
             elif line == "":
                 if building_message:
                     building_message = False
                     self._messages += [can_msg]
                     can_msg = None
+
             elif line[0:3] == "CM_":
                 _parseComment(line)
-            # elif line[0:4] == "VAL_":
-            # add attribute related lines
+
+            elif line[0:4] == "VAL_":
+                val_components = line.split(' ')
+                new_value_name = val_components[2]
+                new_value_canID = int(val_components[1], 16)
+                # Tuple: (Name, CAN ID, Item Pairs)
+                new_value = (new_value_name, new_value_canID, list())
+
+                pairs = val_components[3:]
+                for i in range(0, len(pairs)):
+                    try:
+                        # add item value/name pairs to list in new_value tuple
+                        item_value = int(pairs[i])
+                        item_name = pairs[i+1]
+                        new_value[2].append((item_value, item_name))
+                        i += 1 # need to iterate the index by two since information is in pairs
+                    except IndexError:
+                        print("Invalid value: " + new_value_name + 
+                            ". Found on line " + str(line_number) + '.')
+                        return None
+
+                for message in CANDatabase:
+                    if message.CANID() == new_value[1]:
+                        message.AddValue(new_value)
+                        break
+
+            # parse attributes
 
         return self
 
@@ -193,6 +226,13 @@ class CANMessage():
 
         return self
 
+    def CANID(self):
+        return self._canID
+
+    def AddValue(self, value_tuple):
+        print("You forgot to define AddValue dummy.")
+        return self
+
 
 class CANSignal():
     """
@@ -250,4 +290,5 @@ class IDType(Enum):
     """
     Standard = 0
     Extended = 1
+
 
