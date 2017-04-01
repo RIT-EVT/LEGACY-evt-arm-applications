@@ -8,8 +8,6 @@ from enum import Enum
 
 __regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>.*)\|(?P<length>.*)@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
 
-EnumValues = dict()
-
 class CANDatabase():
     """
     Object to hold all CAN messages in a network as defined by the DBC file.
@@ -88,7 +86,8 @@ class CANDatabase():
                 # Tuple: (Name, CAN ID, Item Pairs)
                 new_value = (new_value_name, new_value_canID, list())
 
-                pairs = val_components[3:]
+                # take all the pairs and leaves the trailing semicolon
+                pairs = val_components[3:-1]
                 for i in range(0, len(pairs)):
                     try:
                         # add item value/name pairs to list in new_value tuple
