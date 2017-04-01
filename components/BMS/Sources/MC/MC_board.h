@@ -9,7 +9,7 @@
 #define MC_BOARD_H
 
 #ifdef REV3_2
-#include "MC_Config/MC_config3_2.h"
+#include "MC_config3_2.h"
 #endif /* REV3_2 */
 
 /* Put checks for new revisions here as new board revisions are produced */
@@ -19,6 +19,8 @@
  * ===========================================================================================================================
 */
 
+#define MC_BOARD_UART_TX (27)
+#define MC_BOARD_UART_RX (28)
 
 /* ===========================================================================================================================
  * Public Enumerated type definitions

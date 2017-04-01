@@ -15,10 +15,10 @@ unsigned long taskManagerTimerMS = 0; //will overflow in 49.7 days
 
 void taskManager_init()
 {
-    MC_init();
-    IO_init();
-    dev_init();
     app_init();
+    dev_init();
+    IO_init();
+    MC_init();
     init_interruptHandler();
 }
 

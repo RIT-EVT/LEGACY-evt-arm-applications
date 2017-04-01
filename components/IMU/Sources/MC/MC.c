@@ -5,10 +5,15 @@
  */
 
 #include "MC.h"
+#include "MC_CAN.h"
+#include "MC_UART.h"
 
 void MC_init()
 {
-    //Initialize the HW layer
+    //Initialize the MC layer
+    mc_can_init();
+    MC_I2C_Init();
+    mc_uart_init();
 }
 
 void MC_1ms()

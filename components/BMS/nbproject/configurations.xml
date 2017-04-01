@@ -19,6 +19,8 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -28,6 +30,8 @@
             <itemPath>../../shared/MC/PIC/MC_GPIO.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_processor.h</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_CAN.h</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.h</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -60,6 +64,29 @@
                    projectFiles="true">
     </logicalFolder>
     <logicalFolder name="f1" displayName="Microchip Libraries" projectFiles="true">
+      <logicalFolder name="SPI" displayName="SPI" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi1writ.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi2writ.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_clos.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_dtrd.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/SPI/spi_writ.c</itemPath>
+      </logicalFolder>
       <logicalFolder name="Timers" displayName="Timers" projectFiles="true">
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0close.c</itemPath>
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t0open.c</itemPath>
@@ -107,6 +134,63 @@
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8write.c</itemPath>
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/tmrccpsrc.c</itemPath>
       </logicalFolder>
+      <logicalFolder name="USART" displayName="USART" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubaud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubusy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uclose.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udefs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udrdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ugets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uopen.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uread.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uwrite.c</itemPath>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
@@ -126,6 +210,8 @@
         <logicalFolder name="IO" displayName="IO" projectFiles="true">
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
+          <itemPath>../../shared/IO/IO_SPI.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -134,6 +220,8 @@
             <itemPath>../../shared/MC/PIC/MC_UART.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_GPIO.c</itemPath>
             <itemPath>../../shared/MC/PIC/MC_pin.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_CAN.c</itemPath>
+            <itemPath>../../shared/MC/PIC/MC_SPI.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="taskManager" displayName="taskManager" projectFiles="true">
@@ -160,6 +248,7 @@
                    displayName="Important Files"
                    projectFiles="false">
       <itemPath>Makefile</itemPath>
+      <itemPath>../../../CAN.mc3</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -177,7 +266,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -223,9 +312,10 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -357,6 +447,13 @@
         <property key="periphComp6.gte" value="gt"/>
         <property key="reset.scl" value="false"/>
         <property key="reset.type" value="MCLR"/>
+        <property key="tracecontrol.include.timestamp" value="summarydataenabled"/>
+        <property key="tracecontrol.select" value="0"/>
+        <property key="tracecontrol.stallontracebufferfull" value="false"/>
+        <property key="tracecontrol.timestamp" value="0"/>
+        <property key="tracecontrol.tracebufmax" value="546000"/>
+        <property key="tracecontrol.tracefile" value="defmplabxtrace.log"/>
+        <property key="tracecontrol.traceresetonrun" value="false"/>
         <property key="uart10io.output" value="window"/>
         <property key="uart10io.outputfile" value=""/>
         <property key="uart10io.uartioenabled" value="false"/>
@@ -465,6 +562,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W0109_SIM_PERIPHERAL_IN_DEVELOPMENT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0110_SIM_UNEXPECTED_EVENT"
+                  value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0202_ADC_GO_DONE_BIT" value="report"/>
@@ -544,6 +645,9 @@
         <property key="warningmessagebreakoptions.W0241_ADC_FRACTIONAL_NOT_ALLOWED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0242_ADC_BG_INT_BEFORE_PWR"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0243_ADC_INVALID_TAD" value="report"/>
+        <property key="warningmessagebreakoptions.W0244_ADC_CONVERSION_ABORTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0400_PWM_PWM_FASTER_THAN_FOSC"
                   value="report"/>
@@ -643,6 +747,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
+                  value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
@@ -665,7 +773,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -711,9 +819,10 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;../../shared/Microchip/include/plib;../../shared/Microchip/include/processors;../../shared/Microchip/include"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
@@ -1106,7 +1215,7 @@
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -1155,6 +1264,7 @@
                   value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
+        <property key="local-generation" value="false"/>
         <property key="operation-mode" value="free"/>
         <property key="opt-xc8-compiler-strict_ansi" value="false"/>
         <property key="optimization-assembler" value="true"/>
