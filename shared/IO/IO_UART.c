@@ -10,6 +10,7 @@
  * Private Macro Definitions
  * ========================================================================
 */
+
 #define UART_RING_BUFFER_SIZE (126)
 
 /* ========================================================================
@@ -25,7 +26,7 @@
 typedef struct
 {
     uint8_t buffer[UART_RING_BUFFER_SIZE];  /* The buffer to store the data */
-    int8_t elements;                /* Number of elements in the buffer*/
+    int8_t numElements;                /* Number of elements in the buffer*/
     uint8_t head;                   /* Index of the first element */
     uint8_t tail;                   /* Index of the last element */
 } uart_ring_buffer_S;
@@ -36,7 +37,6 @@ typedef struct
 */
 
 io_uart_status_E uartStatus;
-io_uart_channel_E uartChannel;
 io_uart_baud_E uartBaud;
 
 uart_ring_buffer_S uartTXBuffer;
@@ -54,7 +54,7 @@ uart_ring_buffer_S uartRXBuffer;
 void uart_enqueueByte(uart_ring_buffer_S *rb, uint8_t data)
 {
     /* if the buffer is not full, enqueue the data */    
-    if (rb->elements < UART_RING_BUFFER_SIZE)
+    if (rb->numElements < UART_RING_BUFFER_SIZE)
     {
         rb->buffer[rb->tail] = data;
         if (rb->tail == UART_RING_BUFFER_SIZE - 1)
@@ -69,7 +69,7 @@ void uart_enqueueByte(uart_ring_buffer_S *rb, uint8_t data)
             rb->tail += 1;
         }
 
-        rb->elements += 1;
+        rb->numElements += 1;
     }
 }
 
@@ -81,7 +81,7 @@ uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
 {
     uint8_t retData = 0;
     /* If the buffer is not empty, dequeue the data and return it */
-    if (0 != rb->elements)
+    if (0 != rb->numElements)
     {
         retData = rb->buffer[rb->head];
   
@@ -97,7 +97,7 @@ uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
             rb->head += 1;
         }
         
-        rb->elements -= 1;
+        rb->numElements -= 1;
     }
     
     return retData;
@@ -105,7 +105,7 @@ uint8_t uart_dequeueByte(uart_ring_buffer_S *rb)
 
 void uart_initRingBuffer(uart_ring_buffer_S *rb)
 {
-    rb->elements = 0;
+    rb->numElements = 0;
     rb->head = 0;
     rb->tail = 0;
 }
@@ -120,11 +120,9 @@ void io_uart_init()
 {
     /* Initialize the module variables */
     uartBaud = IO_UART_BAUD_9600;
-    uartChannel = IO_UART_CHANNEL2;
     
-    /* Set the mc layer's baud and channel */
+    /* Set the mc layer's baud */
     mc_uart_setBaud((mc_uart_baud_E) uartBaud);
-    mc_uart_setChannel((mc_uart_channel_E) uartChannel);
 
     /* Don't call mc_uart_init(). The task manager will handle that */
     
@@ -135,19 +133,17 @@ void io_uart_init()
     uartStatus = IO_UART_GOOD;
 }
 
-void io_uart_reopen(io_uart_channel_E channel, io_uart_baud_E baud)
+void io_uart_reopen(io_uart_baud_E baud)
 {
     /* close the current channel */
     mc_uart_close();
 
-    /* Set the baud, set the channel, and reopen uart */
+    /* Set the baud  and reopen uart */
     mc_uart_setBaud((mc_uart_baud_E) baud);
-    mc_uart_setChannel((mc_uart_channel_E) channel);
     mc_uart_init();
 
     /* Update the module variables */
     uartBaud = baud;
-    uartChannel = channel;
 
     /* Reset the buffers */
     uart_initRingBuffer(&uartTXBuffer);
@@ -174,7 +170,7 @@ void io_uart_process()
         /*----------Transmit----------*/
 
         /* See if there is data to transmit */
-        if (0 != uartTXBuffer.elements)
+        if (0 != uartTXBuffer.numElements)
         {
             /* See if we're free to send data out */
             if (!mc_uart_channelBusy())
@@ -192,7 +188,7 @@ void io_uart_process()
         /* If there is data and the buffer isn't full, load store it in the RXBuffer */
         if (MC_UART_DATA_READY == rxStat)
         {
-            if (UART_RING_BUFFER_SIZE != uartRXBuffer.elements)
+            if (UART_RING_BUFFER_SIZE != uartRXBuffer.numElements)
             {
                 uart_enqueueByte(&uartRXBuffer, mc_uart_readData());
             }
@@ -223,7 +219,7 @@ uint8_t io_uart_readN(uint8_t *data, uint8_t num)
     uint8_t i = 0;
     
     /* while there is data to read and we haven't read 'num' bytes */
-    while ((0 != uartRXBuffer.elements) && (i < num))
+    while ((0 != uartRXBuffer.numElements) && (i < num))
     {
         data[i] = uart_dequeueByte(&uartRXBuffer);
         ++i;
@@ -238,7 +234,7 @@ uint8_t io_uart_writeN(uint8_t *data, uint8_t num)
     uint8_t i = 0;
 
     /* While there is data to write and our buffer isn't full */
-    while ((UART_RING_BUFFER_SIZE > uartTXBuffer.elements) && (i < num))
+    while ((UART_RING_BUFFER_SIZE > uartTXBuffer.numElements) && (i < num))
     {
         uart_enqueueByte(&uartTXBuffer, data[i]);
         ++i;
@@ -263,7 +259,7 @@ int8_t io_uart_printHex(uint16_t data)
     retData = -1;
     
     /* If we have enough space in the buffer, print the number */
-    if (UART_RING_BUFFER_SIZE - printLen >= uartTXBuffer.elements)
+    if (UART_RING_BUFFER_SIZE - printLen >= uartTXBuffer.numElements)
     {
         /* It's a 16-bit number so we'll need four digits */
         for (i=0; i != 4; ++i)

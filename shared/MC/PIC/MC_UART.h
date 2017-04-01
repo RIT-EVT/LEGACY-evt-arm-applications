@@ -71,16 +71,6 @@ void mc_uart_init();
  */
 void mc_uart_setBaud(mc_uart_baud_E baud);
 
-/* Sets the channel to use when the uart module is next initialized
- *
- * Arguments:
- *  channel - the enum representing the desired channel for the UART module.
- *
- * Notes:
- *  - This function should be called before every call to init().
- */
-void mc_uart_setChannel(mc_uart_channel_E channel);
-
 /*
  * Closes the active UART channel
  */
@@ -91,7 +81,6 @@ void mc_uart_close();
  */
 void mc_uart_closeUART(mc_uart_channel_E channel);
 
-void putch(unsigned char byte);
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
  *
