@@ -52,6 +52,7 @@
 
 #define LTC6802_VOLTAGE_BIT_MASK  (0x0FFF)
 #define LTC6802_VOLTAGE_BIT_SHIFT (4)
+#define LTC6802_VOLTS_PER_BIT     (1.5)
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
@@ -317,7 +318,7 @@ typedef struct ltc6802_config_reg_group_S
  * ===========================================================================================================================
 */
 void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
-void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t numBoards);
+void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
 void ltc6802_startVoltageADConvert();
 void ltc6802_startTempADConvert();
 /* ===========================================================================================================================
@@ -338,9 +339,9 @@ void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 }
 
 
-void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t numBoards)
+void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards)
 {
-    uint8_t readSize = ((VOLTAGE_REG_SIZE + PEC_REG_SIZE) * numBoards);
+    uint8_t readSize = ((VOLTAGE_REG_SIZE + PEC_REG_SIZE) * totalBoards);
     
     uint8_t cellVoltageRegs[readSize];
     
@@ -356,37 +357,37 @@ void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t numBoards)
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
     
     /* Make this data usable */
-    io_ltc6802_storeVoltages(cellVoltageRegs, cellVoltages, numBoards);
+    ltc6802_storeVoltages(cellVoltageRegs, cellVoltages, totalBoards);
     
     
 }
 
-/* Converts the raw voltage data into the user friendly 12
-bit voltage values */
+/* Store all voltage data from 18 8-bit voltage registers into 12 12-bit data types */
 void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages, uint8_t totalBoards)
 {
-    int i, wordCount, boardNum;
+    uint8_t i, wordCount, boardNum;
     wordCount = 0;
     
     /* Convert and store voltage register values for each board */
     for(boardNum = 0; boardNum < totalBoards; boardNum++)
     {
         /* Each voltage reading is 12 bits, and therefore two voltages
-         * are stored evenly across three 8-bit registers */
+         * are stored evenly across three 8-bit registers.
+         * PEC error reg is ignored here */
         for(i = 0; i < VOLTAGE_REG_SIZE -1; i+=3)
         {
-            /* First voltage reading in all of first reg and lower 4
+            /* First cell reading in all of first reg and lower 4
             * bits of second reg */
             cellVoltages[wordCount + boardNum].lowBits  = cellVoltageReg[i];
             cellVoltages[wordCount + boardNum].highBits = cellVoltageReg[i+1];
-            cellVoltages[wordCount + boardNum].Value    = cellVoltageReg[wordCount + boardNum].Value & LTC6802_VOLTAGE_BIT_MASK;
+            cellVoltages[wordCount + boardNum].value    = cellVoltages[wordCount + boardNum].value & LTC6802_VOLTAGE_BIT_MASK;
             wordCount++;
             
-            /* Second voltage reading in upper 4 bits of second reg
+            /* Second cell reading in upper 4 bits of second reg
             * and all of third reg */
             cellVoltages[wordCount + boardNum].lowBits  = cellVoltageReg[i+1];
             cellVoltages[wordCount + boardNum].highBits = cellVoltageReg[i+2];
-            cellVoltages[wordCount + boardNum].Value    = cellVoltageReg[wordCount + boardNum].Value >> LTC6802_VOLTAGE_BIT_SHIFT;
+            cellVoltages[wordCount + boardNum].value    = cellVoltages[wordCount + boardNum].value >> LTC6802_VOLTAGE_BIT_SHIFT;
             wordCount++;
         }
     }
@@ -394,9 +395,18 @@ void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltag
     ltc6802_interpretVoltages(cellVoltages, totalBoards);
 }
 
-void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t numBoards)
+/* Convert raw cell data to voltage values */
+void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards)
 {
+    uint8_t i, boardNum;
     
+    for(boardNum = 0; boardNum < totalBoards; boardNum++)
+    {
+        for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
+        {
+            cellVoltages[i + boardNum].value = (cellVoltages[i + boardNum].value * LTC6802_VOLTS_PER_BIT);
+        }
+    }
 }
 
 void ltc6802_startVoltageADConvert()
