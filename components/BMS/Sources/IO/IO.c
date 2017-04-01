@@ -14,7 +14,7 @@
 void IO_init()
 {
     //Initialize the IO layer
-    IO_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
     io_can_init();
     io_uart_init();
     /* SPI inits ===============================================================================================================================*/

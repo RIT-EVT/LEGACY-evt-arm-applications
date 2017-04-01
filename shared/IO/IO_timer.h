@@ -6,7 +6,7 @@
  */
 
 #ifndef IO_TIMER_H
-#define    IO_TIMER_H
+#define IO_TIMER_H
 
 typedef enum io_timer_E
 {
