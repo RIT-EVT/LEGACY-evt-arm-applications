@@ -41,6 +41,12 @@
 
 #define LTC6802_ADC_RESOLUTION_BITS (12)
 
+/* === Array Sizes === */
+#define CONFIG_ARR_SIZE (6)
+#define VOLTAGE_ARR_SIZE (12)
+#define VOLTAGE_REG_SIZE (19)
+#define TEMP_ARR_SIZE (3)
+#define TEMP_REG_SIZE (5)
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
@@ -127,6 +133,43 @@ typedef enum ltc6802_discharge_cell_E
     LTC6802_DISCHARGE_CELL_ON         = 1u, /* Turn on discharge switch for cell  */
 } ltc6802_watchdog_timer_E;
 
+typedef enum ltc6802_undervolt_compare_E
+{
+	LTC6802_UNDERVOLT_COMPARE_DEFAULT = 0u,
+	/* For the future we may use (VUV * 16* 1.5mV)
+	for undervoltage comparison, using CDC duty cycles
+	that are not 0 or 1*/
+}
+
+typedef enum ltc6802_overvolt_compare_E
+{
+	LTC6802_OVERVOLT_COMPARE_DEFAULT = 0u,
+	/* For the future we may use (VOV * 16* 1.5mV)
+	for undervoltage comparison, using CDC duty cycles
+	that are not 0 or 1*/
+}
+
+typedef enum ltc6802_cell_interrupt_mask_E
+{
+	LTC6802_CELL_INTERRUPT_DEFAULT 	= 0u,
+	LTC6802_CELL_INTERRUPT_ENABLE	= 0u,  /* Enable cell interrupts for cell */
+	LTC6802_CELL_INTERRUPT_CLEAR	= 1u   /* Clear cell interrupt flag AND TURNS
+	                                        * OFF CELL INTERRUPTS */
+}
+
+typedef enum ltc6802_cell_undervolt_flag_E
+{
+	LTC6802_CELL_UNDERVOLT_FLAG_DEFAULT = 0u,
+	LTC6802_CELL_UNDERVOLT_NOT_FLAGGED  = 0u, /* Cell not in undervolt state */
+	LTC6802_CELL_UNDERVOLT_FLAGGED      = 1u  /* Cell in undervolt state */
+}
+
+typedef enum ltc6802_cell_overvolt_flag_E
+{
+	LTC6802_CELL_OVERVOLT_FLAG_DEFAULT = 0u,
+	LTC6802_CELL_OVERVOLT_NOT_FLAGGED  = 0u, /* Cell not in overvolt state */
+	LTC6802_CELL_OVERVOLT_FLAGGED      = 1u  /* Cell in overvolt state */
+}
 
 /* TODOs: Finish the other memory descriptions!
  *          - See table 12 on page 26 of the LTC Data sheet
@@ -174,12 +217,92 @@ typedef struct ltc6802_config_reg_group_S
         };
     };
 
+	union
+	{
+		struct
+		{
+			uint8_t CFGR2;
+		};
+		struct
+		{
+			uint8_t DCC9 :1;
+			uint8_t DCC10:1;
+			uint8_t DCC11:1;
+			uint8_t DCC12:1;
+			uint8_t MC1I :1;
+			uint8_t MC2I :1;
+			uint8_t MC3I :1;
+			uint8_t MC4I :1;
+		};
+	};
+	
+	union
+	{
+		struct
+		{
+			uint8_t CFGR3;
+		};
+		struct
+		{
+			uint8_t MC5I :1;
+			uint8_t MC6I :1;
+			uint8_t MC7I :1;
+			uint8_t MC8I :1;
+			uint8_t MC9I :1;
+			uint8_t MC10I:1;
+			uint8_t MC11I:1;
+			uint8_t MC12I:1;
+		};
+	};
+	
+	union
+	{
+		struct
+		{
+			uint8_t CFGR4;
+		};
+		struct
+		{
+			uint8_t VUV0 :1;
+			uint8_t VUV1 :1;
+			uint8_t VUV2 :1;
+			uint8_t VUV3 :1;
+			uint8_t VUV4 :1;
+			uint8_t VUV5 :1;
+			uint8_t VUV6 :1;
+			uint8_t VUV7 :1;
+		};
+	};
+	
+	union
+	{
+		struct
+		{
+			uint8_t CFGR4;
+		};
+		struct
+		{
+			uint8_t VOV0 :1;
+			uint8_t VOV1 :1;
+			uint8_t VOV2 :1;
+			uint8_t VOV3 :1;
+			uint8_t VOV4 :1;
+			uint8_t VOV5 :1;
+			uint8_t VOV6 :1;
+			uint8_t VOV7 :1;
+		};
+	};
+	
+	
     /* TODOs: Finish the other bytes in the config register!
      *          - See table 7 on page 24 of the LTC Data sheet
      *        Make sure bit order in the bitfields are correct
      *        Note: The types of an object that uses a bitfield cannot be an enum...
      */ 
 } ltc6802_config_reg_group_S;
+
+
+
 
 /* ===========================================================================================================================
  * Private module variables

@@ -24,13 +24,33 @@
  * Public Structure definitions
  * ===========================================================================================================================
  */
+ 
+/* CELL VOLTAGES */
+typedef union {
+    struct {
+        uint16_t value;
+    };
+    struct {
+        uint8_t lowBits;
+        uint8_t highBits;
+    };
+} io_ltc6802_cellV;
 
+/* CELL TEMPERATURES */
+typedef struct {
+    int extTemp1;
+    int extTemp2;
+    int intTemp;
+} io_ltc6802_tempArray;
 
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
  */
-
+void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg);
+void io_ltc6802_readConfig(char *configRead);
+void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages);
+void io_ltc6802_readTemp(io_ltc6802_tempArray *temperatures);
 
 #endif    /* IO_LTC6802_H */
 
