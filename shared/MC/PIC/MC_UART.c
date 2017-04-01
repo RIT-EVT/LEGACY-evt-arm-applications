@@ -160,11 +160,6 @@ void mc_uart_setBaud(mc_uart_baud_E baud)
     uartRequestedBaud = baud;
 }
 
-void mc_uart_setChannel(mc_uart_channel_E channel)
-{
-    uartRequestedChannel = channel;
-}
-
 void mc_uart_close()
 {
     switch (uartActiveChannel)
