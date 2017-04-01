@@ -12,6 +12,175 @@
  * ========================================================================
 */
 
+/* Command Codes (See Table 6 page 23 of the datasheet) ====================================*/
+/* Write Configuration Register Group */
+#define LTC6802_CMD_WRITE_CONFIG              (0x01)
+/* Read Configuration Register Group */
+#define LTC6802_CMD_READ_CONFIG               (0x02)
+/* Read Cell Voltage Register Group */
+#define LTC6802_CMD_READ_CELL_VOLTAGES        (0x04)
+/* Read Flag Register Group */
+#define LTC6802_CMD_READ_FLAGS                (0x06)
+/* Read Temperature Register Group */
+#define LTC6802_CMD_READ_TEMPS                (0x08)
+/* Start Cell Voltage A/D Conversions and Poll Status */
+#define LTC6802_CMD_START_CELL_VOLTAGE_AD     (0x10)
+/* Start Open Wire A/D Conversions and Poll Status */
+#define LTC6802_CMD_START_OPEN_WIRE_AD        (0x20)
+/* Start Temperature A/D Conversions and Poll Status */
+#define LTC6802_CMD_START_TEMP_AD             (0x30)
+/* Poll A/D Converter Status */
+#define LTC6802_CMD_POLL_AD_STATUS            (0x40)
+/* Poll Interrupt Status */
+#define LTC6802_CMD_POLL_INTERRUPT_STATUS     (0x50)
+/* Start Cell Voltage A/D Conversions and Poll Status, with Discharge Permitted */
+#define LTC6802_CMD_START_CELL_VOLTAGE_AD_DC  (0x60)
+/* Start Open Wire A/D Conversions and Poll Status, with Discharge Permitted */
+#define LTC6802_CMD_START_OPEN_WIRE_AD_DC     (0x70)
+/* =========================================================================================*/
+
+#define LTC6802_ADC_RESOLUTION_BITS (12)
+
+
+/* ===========================================================================================================================
+ * Private Enumerated type definitions
+ * ===========================================================================================================================
+ */
+typedef enum ltc6802_comparator_duty_cycle_E
+{
+    LTC6802_CDC_DEFAULT      = 0u,
+
+    /* UV/OV Comparator Period                = NA Standby mode
+     * Vref Powered Down Between Measurements = Yes
+     * Cell Voltage Measurement Time          = NA */
+    LTC6802_CDC_OFF_STANDBY  = 0u,
+
+    /* UV/OV Comparator Period                = NA
+     * Vref Powered Down Between Measurements = No
+     * Cell Voltage Measurement Time          = 13ms */
+    LTC6802_CDC_OFF          = 1u,
+
+    /* UV/OV Comparator Period                = 13ms
+     * Vref Powered Down Between Measurements = No
+     * Cell Voltage Measurement Time          = 13ms */
+    LTC6802_CDC_13MS         = 2u,
+
+    /* UV/OV Comparator Period                = 130ms
+     * Vref Powered Down Between Measurements = No
+     * Cell Voltage Measurement Time          = 13ms */
+    LTC6802_CDC_130MS        = 3u,
+
+    /* UV/OV Comparator Period                = 500ms
+     * Vref Powered Down Between Measurements = No
+     * Cell Voltage Measurement Time          = 13ms */
+    LTC6802_CDC_500MS        = 4u,
+
+    /* UV/OV Comparator Period                = 130ms
+     * Vref Powered Down Between Measurements = Yes
+     * Cell Voltage Measurement Time          = 21ms */
+    LTC6802_CDC_130MS_PD     = 5u,
+
+    /* UV/OV Comparator Period                = 500ms
+     * Vref Powered Down Between Measurements = Yes
+     * Cell Voltage Measurement Time          = 21ms */
+    LTC6802_CDC_500MS_PD     = 6u,
+
+    /* UV/OV Comparator Period                = 2000ms
+     * Vref Powered Down Between Measurements = Yes
+     * Cell Voltage Measurement Time          = 21ms */
+    LTC6802_CDC_2000MS_PD    = 7u,
+} ltc6802_comparator_duty_cycle_E;
+
+typedef enum ltc6802_cell10_mode_E
+{
+    LTC6802_CELL_10_MODE_DEFAULT   = 0u,
+    LTC6802_12_CELL_MODE           = 0u, /* 12 cell mode */
+    LTC6802_10_CELL_MODE           = 1u, /* 10 cell mode */
+} ltc6802_cell10_mode_E;
+
+typedef enum ltc6802_level_poll_mode_E
+{
+    LTC6802_LEVEL_POLL_MODE_DEFAULT   = 0u,
+    LTC6802_TOGGLE_POLL_MODE          = 0u, /* Toggle Polling */
+    LTC6802_LEVEL_POLL_MODE           = 1u, /* Level Polling  */
+} ltc6802_level_poll_mode_E;
+
+typedef enum ltc6802_GPIO_E
+{
+    LTC6802_GPIO_DEFAULT         = 1u,
+    LTC6802_GPIO_PULL_DOWN_ON    = 0u, /* (In write mode) => GPIO pin pull down on  */
+    LTC6802_GPIO_LOW             = 0u, /* (In read mode)  => GPIO pin at logic '0'  */
+    LTC6802_GPIO_PULL_DOWN_OFF   = 1u, /* (In write mode) => GPIO pin pull down off */
+    LTC6802_GPIO_HIGH            = 1u, /* (In read mode)  => GPIO pin at logic '1'  */
+} ltc6802_GPIO_E;
+
+typedef enum ltc6802_watchdog_timer_E
+{
+    LTC6802_WATCHDDOG_LOW        = 0u, /* (read only) WDTB pin at logic ‘0’ */
+    LTC6802_WATCHDDOG_HIGH       = 1u, /* (read only) WDTB pin at logic ‘1’ */
+} ltc6802_watchdog_timer_E;
+
+typedef enum ltc6802_discharge_cell_E
+{
+    LTC6802_DISCHARGE_CELL_DEFAULT    = 0u,
+    LTC6802_DISCHARGE_CELL_OFF        = 0u, /* Turn off discharge switch for cell */
+    LTC6802_DISCHARGE_CELL_ON         = 1u, /* Turn on discharge switch for cell  */
+} ltc6802_watchdog_timer_E;
+
+
+/* TODOs: Finish the other memory descriptions!
+ *          - See table 12 on page 26 of the LTC Data sheet
+ */ 
+
+/* ===========================================================================================================================
+ * Private Structure definitions
+ * ===========================================================================================================================
+ */
+typedef struct ltc6802_config_reg_group_S
+{
+    union 
+    {
+        struct 
+        {
+            uint8_t CFGR0;
+        };
+        struct 
+        {
+            uint8_t CDC    :3;
+            uint8_t CELL10 :1;
+            uint8_t LVLPL  :1;
+            uint8_t GPIO1  :1;
+            uint8_t GPIO2  :1;
+            uint8_t WDT    :1;
+        };
+    };
+
+    union 
+    {
+        struct 
+        {
+            uint8_t CFGR1;
+        };
+        struct 
+        {
+            uint8_t DCC1 :1;
+            uint8_t DCC2 :1;
+            uint8_t DCC3 :1;
+            uint8_t DCC4 :1;
+            uint8_t DCC5 :1;
+            uint8_t DCC6 :1;
+            uint8_t DCC7 :1;
+            uint8_t DCC8 :1;
+        };
+    };
+
+    /* TODOs: Finish the other bytes in the config register!
+     *          - See table 7 on page 24 of the LTC Data sheet
+     *        Make sure bit order in the bitfields are correct
+     *        Note: The types of an object that uses a bitfield cannot be an enum...
+     */ 
+} ltc6802_config_reg_group_S;
+
 /* ===========================================================================================================================
  * Private module variables
  * ===========================================================================================================================
