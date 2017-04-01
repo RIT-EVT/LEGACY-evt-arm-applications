@@ -7,6 +7,7 @@
 
 #include "MC.h"
 #include "MC_CAN.h"
+#include "MC_UART.h"
 #include "MC_SPI.h"
 
 void MC_init()
