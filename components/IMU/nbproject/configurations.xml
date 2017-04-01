@@ -17,6 +17,7 @@
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_SPI.h</itemPath>
+          <itemPath>../../shared/IO/IO_I2C.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -121,6 +122,7 @@
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_SPI.c</itemPath>
+          <itemPath>../../shared/IO/IO_I2C.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -659,7 +661,7 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
         <platform>3</platform>
       </toolsSet>
       <compileType>
@@ -794,7 +796,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="3.125"/>
+        <property key="voltagevalue" value="3.25"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
@@ -1134,7 +1136,7 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
         <platform>3</platform>
       </toolsSet>
       <compileType>
@@ -1237,6 +1239,7 @@
         <property key="ToolFirmwareFilePath"
                   value="Press to browse for a specific firmware version"/>
         <property key="ToolFirmwareOption.UseLatestFirmware" value="true"/>
+        <property key="firmware.download.all" value="false"/>
         <property key="hwtoolclock.frcindebug" value="false"/>
         <property key="memories.aux" value="false"/>
         <property key="memories.bootflash" value="true"/>

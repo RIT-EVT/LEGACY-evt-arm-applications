@@ -11,7 +11,7 @@ void MC_init()
 {
     //Initialize the MC layer
     mc_can_init();
-    
+    MC_I2C_Init();
 }
 
 void MC_1ms()
