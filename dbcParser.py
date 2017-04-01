@@ -106,6 +106,28 @@ class CANDatabase():
                         break
 
             # parse attributes
+            elif line.startswith("BA_DEF_ BO_"):
+                components = line.split(' ')
+                attr_name = components[2]
+                attr_type = components[3]
+                attr_min = components[4]
+                attr_max = components[5]
+
+                new_attr = (attr_name, attr_type, attr_max, attr_min)
+                self._attributes.append(new_attr)
+
+            elif line.startswith("BA_ "):
+                components = line.split(' ')
+                attr_name = components[1].strip('"')
+                attr_msgID = int(components[3], 16)
+                attr_val = components[4].rstrip(';')
+
+                new_attr = (attr_name, attr_msgID, attr_val)
+
+                for message in CANDatabase:
+                    if message.CANID() == attr_msgID:
+                        message.AddAttribute(new_attr)
+                        break
 
         return self
 
@@ -182,6 +204,7 @@ class CANMessage():
     _txNode = ""
     _comment = ""
     _signals = list()
+    _attributes = list()
 
     def __init__(self, msg_id, msg_name, msg_dlc, msg_tx):
         """
@@ -230,6 +253,10 @@ class CANMessage():
 
     def AddValue(self, value_tuple):
         print("You forgot to define AddValue dummy.")
+        return self
+
+    def AddAttribute(self, attr_tuple):
+        print("You forgot to define AddAttribute dummy.")
         return self
 
 
