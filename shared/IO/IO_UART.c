@@ -5,8 +5,6 @@
 
 #include "IO_UART.h"
 #include "MC_UART.h"
-#include <usart.h>
-#include <stdio.h>
 
 /* ========================================================================
  * Private Macro Definitions
@@ -156,6 +154,8 @@ void io_uart_reopen(io_uart_baud_E baud)
 
 void io_uart_close()
 {
+    mc_uart_close();
+    uartStatus = IO_UART_OFF;
 }
 
 /* Handles the UART operations */

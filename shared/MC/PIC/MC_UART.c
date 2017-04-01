@@ -40,28 +40,6 @@ mc_uart_channel_E uartRequestedChannel;
 /* Keep track of the active baud and channel being used */
 mc_uart_baud_E uartActiveBaud;
 mc_uart_channel_E uartActiveChannel;
-
-/* ========================================================================
- * Private Module Variables
- * ========================================================================
-*/
-/* Store the requested baud and channel to use for the init function */
-mc_uart_baud_E uartRequestedBaud;
-mc_uart_channel_E uartRequestedChannel;
-
-/* Keep track of the active baud and channel being used */
-mc_uart_baud_E uartActiveBaud;
-mc_uart_channel_E uartActiveChannel;
-
-/* ========================================================================
- * Private Module Variables
- * ========================================================================
-*/
-/* Tracks the assigned baud rate as it can be difficult to determine
- * the approximate baud rate when the microcontroller clock can vary. */
-mc_uart_baud_E uart_baud_channel1 = MC_UART_BAUD_9600;
-mc_uart_baud_E uart_baud_channel2 = MC_UART_BAUD_9600;
-
 /* ========================================================================
  * Module Function Definitions
  * ========================================================================
@@ -178,7 +156,6 @@ void mc_uart_close()
         }
     }
 }
-
 /* Sends a byte of data to the UART peripheral to be transmitted. If the
  * channel is set up for 9-bit mode, it will also set the additional bit.
 */
