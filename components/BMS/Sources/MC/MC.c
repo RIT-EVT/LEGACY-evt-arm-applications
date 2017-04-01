@@ -13,6 +13,7 @@ void MC_init()
 {
     //Initialize the HW layer
     mc_can_init();
+    mc_uart_init();
     mc_spi_open();
 }
 

@@ -47,16 +47,6 @@ typedef enum mc_uart_baud_E
     MC_UART_BAUD_115200    = 5
 } mc_uart_baud_E;
 
-/* These enums correspond with the io_uart_baud_E enums*/
-typedef enum mc_uart_baud_E
-{
-    MC_UART_BAUD_9600      = 1,
-    MC_UART_BAUD_19200     = 2,
-    MC_UART_BAUD_38400     = 3,
-    MC_UART_BAUD_57600     = 4,
-    MC_UART_BAUD_115200    = 5
-} mc_uart_baud_E;
-
 /* ========================================================================
  * Public Function Declarations
  * ========================================================================
