@@ -7,12 +7,14 @@
 
 #include "MC.h"
 #include "MC_CAN.h"
+#include "MC_UART.h"
 #include "MC_SPI.h"
 
 void MC_init()
 {
     //Initialize the HW layer
     mc_can_init();
+    mc_uart_init();
     mc_spi_open();
 }
 

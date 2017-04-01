@@ -18,6 +18,7 @@
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_SPI.h</itemPath>
           <itemPath>../../shared/IO/IO_I2C.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -108,6 +109,63 @@
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8write.c</itemPath>
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/tmrccpsrc.c</itemPath>
       </logicalFolder>
+      <logicalFolder name="USART" displayName="USART" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubaud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubusy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uclose.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udefs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udrdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ugets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uopen.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uread.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uwrite.c</itemPath>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
@@ -123,6 +181,7 @@
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_SPI.c</itemPath>
           <itemPath>../../shared/IO/IO_I2C.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -176,7 +235,7 @@
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
         <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>3</platform>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -271,47 +330,6 @@
         <property key="opt-xc8-linker-serial" value=""/>
         <property key="program-the-device-with-default-config-words" value="true"/>
       </HI-TECH-LINK>
-      <PICkit3PlatformTool>
-        <property key="AutoSelectMemRanges" value="auto"/>
-        <property key="Freeze Peripherals" value="true"/>
-        <property key="SecureSegment.SegmentProgramming" value="FullChipProgramming"/>
-        <property key="ToolFirmwareFilePath"
-                  value="Press to browse for a specific firmware version"/>
-        <property key="ToolFirmwareOption.UseLatestFirmware" value="true"/>
-        <property key="hwtoolclock.frcindebug" value="false"/>
-        <property key="memories.aux" value="false"/>
-        <property key="memories.bootflash" value="true"/>
-        <property key="memories.configurationmemory" value="true"/>
-        <property key="memories.configurationmemory2" value="true"/>
-        <property key="memories.dataflash" value="true"/>
-        <property key="memories.eeprom" value="true"/>
-        <property key="memories.flashdata" value="true"/>
-        <property key="memories.id" value="true"/>
-        <property key="memories.instruction.ram" value="true"/>
-        <property key="memories.instruction.ram.ranges"
-                  value="${memories.instruction.ram.ranges}"/>
-        <property key="memories.programmemory" value="true"/>
-        <property key="memories.programmemory.ranges" value="0-7fff"/>
-        <property key="poweroptions.powerenable" value="true"/>
-        <property key="programmertogo.imagename" value=""/>
-        <property key="programoptions.donoteraseauxmem" value="false"/>
-        <property key="programoptions.eraseb4program" value="true"/>
-        <property key="programoptions.pgmspeed" value="2"/>
-        <property key="programoptions.preservedataflash" value="false"/>
-        <property key="programoptions.preservedataflash.ranges"
-                  value="${programoptions.preservedataflash.ranges}"/>
-        <property key="programoptions.preserveeeprom" value="false"/>
-        <property key="programoptions.preserveeeprom.ranges" value=""/>
-        <property key="programoptions.preserveprogram.ranges" value=""/>
-        <property key="programoptions.preserveprogramrange" value="false"/>
-        <property key="programoptions.preserveuserid" value="false"/>
-        <property key="programoptions.programcalmem" value="false"/>
-        <property key="programoptions.programuserotp" value="false"/>
-        <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
-        <property key="programoptions.usehighvoltageonmclr" value="false"/>
-        <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="3.125"/>
-      </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
         <property key="codecoverage.enableoutputtofile" value="false"/>
@@ -323,7 +341,7 @@
         <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
-        <property key="periphADC1.minTacq" value="5"/>
+        <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
         <property key="periphADC2.altscl" value="false"/>
         <property key="periphADC2.minTacq" value=""/>
@@ -659,10 +677,10 @@
         <targetDevice>PIC18F25K80</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>PICkit3PlatformTool</platformTool>
+        <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -778,7 +796,7 @@
                   value="${memories.instruction.ram.ranges}"/>
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-7fff"/>
-        <property key="poweroptions.powerenable" value="false"/>
+        <property key="poweroptions.powerenable" value="true"/>
         <property key="programmertogo.imagename" value=""/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>
@@ -796,7 +814,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="3.25"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
@@ -809,7 +827,7 @@
         <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
-        <property key="periphADC1.minTacq" value="5"/>
+        <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
         <property key="periphADC2.altscl" value="false"/>
         <property key="periphADC2.minTacq" value=""/>
@@ -937,6 +955,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W0109_SIM_PERIPHERAL_IN_DEVELOPMENT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0110_SIM_UNEXPECTED_EVENT"
+                  value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0202_ADC_GO_DONE_BIT" value="report"/>
@@ -1016,6 +1038,9 @@
         <property key="warningmessagebreakoptions.W0241_ADC_FRACTIONAL_NOT_ALLOWED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0242_ADC_BG_INT_BEFORE_PWR"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0243_ADC_INVALID_TAD" value="report"/>
+        <property key="warningmessagebreakoptions.W0244_ADC_CONVERSION_ABORTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0400_PWM_PWM_FASTER_THAN_FOSC"
                   value="report"/>
@@ -1115,6 +1140,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
+                  value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
@@ -1136,8 +1165,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -1272,7 +1301,7 @@
         <property key="programoptions.testmodeentrymethod" value="VDDFirst"/>
         <property key="programoptions.usehighvoltageonmclr" value="false"/>
         <property key="programoptions.uselvpprogramming" value="false"/>
-        <property key="voltagevalue" value="5.0"/>
+        <property key="voltagevalue" value="3.375"/>
       </PICkit3PlatformTool>
       <Simulator>
         <property key="codecoverage.enabled" value="Disable"/>
@@ -1285,7 +1314,7 @@
         <property key="oscillator.rcfrequency" value="250"/>
         <property key="oscillator.rcfrequencyunit" value="Kilo"/>
         <property key="periphADC1.altscl" value="false"/>
-        <property key="periphADC1.minTacq" value="5"/>
+        <property key="periphADC1.minTacq" value=""/>
         <property key="periphADC1.tacqunits" value="microseconds"/>
         <property key="periphADC2.altscl" value="false"/>
         <property key="periphADC2.minTacq" value=""/>
@@ -1413,6 +1442,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W0108_SIM_RESERVED_SETTING"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W0109_SIM_PERIPHERAL_IN_DEVELOPMENT"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0110_SIM_UNEXPECTED_EVENT"
+                  value="report"/>
         <property key="warningmessagebreakoptions.W0201_ADC_NO_STIMULUS_FILE"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0202_ADC_GO_DONE_BIT" value="report"/>
@@ -1492,6 +1525,9 @@
         <property key="warningmessagebreakoptions.W0241_ADC_FRACTIONAL_NOT_ALLOWED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0242_ADC_BG_INT_BEFORE_PWR"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W0243_ADC_INVALID_TAD" value="report"/>
+        <property key="warningmessagebreakoptions.W0244_ADC_CONVERSION_ABORTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.W0400_PWM_PWM_FASTER_THAN_FOSC"
                   value="report"/>
@@ -1590,6 +1626,10 @@
         <property key="warningmessagebreakoptions.W9804_SCL_UNRECOGNIZED_LABEL"
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
                   value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
