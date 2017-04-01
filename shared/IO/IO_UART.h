@@ -66,7 +66,7 @@ void io_uart_init();
  *
  * Notes:
  */
-void io_uart_reopen(io_uart_channel_E channel, io_uart_baud_E baud);
+void io_uart_reopen(io_uart_baud_E baud);
 
 /* Closes the current UART port.
  *
