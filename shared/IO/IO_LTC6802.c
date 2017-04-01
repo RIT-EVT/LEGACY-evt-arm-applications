@@ -47,9 +47,8 @@
 #define VOLTAGE_ARR_SIZE  (12)
 #define VOLTAGE_REG_SIZE  (18)
 #define PEC_REG_SIZE      (1)
-#define TEMP_ARR_SIZE     (3)
-#define TEMP_REG_SIZE     (5)
 
+/* Constants to interpret raw cell data */
 #define LTC6802_VOLTAGE_BIT_MASK  (0x0FFF)
 #define LTC6802_VOLTAGE_BIT_SHIFT (4)
 #define LTC6802_VOLTS_PER_BIT     (1.5)
@@ -284,7 +283,7 @@ typedef struct ltc6802_config_reg_group_S
     {
         struct
         {
-            uint8_t CFGR4;
+            uint8_t CFGR5;
         };
         struct
         {
@@ -324,17 +323,57 @@ void ltc6802_startVoltageADConvert();
  *  Module function definitions
  * ===========================================================================================================================
 */
-void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
+
+/* Writes a new configuration for the LTCs on each board.
+ * ASSUMES INDEX 0 IS THE TOP BOARD, AS IT IS REQUIRED TO WRITE CONFIGS IN ORDER FROM TOP TO BOTTOM */
+void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg, uint8_t totalBoards)
 {
+    uint8_t boardNum;
+    uint8_t configArray[CONFIG_ARR_SIZE * totalBoards];
     
+    /* Populate configuration array with new desired config for each board */
+    for(boardNum = 0; boardNum < totalBoards; boardNum++)
+    {
+        configArray[0*boardNum] = configReg[boardNum].CFGR0;
+        configArray[1*boardNum] = configReg[boardNum].CFGR1;
+        configArray[2*boardNum] = configReg[boardNum].CFGR2;
+        configArray[3*boardNum] = configReg[boardNum].CFGR3;
+        configArray[4*boardNum] = configReg[boardNum].CFGR4;
+        configArray[5*boardNum] = configReg[boardNum].CFGR5;
+    }
+    
+    /* Send the data to the config registers (TOP -> MID -> BOTTOM) */
+    io_spi_toggleCSLow(MC_BOARD_CS_P);
+    io_spi_write(LTC6802_CMD_WRITE_CONFIG, 1);
+    io_spi_write(configArray, (CONFIG_ARR_SIZE * totalBoards))
+    io_spi_toggleCSHigh(MC_BOARD_CS_P);
     
 }
 
 /* Reads the configuration register from the LTC */
-void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
+/* ASSUMES INDEX 0 IS THE TOP, SAME AS ABOVE */
+void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead, uint8_t totalBoards)
 {
+    uint8_t boardNum;
+    uint8_t configArray[CONFIG_ARR_SIZE * totalBoards];
     
+    /* Read the data from the config registers (BOTTOM -> MID -> TOP) */
+    io_spi_toggleCSLow(MC_BOARD_CS_P);
+    io_spi_write(LTC6802_CMD_READ_CONFIG, 1);
+    io_spi_read(configArray, (CONFIG_ARR_SIZE * totalBoards));
+    io_spi_toggleCSHigh(MC_BOARD_CS_P);
     
+    /* Populate configuration with newly-aquired config data */
+    for(boardNum = 0; boardNum < totalBoards; boardNum++)
+    {
+        /* Boards are being read from bottom to top, start at top index */
+        configRead[totalBoards - boardNum].CFGR0 = configArray[0*boardNum];
+        configRead[totalBoards - boardNum].CFGR1 = configArray[1*boardNum];
+        configRead[totalBoards - boardNum].CFGR2 = configArray[2*boardNum];
+        configRead[totalBoards - boardNum].CFGR3 = configArray[3*boardNum];
+        configRead[totalBoards - boardNum].CFGR4 = configArray[4*boardNum];
+        configRead[totalBoards - boardNum].CFGR5 = configArray[5*boardNum];
+    }
 }
 
 
