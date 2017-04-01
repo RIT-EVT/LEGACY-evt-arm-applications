@@ -6,22 +6,42 @@
  */
 
 #ifndef IO_TIMER_H
-#define    IO_TIMER_H
+#define IO_TIMER_H
 
-typedef enum {
-  IO_TIMER_1 = 0,
-  IO_TIMER_2 = 1,
-  IO_TIMER_3 = 2,
-  IO_TIMER_4 = 3,
+typedef enum io_timer_E
+{
+/* This matches an MC layer ENUM.
+ * Do NOT change this without changing both
+ */
+  IO_TIMER_1,
+  IO_TIMER_2,
+  IO_TIMER_3,
+  IO_TIMER_4,
   NUM_IO_TIMERS
-} IO_timers;
+} io_timer_E;
 
-typedef enum {
-  IO_TIMER_100US = (unsigned int) 25,
-  IO_TIMER_200US = (unsigned int) 50,
-  IO_TIMER_500US = (unsigned int) 125,
-  IO_TIMER_1MS   = (unsigned int) 250
-} IO_timer_interrupt_periods;
+typedef enum io_timer_interrupt_periods_E
+{
+/* This matches an MC layer ENUM.
+ * Do NOT change this without changing both
+ */
+  IO_TIMER_100US,
+  IO_TIMER_200US,
+  IO_TIMER_300US,
+  IO_TIMER_400US,
+  IO_TIMER_500US,
+  IO_TIMER_600US,
+  IO_TIMER_700US,
+  IO_TIMER_800US,
+  IO_TIMER_900US,
+  IO_TIMER_1MS,
+  IO_TIMER_2MS,
+  IO_TIMER_4MS,
+  IO_TIMER_8MS,
+  IO_TIMER_16MS,
+} io_timer_interrupt_periods_E;
+
+
 
 /* Name: 
  *      IO_timer_init
@@ -34,6 +54,6 @@ typedef enum {
  * Description:
  *      Set up a timer. This sets up and turns on a timer.
  * */
-void IO_timer_init(IO_timers timer, IO_timer_interrupt_periods interrupt_value);
+void io_timer_init(io_timer_E timer, io_timer_interrupt_periods_E interrupt_value);
 
 #endif    /* IO_TIMER_H */

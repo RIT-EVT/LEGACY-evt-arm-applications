@@ -1,56 +1,122 @@
-/* 
+/*
  * File:   MC_timer.c
- * Author: Derek Gutheil <dkg8689@rit.edu>
  *
  * Created on September 9, 2016, 8:07 PM
+ * Edited on March 19, 2017 by Jacob Martinez & Joseph Rondinelli
  */
 #include "MC_timer.h"
-#include "plib/timers.h" //included for the OpenTimer4 function. Function in implemented in t4open.c though
-#include "xc.h"
+#include "timers.h" //included for the OpenTimer4 function. Function in implemented in t4open.c though
 
-void MC_timer_init(MC_timers timer){    
-    switch (timer)
+/* ========================================================================
+ * Module Function Declarations
+ * ========================================================================
+*/
+void timer_initSubFun(mc_timer_interrupt_periods_E interrupt_value, uint8_t* scalerValues, uint8_t* periodRegister);
+
+/* ========================================================================
+ * Module Function Definitions
+ * ========================================================================
+*/
+void timer_initSubFun(mc_timer_interrupt_periods_E interrupt_value, uint8_t* scalerValues, uint8_t* periodRegister)
+{
+    /* Timer frequency is defined as follows:
+    * 
+    * FreqOSC is at 8 MHZ
+    * FreqT = (1/PreScaler) * (FreqOSC/4) * (1/PostScaler)
+    *
+    * With FreqOSC being the frequency of the internal or external oscillator,
+    * PreScaler is the first argument, and Post is the second*/
+    switch(interrupt_value)
     {
-        case MC_TIMER_1:
-            //TODO: Derek Gutheil
-            break;
-        case MC_TIMER_2:
-            //TODO: Derek Gutheil
-            break;
-        case MC_TIMER_3:
-            //TODO: Derek Gutheil
-            break;
-        case MC_TIMER_4:
-            /* Timer frequency is defined as follows:
-             * 
-             * FreqT = (1/PreScaler) * (FreqOSC/4) * (1/PostScaler)
-             * 
-             * With FreqOSC being the frequency of the internal or external oscillator,
-             * PreScaler is the first argument, and Post is the second
-             */
-            OpenTimer4( T4_PS_1_4 & T4_POST_1_2 );
-            break;    
-    }
+    	case MC_TIMER_100US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 25;
+        	break;
+    	case MC_TIMER_200US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 50;
+        	break;
+    	case MC_TIMER_300US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 75;
+        	break;
+    	case MC_TIMER_400US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 100;
+        	break;
+    	case MC_TIMER_500US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 125;
+        	break;
+    	case MC_TIMER_600US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 150;
+        	break;
+    	case MC_TIMER_700US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 175;
+        	break;
+    	case MC_TIMER_800US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 200;
+        	break;
+    	case MC_TIMER_900US:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 225;
+        	break;
+    	case MC_TIMER_1MS:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_8;
+            *periodRegister = 250;
+        	break;
+    	case MC_TIMER_2MS:
+        	*scalerValues = T2_PS_1_1 & T2_POST_1_16;
+            *periodRegister = 250;
+        	break;
+    	case MC_TIMER_4MS:
+        	*scalerValues = T2_PS_1_4 & T2_POST_1_8;
+            *periodRegister = 250;
+        	break;
+    	case MC_TIMER_8MS:
+        	*scalerValues = T2_PS_1_4 & T2_POST_1_16;
+            *periodRegister = 250;
+        	break;
+    	case MC_TIMER_16MS:
+        	*scalerValues = T2_PS_1_16 & T2_POST_1_8;
+            *periodRegister = 250;
+        	break;
+	}
 }
 
-void MC_timer_set_interrupt_value(MC_timers timer, unsigned int interrupt_value)
+void mc_timer_init(mc_timer_E timer, mc_timer_interrupt_periods_E interrupt_value)
 {
+    uint8_t scalerValues;
+    uint8_t periodRegister;
     switch (timer)
-    {
-        case MC_TIMER_1:
-            //TODO: Derek Gutheil. Have to figure out how to set it to 8/16 bit mode. Then convert the int to 2 bytes, and put it in the right registers?
-            TMR1 = interrupt_value;
-            break;
+	{	 
         case MC_TIMER_2:
-            //TODO: Derek Gutheil. Have to figure out how to set it to 8/16 bit mode. Then convert the int to 2 bytes, and put it in the right registers?
-            TMR2 = interrupt_value;
-            break;
-        case MC_TIMER_3:
-            //TODO: Derek Gutheil. Have to figure out how to set it to 8/16 bit mode. Then convert the int to 2 bytes, and put it in the right registers?
-            TMR3 = interrupt_value;
-            break;
-        case MC_TIMER_4:
-            PR4bits.PR4 = interrupt_value;
-            break;    
-    }
+            timer_initSubFun(interrupt_value, &scalerValues, &periodRegister);
+        	OpenTimer2(scalerValues);
+        	PR2bits.PR2 = periodRegister;
+        	break;
+
+    	case MC_TIMER_4:
+        	timer_initSubFun(interrupt_value, &scalerValues, &periodRegister);
+        	OpenTimer4(scalerValues);
+        	PR4bits.PR4 = periodRegister;
+        	break;    
+	}
+}
+uint8_t mc_timer_getStatus(mc_timer_E timer)
+{
+    uint8_t returnVal = 0;
+    switch(timer)
+    {
+      	case MC_TIMER_2:
+          	returnVal = TMR2;
+      	    break;
+      	case MC_TIMER_4:
+          	returnVal = TMR4;
+      	    break;
+  	}
+    return returnVal;
 }

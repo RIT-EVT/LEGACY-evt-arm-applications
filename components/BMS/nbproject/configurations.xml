@@ -265,8 +265,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>2</platform>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
+        <platform>3</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -747,10 +747,6 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
                   value="report"/>
-        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
-                  value="report"/>
-        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
-                  value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
@@ -772,8 +768,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>2</platform>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
+        <platform>3</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -1214,8 +1210,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.33</languageToolchainVersion>
-        <platform>2</platform>
+        <languageToolchainVersion>1.38</languageToolchainVersion>
+        <platform>3</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -1261,7 +1257,7 @@
         <property key="define-macros" value="REV3_2"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="local-generation" value="false"/>
