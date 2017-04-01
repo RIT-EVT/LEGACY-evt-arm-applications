@@ -17,7 +17,7 @@
 import re
 from enum import Enum
 
-__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
+__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)" Vector__XXX""")
 
 
 class CANDatabase:
@@ -58,7 +58,7 @@ class CANDatabase:
             self._iter_index = 0
             raise StopIteration
         self._iter_index += 1
-        return self._messages[self._iter_index]
+        return self._messages[self._iter_index-1]
 
     def Load(self):
         """
@@ -75,16 +75,17 @@ class CANDatabase:
 
         line_number = 0
         for line in file:
+            line = line.rstrip('\n')
             line_number += 1  # keep track of the line number for error reporting
 
-            if line[0:4] == "BU_:":
+            if line.startswith("BU_:"):
                 self._parseTransmittingNodes(line)
 
-            elif line[0:3] == "BO_":
-                can_msg = self._parseMessageHeader(line)
+            elif line.startswith("BO_"):
+                can_msg = self._parseMessageHeader(line).ResetSignals().ResetAttributes()
                 building_message = True
 
-            elif line[0:4] == " SG_" and building_message:
+            elif line.startswith(" SG_") and building_message:
                 can_msg.AddSignal(self._parseSignalEntry(line))
 
             elif line == "":
@@ -96,22 +97,20 @@ class CANDatabase:
             # elif line[0:3] == "CM_":
                 #  self._parseComment(line)
 
-            elif line[0:4] == "VAL_":
-                val_components = line.split(' ')
+            elif line.startswith("VAL_"):
+                val_components = valueLineSplit(line)
                 new_value_name = val_components[2]
                 new_value_canID = int(val_components[1], 16)
                 # Tuple: (Name, CAN ID, Item Pairs)
                 new_value = (new_value_name, new_value_canID, list())
 
-                # take all the pairs and leaves the trailing semicolon
-                pairs = val_components[3:-1]
-                for i in range(0, len(pairs)):
+                pairs = val_components[3:]
+                for i in range(0, len(pairs), 2):
                     try:
                         # add item value/name pairs to list in new_value tuple
                         item_value = int(pairs[i])
                         item_name = pairs[i+1]
                         new_value[2].append((item_value, item_name))
-                        i += 1  # need to iterate the index by two since information is in pairs
                     except IndexError:
                         print("Invalid value: " + new_value_name + 
                               ". Found on line " + str(line_number) + '.')
@@ -125,12 +124,13 @@ class CANDatabase:
             # parse attributes
             elif line.startswith("BA_DEF_ BO_"):
                 components = line.split(' ')
-                attr_name = components[2]
-                attr_type = components[3]
-                attr_min = components[4]
-                attr_max = components[5]
+                # warning: indices are one higher than they appear to be because of double space in line
+                attr_name = components[3].strip('"')
+                attr_type = components[4]
+                attr_min = components[5]
+                attr_max = components[6].rstrip(';')
 
-                new_attr = (attr_name, attr_type, attr_max, attr_min)
+                new_attr = (attr_name, attr_type, attr_min, attr_max)
                 self._attributes.append(new_attr)
 
             elif line.startswith("BA_ "):
@@ -181,9 +181,9 @@ class CANDatabase:
         items = line.split(' ')
         # converts to an integer from the hexadecimal number
         msg_id = int(items[1], 16)
-        msg_name = items[2][:-1]  # splices off the last character which is a ':'
+        msg_name = items[2].rstrip(':')
         msg_dlc = int(items[3])
-        msg_tx = items[4]
+        msg_tx = items[4].rstrip('\n')
 
         return CANMessage(msg_id, msg_name, msg_dlc, msg_tx)
 
@@ -207,8 +207,8 @@ class CANDatabase:
         maximum = int(result.group('max'))
         unit = result.group('unit')
 
-        return CANSignal(name, start_bit, length, sig_format, sig_type, factor,
-                         offset, minimum, maximum, unit)
+        return CANSignal(name, sig_type, sig_format, start_bit, length, offset,
+                         factor, minimum, maximum, unit)
 
 
 class CANMessage:
@@ -292,7 +292,21 @@ class CANMessage:
         """
         Adds an attribute to the message.
         """
-        print("You forgot to define AddAttribute dummy.")
+        self._attributes.append(attr_tuple)
+        return self
+
+    def ResetSignals(self):
+        """
+        Flushes all the signals from the CANMessage object.
+        """
+        self._signals = []
+        return self
+
+    def ResetAttributes(self):
+        """
+        Flushes all the attributes from the CANMessage object.
+        """
+        self._attributes = []
         return self
 
 
@@ -329,6 +343,12 @@ class CANSignal:
         self._maxVal = maxVal
         self._units = unit
 
+    def Name(self):
+        """
+        Gets the name of the CANSignal.
+        """
+        return self._name
+
     def SetValues(self, values_lst):
         """
         Sets the enumerated value map for the signal's data.
@@ -364,6 +384,29 @@ class IDType(Enum):
     Extended = 1
 
 
+def valueLineSplit(line):
+    """
+    Custom split function for splitting up the components of a value line.
+
+    Could not use normal String.split(' ') due to spaces in some of the value
+    name strings.
+    """
+    components = list()
+    part = ""
+    in_quotes = False
+    for ch in line:
+        if ch == ' ' and not in_quotes:
+            components.append(part)
+            part = ""
+        elif ch == '"' and not in_quotes:
+            in_quotes = True
+        elif ch == '"' and in_quotes:
+            in_quotes = False
+        else:
+            part += ch
+    return components
+
+
 def checkMessageMemoryAlignment(message):
     """
     Examines a CANMessage object and checks that signals in the message are
@@ -382,6 +425,7 @@ def main():
     """
     file = "test_EVT_CAN.dbc"
     candb = CANDatabase(file)
+    candb.Load()
     input()
 
 if __name__ == "__main__":
