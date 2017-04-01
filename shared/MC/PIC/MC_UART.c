@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include "MC_UART.h"
+#include "MC_board.h"
 #include "MC_processor.h"
 #include "MC_register_defaults.h"
 #include "plib/usart.h"
@@ -13,6 +14,14 @@
  * Private Macro Definitions
  * ========================================================================
 */
+
+/* Define the Pins for the UART channels in order to determine
+ * which channel to use. These pins are for the PIC18F25K80 */
+#define UART_CHANNEL1_TX_PIN (17)
+#define UART_CHANNEL1_RX_PIN (18)
+
+#define UART_CHANNEL2_TX_PIN (27)
+#define UART_CHANNEL2_RX_PIN (28)
 
 /* Calculation of Byte in SPBRG Register. 
  * See Section 22.2 of PIC18F datasheet.
@@ -90,6 +99,16 @@ void mc_uart_init()
 {
     uint8_t spbrg, config;
     
+    /* Determine which UART channel to use */
+    if ((MC_BOARD_UART_TX == UART_CHANNEL1_TX_PIN) && (MC_BOARD_UART_RX == UART_CHANNEL1_RX_PIN))
+    {
+        uartRequestedChannel = MC_UART_CHANNEL1;
+    }
+    else if ((MC_BOARD_UART_TX == UART_CHANNEL2_TX_PIN) && (MC_BOARD_UART_RX == UART_CHANNEL2_RX_PIN))
+    {
+        uartRequestedChannel = MC_UART_CHANNEL2;
+    }
+
     /* Determine the configuration for the UART channel */
     config = USART_TX_INT_OFF & USART_RX_INT_OFF & USART_ASYNCH_MODE & USART_EIGHT_BIT & USART_CONT_RX & USART_BRGH_HIGH;
     /* Calculate the value to store in the baud register */    
@@ -119,11 +138,6 @@ void mc_uart_init()
 void mc_uart_setBaud(mc_uart_baud_E baud)
 {
     uartRequestedBaud = baud;
-}
-
-void mc_uart_setChannel(mc_uart_channel_E channel)
-{
-    uartRequestedChannel = channel;
 }
 
 void mc_uart_close()

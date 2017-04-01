@@ -81,16 +81,6 @@ void mc_uart_init();
  */
 void mc_uart_setBaud(mc_uart_baud_E baud);
 
-/* Sets the channel to use when the uart module is next initialized
- *
- * Arguments:
- *  channel - the enum representing the desired channel for the UART module.
- *
- * Notes:
- *  - This function should be called before every call to init().
- */
-void mc_uart_setChannel(mc_uart_channel_E channel);
-
 /*
  * Closes the active UART channel
  */
