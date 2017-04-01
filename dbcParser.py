@@ -280,7 +280,13 @@ class CANMessage:
         return self._canID
 
     def AddValue(self, value_tuple):
-        print("You forgot to define AddValue dummy.")
+        """
+        Adds a enumerated value mapping to the appropriate signal.
+        """
+        for signal in CANMessage:
+            if signal.Name() == value_tuple[0]:
+                signal.SetValues(value_tuple[2])
+                break
         return self
 
     def AddAttribute(self, attr_tuple):
@@ -324,6 +330,13 @@ class CANSignal:
         self._maxVal = max
         self._units = unit
 
+        return self
+
+    def SetValues(values_lst):
+        """
+        Sets the enumerated value map for the signal's data.
+        """
+        self._values = values_lst
         return self
 
 
