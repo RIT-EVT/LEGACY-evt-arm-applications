@@ -320,7 +320,6 @@ typedef struct ltc6802_config_reg_group_S
 void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
 void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
 void ltc6802_startVoltageADConvert();
-void ltc6802_startTempADConvert();
 /* ===========================================================================================================================
  *  Module function definitions
  * ===========================================================================================================================
@@ -342,7 +341,6 @@ void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards)
 {
     uint8_t readSize = ((VOLTAGE_REG_SIZE + PEC_REG_SIZE) * totalBoards);
-    
     uint8_t cellVoltageRegs[readSize];
     
     /* START AD CONVERSION */
@@ -413,12 +411,5 @@ void ltc6802_startVoltageADConvert()
 {
     io_spi_toggleCSLow(MC_BOARD_CS_P);
     io_spi_write(LTC6802_CMD_START_CELL_VOLTAGE_AD, 1);
-    io_spi_toggleCSHigh(MC_BOARD_CS_P);
-}
-
-void ltc6802_startTempADConvert()
-{
-    io_spi_toggleCSLow(MC_BOARD_CS_P);
-    io_spi_write(LTC6802_CMD_START_TEMP_AD, 1);
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
 }
