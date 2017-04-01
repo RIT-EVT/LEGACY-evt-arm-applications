@@ -40,6 +40,7 @@ void IO_init()
 void IO_1ms()
 {
     //Run any IO specific 1ms cyclic tasks
+    io_uart_process();
 }
 
 void IO_10ms()

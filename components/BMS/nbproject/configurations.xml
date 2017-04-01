@@ -20,6 +20,7 @@
           <itemPath>../../shared/IO/IO_CAN.h</itemPath>
           <itemPath>../../shared/IO/IO_timer.h</itemPath>
           <itemPath>../../shared/IO/IO_SPI.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -133,6 +134,63 @@
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/t8write.c</itemPath>
         <itemPath>../../shared/Microchip/sources/pic18/plib/Timers/tmrccpsrc.c</itemPath>
       </logicalFolder>
+      <logicalFolder name="USART" displayName="USART" projectFiles="true">
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u1write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u2write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u3write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4baud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4busy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4close.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4defs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4drdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4gets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4open.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4putrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4puts.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4read.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/u4write.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubaud.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ubusy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uclose.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udefs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/udrdy.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/ugets.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uopen.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputrs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uputs.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uread.c</itemPath>
+        <itemPath>../../shared/Microchip/sources/pic18/plib/USART/uwrite.c</itemPath>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
@@ -153,6 +211,7 @@
           <itemPath>../../shared/IO/IO_CAN.c</itemPath>
           <itemPath>../../shared/IO/IO_timer.c</itemPath>
           <itemPath>../../shared/IO/IO_SPI.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
