@@ -8,15 +8,19 @@
 #ifndef MC_TIMER_H
 #define MC_TIMER_H
 
-typedef enum MC_timer_E {
+/* ========================================================================
+ * Public Enumerated Types Definitions
+ * ========================================================================
+ */
+typedef enum mc_timer_E {
   MC_TIMER_1 = 0,
   MC_TIMER_2 = 1,
   MC_TIMER_3 = 2,
   MC_TIMER_4 = 3,
   NUM_MC_TIMERS
-} MC_timer_E;
+} mc_timer_E;
 
-typedef enum MC_timer_interrupt_periods_E {
+typedef enum mc_timer_interrupt_periods_E {
   MC_TIMER_100US,
   MC_TIMER_200US,
   MC_TIMER_300US,
@@ -26,9 +30,17 @@ typedef enum MC_timer_interrupt_periods_E {
   MC_TIMER_700US,
   MC_TIMER_800US,
   MC_TIMER_900US,
-  MC_TIMER_1MS      
-} MC_timer_interrupt_periods_E;
+  MC_TIMER_1MS,
+  MC_TIMER_2MS,
+  MC_TIMER_4MS,
+  MC_TIMER_8MS,
+  MC_TIMER_16MS,   
+} mc_timer_interrupt_periods_E;
 
+/* ========================================================================
+ * Public Function Declarations
+ * ========================================================================
+*/
 /* Name: 
  *      MC_timer_init
  * Parameters: 
@@ -38,7 +50,7 @@ typedef enum MC_timer_interrupt_periods_E {
  *      Default Timer frequencies are 4 micro seconds. 
  *      Modify interrupt frequency via MC_timer_set_interrupt_value
  */
-void MC_timer_init(MC_timer_E timer, MC_timer_interrupt_periods_E interrupt_value);
+void mc_timer_init(mc_timer_E timer, mc_timer_interrupt_periods_E interrupt_value);
 
 /* Name: 
  *      MC_timer_set_interrupt_value

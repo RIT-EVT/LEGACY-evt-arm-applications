@@ -8,7 +8,7 @@
 #include "MC_timer.h"
 
 void IO_timer_init(IO_timer_E timer, IO_timer_interrupt_periods_E interrupt_value){
-    MC_timer_init ((MC_timer_E)timer, (MC_timer_interrupt_periods_E)interrupt_value);
+    mc_timer_init ((mc_timer_E)timer, (mc_timer_interrupt_periods_E)interrupt_value);
    // MC_timer_set_interrupt_value( (MC_timers)timer, (unsigned int)interrupt_value );
 }
 
