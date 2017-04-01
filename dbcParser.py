@@ -1,6 +1,17 @@
-#!python3
+#! python3
 
 """
+    File:       dbcParser.py
+    Created:    03/29/2017
+
+    This Python script contains classes for describing the contents of a CAN
+    database file. Given a .dbc file, it will parse it into objects in memory
+    and generate a C header file for use by the Network Manager embedded
+    firmware application for packaging and unpackaging data in CAN data frames.
+
+    Before editing, please read the EVT Wiki page describing the objects in a
+    CAN Database, located here:
+        https://wiki.rit.edu/display/EVT/CAN+Database
 """
 
 import re
@@ -8,7 +19,7 @@ from enum import Enum
 
 __regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>.*)\|(?P<length>.*)@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
 
-class CANDatabase():
+class CANDatabase:
     """
     Object to hold all CAN messages in a network as defined by the DBC file.
     """
@@ -35,10 +46,16 @@ class CANDatabase():
         return self
 
     def __iter__(self):
+        """
+        Defined to make the object iterable.
+        """
         self._iter_index = 0
         return self
 
     def __next__(self):
+        """
+        Get the next iterable in the CANMessage list.
+        """
         if self._iter_index == len(self._messages):
             raise StopIteration
         self._iter_index += 1
@@ -194,8 +211,10 @@ class CANDatabase():
             offset, minimum, maximum, unit)
 
 
-class CANMessage():
+class CANMessage:
     """
+    Contains information on a message's ID, length in bytes, transmitting node,
+    and the signals it contains.
     """
     _name = ""
     _canID = None
@@ -218,10 +237,16 @@ class CANMessage():
         return self
 
     def __iter__():
+        """
+        Defined to make the object iterable.
+        """
         _iter_index = 0
         return self
 
     def __next__():
+        """
+        Defines the next CANSignal object to be returned in an iteration.
+        """
         if self._iter_index == len(self._signals):
             raise StopIteration
         self._iter_index += 1
@@ -249,6 +274,9 @@ class CANMessage():
         return self
 
     def CANID(self):
+        """
+        Gets the message's CAN ID.
+        """
         return self._canID
 
     def AddValue(self, value_tuple):
@@ -256,12 +284,16 @@ class CANMessage():
         return self
 
     def AddAttribute(self, attr_tuple):
+        """
+        Adds an attribute to the message.
+        """
         print("You forgot to define AddAttribute dummy.")
         return self
 
 
-class CANSignal():
+class CANSignal:
     """
+    Contains information describing a signal in a CAN message.
     """
     _name = ""
     _type = None
