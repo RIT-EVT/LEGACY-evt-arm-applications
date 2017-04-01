@@ -17,7 +17,8 @@
 import re
 from enum import Enum
 
-__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>.*)\|(?P<length>.*)@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
+__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*) Vector_XXX""")
+
 
 class CANDatabase:
     """
@@ -34,22 +35,19 @@ class CANDatabase:
     _attributes = list()
     _iter_index = 0
 
-    def __init__(self, dbcPath):
+    def __init__(self, dbc_path):
         """
         Constructor for the CAN Database.
 
         Arguments:
-         - dbcPath: The filepath to .dbc file.
+         - dbcPath: The file path to .dbc file.
         """
-        self._dbcPath = dbcPath
-
-        return self
+        self._dbcPath = dbc_path
 
     def __iter__(self):
         """
         Defined to make the object iterable.
         """
-        self._iter_index = 0
         return self
 
     def __next__(self):
@@ -57,6 +55,7 @@ class CANDatabase:
         Get the next iterable in the CANMessage list.
         """
         if self._iter_index == len(self._messages):
+            self._iter_index = 0
             raise StopIteration
         self._iter_index += 1
         return self._messages[self._iter_index]
@@ -66,26 +65,27 @@ class CANDatabase:
         Opens the DBC file and parses its contents.
         """
         try:
-            file = open(_dbcPath)
+            file = open(self._dbcPath)
         except OSError:
-            print("Invalid filepath specified.")
+            print("Invalid file path specified.")
             return
 
         building_message = False
+        can_msg = None
 
         line_number = 0
         for line in file:
-            line_number += 1 # keep track of the line number for error reporting
+            line_number += 1  # keep track of the line number for error reporting
 
             if line[0:4] == "BU_:":
-                _parseTransmittingNodes(line)
+                self._parseTransmittingNodes(line)
 
             elif line[0:3] == "BO_":
-                can_msg = _parseMessageHeader(line)
+                can_msg = self._parseMessageHeader(line)
                 building_message = True
 
             elif line[0:4] == " SG_" and building_message:
-                can_msg.AddSignal(_parseSignalEntry(line))
+                can_msg.AddSignal(self._parseSignalEntry(line))
 
             elif line == "":
                 if building_message:
@@ -93,8 +93,8 @@ class CANDatabase:
                     self._messages += [can_msg]
                     can_msg = None
 
-            elif line[0:3] == "CM_":
-                _parseComment(line)
+            # elif line[0:3] == "CM_":
+                #  self._parseComment(line)
 
             elif line[0:4] == "VAL_":
                 val_components = line.split(' ')
@@ -111,13 +111,13 @@ class CANDatabase:
                         item_value = int(pairs[i])
                         item_name = pairs[i+1]
                         new_value[2].append((item_value, item_name))
-                        i += 1 # need to iterate the index by two since information is in pairs
+                        i += 1  # need to iterate the index by two since information is in pairs
                     except IndexError:
                         print("Invalid value: " + new_value_name + 
-                            ". Found on line " + str(line_number) + '.')
+                              ". Found on line " + str(line_number) + '.')
                         return None
 
-                for message in CANDatabase:
+                for message in self:
                     if message.CANID() == new_value[1]:
                         message.AddValue(new_value)
                         break
@@ -141,7 +141,7 @@ class CANDatabase:
 
                 new_attr = (attr_name, attr_msgID, attr_val)
 
-                for message in CANDatabase:
+                for message in self:
                     if message.CANID() == attr_msgID:
                         message.AddAttribute(new_attr)
                         break
@@ -152,13 +152,13 @@ class CANDatabase:
         """
         Gets the CAN Database's name.
         """
-        return _name
+        return self._name
 
     def Messages(self):
         """
         Gets the list of CANMessage objects.
         """
-        return _messages
+        return self._messages
 
     def _parseTransmittingNodes(self, line):
         """
@@ -181,7 +181,7 @@ class CANDatabase:
         items = line.split(' ')
         # converts to an integer from the hexadecimal number
         msg_id = int(items[1], 16)
-        msg_name = items[2][:-1] # splices off the last character which is a ':'
+        msg_name = items[2][:-1]  # splices off the last character which is a ':'
         msg_dlc = int(items[3])
         msg_tx = items[4]
 
@@ -207,8 +207,8 @@ class CANDatabase:
         maximum = int(result.group('max'))
         unit = result.group('unit')
 
-        return Signal(name, start_bit, length, sig_format, sig_type, factor, 
-            offset, minimum, maximum, unit)
+        return CANSignal(name, start_bit, length, sig_format, sig_type, factor,
+                         offset, minimum, maximum, unit)
 
 
 class CANMessage:
@@ -224,6 +224,7 @@ class CANMessage:
     _comment = ""
     _signals = list()
     _attributes = list()
+    _iter_index = 0
 
     def __init__(self, msg_id, msg_name, msg_dlc, msg_tx):
         """
@@ -234,23 +235,21 @@ class CANMessage:
         self._dlc = msg_dlc
         self._txNode = msg_tx
 
-        return self
-
-    def __iter__():
+    def __iter__(self):
         """
         Defined to make the object iterable.
         """
-        _iter_index = 0
+        self._iter_index = 0
         return self
 
-    def __next__():
+    def __next__(self):
         """
         Defines the next CANSignal object to be returned in an iteration.
         """
         if self._iter_index == len(self._signals):
             raise StopIteration
         self._iter_index += 1
-        return self._signals[_iter_index]
+        return self._signals[self._iter_index]
 
     def AddSignal(self, signal):
         """
@@ -283,7 +282,7 @@ class CANMessage:
         """
         Adds a enumerated value mapping to the appropriate signal.
         """
-        for signal in CANMessage:
+        for signal in self:
             if signal.Name() == value_tuple[0]:
                 signal.SetValues(value_tuple[2])
                 break
@@ -314,25 +313,23 @@ class CANSignal:
     _units = ""
     _values = list()
 
-    def __init__(self, name, type, format, startbit, length, offset, factor,
-        min, max, unit):
+    def __init__(self, name, sigtype, sigformat, startbit, length, offset, factor,
+                 minVal, maxVal, unit):
         """
         Constructor.
         """
         self._name = name
-        self._type = type
-        self._format = format
+        self._type = sigtype
+        self._format = sigformat
         self._startbit = startbit
         self._length = length
         self._offset = offset
         self._factor = factor
-        self._minVal = min
-        self._maxVal = max
+        self._minVal = minVal
+        self._maxVal = maxVal
         self._units = unit
 
-        return self
-
-    def SetValues(values_lst):
+    def SetValues(self, values_lst):
         """
         Sets the enumerated value map for the signal's data.
         """
@@ -344,22 +341,48 @@ class Format(Enum):
     """
     Enumeration for the endianness of the signals.
     """
-    Motorola    = 0 # Big-Endian
-    Intel       = 1 # Little-Endian
+    Motorola = 0  # Big-Endian
+    Intel = 1  # Little-Endian
+
 
 class Type(Enum):
     """
     Enumeration for whether a signal is signed or unsigned.
     """
+
     Unsigned = '-'
-    Signed   = '+'
+    Signed = '+'
+
 
 class IDType(Enum):
     """
     Enumeration containing whether a CAN ID is using an extended ID or standard
     ID.
     """
+
     Standard = 0
     Extended = 1
 
 
+def checkMessageMemoryAlignment(message):
+    """
+    Examines a CANMessage object and checks that signals in the message are
+    properly arranged so as to minimize padding in the struct bitfield. If a
+    message cannot fit into the DLC that has been defined for it, this function
+    will stop header file generation and raise an error.
+    """
+    pass
+
+
+def main():
+    """
+    Opens a DBC file and parses it into a CANDatabase object and uses the
+    information to generate a C header file for the Network Manager
+    application.
+    """
+    file = "test_EVT_CAN.dbc"
+    candb = CANDatabase(file)
+    input()
+
+if __name__ == "__main__":
+    main()
