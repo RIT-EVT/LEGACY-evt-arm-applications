@@ -50,6 +50,7 @@ void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
     io_ads1158_run();
+    io_ltc6802_stateMachine();
 }
 
 void IO_100ms()
