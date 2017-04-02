@@ -15,7 +15,6 @@
 """
 
 import re
-from enum import Enum
 
 __regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)" Vector__XXX""")
 
@@ -357,33 +356,6 @@ class CANSignal:
         return self
 
 
-class Format(Enum):
-    """
-    Enumeration for the endianness of the signals.
-    """
-    Motorola = 0  # Big-Endian
-    Intel = 1  # Little-Endian
-
-
-class Type(Enum):
-    """
-    Enumeration for whether a signal is signed or unsigned.
-    """
-
-    Unsigned = '-'
-    Signed = '+'
-
-
-class IDType(Enum):
-    """
-    Enumeration containing whether a CAN ID is using an extended ID or standard
-    ID.
-    """
-
-    Standard = 0
-    Extended = 1
-
-
 def valueLineSplit(line):
     """
     Custom split function for splitting up the components of a value line.
@@ -407,7 +379,7 @@ def valueLineSplit(line):
     return components
 
 
-def checkMessageMemoryAlignment(message):
+def checkMessageMemoryAlignment(message, word_size_in_bits=8):
     """
     Examines a CANMessage object and checks that signals in the message are
     properly arranged so as to minimize padding in the struct bitfield. If a
