@@ -24,6 +24,7 @@
  * Public Structure definitions
  * ===========================================================================================================================
  */
+
  
 /* CELL VOLTAGES */
 typedef union {
@@ -41,9 +42,13 @@ typedef union {
  * Public function declarations
  * ===========================================================================================================================
  */
-void io_ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg, uint8_t totalBoards);
-void io_ltc6802_readConfig(ltc6802_config_reg_group_S *configRead, uint8_t totalBoards);
-void io_ltc6802_readCells(io_ltc6802_cellV *cellVoltages, uint8_t totalBoards);
+void io_ltc6802_updateDischargeStatus();
+void io_ltc6802_setNumBoards(uint8_t numBoards);
+io_ltc6802_cellV* io_ltc6802_getCellVoltages();
+void io_ltc6802_stateMachine();
+
+/* For board validation */
+void io_ltc6802_testLTC();
 
 #endif    /* IO_LTC6802_H */
 
