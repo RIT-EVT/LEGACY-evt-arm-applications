@@ -33,12 +33,12 @@ void io_networkManager_init();
 
 
 /* Instructs the network manager to package a CAN data frame formatted based on
- * a CAN ID with data collected from an application.
+ * a CAN ID with data collected from an application and send it.
  *
  * Arguments:
  *  - id: The CAN message's bus ID.
  *  - data: A pointer to the collected data to package.
  */
-void io_networkManager_packageFrame(uint16_t id, uint8_t * data);
+void io_networkManager_processFrame(uint16_t id, uint8_t * data);
 
 #endif /* IO_NETWORKMANAGER_H */
