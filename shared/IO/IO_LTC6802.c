@@ -326,12 +326,12 @@ typedef enum ltc6802_state_E
  * ===========================================================================================================================
 */
 static uint8_t ltc6802TotalBoards;
-static io_ltc6802_cellV ltc6802CurrentVoltages;
 static ltc6802_state_E ltc6802CurrentState = LTC6802_START_AD_CONVERSION;
 static ltc6802_state_E ltc6802NextState;
 static uint8_t ltc6802WaitCount;
 static uint8_t ltc6802Command;
-static io_ltc6802_cellV ltc6802Voltages[(MAX_NUM_BOARDS * BYTES_PER_BOARD)];
+static io_ltc6802_cellV ltc6802AllCellVoltages[(MAX_NUM_BOARDS * BYTES_PER_BOARD)];
+static io_ltc6802_voltageData ltc6802VoltageData;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -352,6 +352,9 @@ void ltc6802_startVoltageADConvert();
 void io_ltc6802_setNumBoards(uint8_t numBoards)
 {
     ltc6802TotalBoards = numBoards;
+    ltc6802VoltageData.allCellVoltages = ltc6802AllCellVoltages;
+    ltc6802VoltageData.length = numBoards;
+    
 }
 
 /* Writes a new configuration for the LTCs on each board.
@@ -457,7 +460,7 @@ void io_ltc6802_stateMachine()
                 io_spi_read(cellVoltageReg, (VOLTAGE_REG_SIZE + PEC_REG_SIZE));
                 
                 /* Make this data usable */
-                ltc6802_storeVoltages(cellVoltageReg, &ltc6802Voltages[boardNum]);
+                ltc6802_storeVoltages(cellVoltageReg, &ltc6802AllCellVoltages[boardNum]);
             }
             
             io_spi_toggleCSHigh(MC_BOARD_CS_P);
@@ -537,7 +540,7 @@ void ltc6802_startVoltageADConvert()
 /* For battery balancer to get voltage readings */
 io_ltc6802_cellV* io_ltc6802_getCellVoltages()
 {
-    return &ltc6802CurrentVoltages;
+    return &ltc6802VoltageData;
 }
 
 

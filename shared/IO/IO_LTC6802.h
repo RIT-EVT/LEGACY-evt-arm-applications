@@ -37,6 +37,13 @@ typedef union {
     };
 } io_ltc6802_cellV;
 
+typedef struct io_ltc6802_voltageData
+{
+    io_ltc6802_cellV *allCellVoltages;
+    uint8_t           length;
+    
+} io_ltc6802_voltageData;
+
 
 /* ===========================================================================================================================
  * Public function declarations
