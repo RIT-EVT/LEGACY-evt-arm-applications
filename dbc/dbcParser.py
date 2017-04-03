@@ -342,6 +342,9 @@ class CANSignal:
         self._maxVal = maxVal
         self._units = unit
 
+    def __lt__(self, other):
+        return self._startbit < other._startbit
+
     def Name(self):
         """
         Gets the name of the CANSignal.

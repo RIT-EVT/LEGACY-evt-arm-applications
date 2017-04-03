@@ -4,6 +4,7 @@
     Created: 4/2/2017
 """
 
+import sys
 import dbcParser
 
 
@@ -29,12 +30,30 @@ def generatePackagingFunction(message):
     pass
 
 
-def main():
+def main(args):
     """
     Calls the DBC parser and then uses the resulting CANDatabase object to
     generate sections of the Network Manager firmware.
     """
-    pass
+    dbc_file_path = ''
+
+    for arg in args:
+        if '.dbc' is in arg:
+            dbc_file_path = arg
+            break
+
+    if dbc_file_path == '':
+        print("No file path for the DBC file specified.")
+        return
+
+    candb = CANDatabase(dbc_file_path).Load()
+
+    for message in candb:
+        # make dem typedefs
+        # make dem processing fcns
+
+    # insert into appropriate positions in files
+    
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
