@@ -50,6 +50,20 @@ typedef enum ads1158_channel_E
     ADS1158_CHANNEL_REF    = 28u,
 } ads1158_channel_E;
 
+typedef enum ads1158_register_E
+{
+    ADS1158_REGISTER_CONFIG0 = 0u,
+    ADS1158_REGISTER_CONFIG1 = 1u,
+    ADS1158_REGISTER_MUXSCH  = 2u,
+    ADS1158_REGISTER_MUXDIF  = 3u,
+    ADS1158_REGISTER_MUXSG0  = 4u,
+    ADS1158_REGISTER_MUXSG1  = 5u,
+    ADS1158_REGISTER_SYSRED  = 6u,
+    ADS1158_REGISTER_GPIOC   = 7u,
+    ADS1158_REGISTER_GPIOD   = 8u,
+    ADS1158_REGISTER_ID      = 9u,
+} ads1158_register_E;
+
 typedef enum ads1158_force_zero_E
 {
     ADS1158_FORCED_ZERO  = 0u,
@@ -116,11 +130,11 @@ typedef enum ads1158_data_rate_E
 } ads1158_data_rate_E;
 /* Data rate of the converter. default = 11 */
 /* | drate | sam/sec (auto-scan) | sam/sec (fixed-chan) |
-* |  11   |         23739       |          125000      |
-* |  10   |         15123       |           31250      |
-* |  01   |          6168       |            7813      |
-* |  00   |          1831       |            1953      |
-*/
+ * |  11   |         23739       |          125000      |
+ * |  10   |         15123       |           31250      |
+ * |  01   |          6168       |            7813      |
+ * |  00   |          1831       |            1953      |
+ */
 
 typedef enum ads1158_sensor_bias_source_E
 {
@@ -186,6 +200,60 @@ typedef enum ads1158_device_id_E
     ADS1158_DEVICE_ADS1158      = 1u, // ADS1158 (16-bit ADC)
 } ads1158_device_id_E;
 
+typedef enum ads1158_new_status_E
+{
+    ADS1158_OLD_DATA     = 0u, // Channel data have not been updated since the last read operation.
+    ADS1158_NEW_DATA     = 1u, // Channel data have been updated since the last read operation.
+} ads1158_new_status_E;
+
+typedef enum ads1158_over_voltage_flag_E
+{
+    ADS1158_VOLTAGE_IN_RANGE  = 0u, // The differential voltage applied to the inputs is within standard operating range.
+    ADS1158_OVER_VOLTAGE      = 1u, // The differential voltage applied to the ADC inputs have exceeded the range of the converter |VIN| > 1.06VREF
+} ads1158_over_voltage_flag_E;
+
+typedef enum ads1158_supply_under_voltage_E
+{
+    ADS1158_SUPPLY_GOOD           = 0u, // The (AVDD – AVSS) value is above 4.3V
+    ADS1158_SUPPLY_UNDER_VOLTAGE  = 1u, // The (AVDD – AVSS) value has fallen below 4.3V
+} ads1158_supply_under_voltage_E;
+
+typedef enum ads1158_command_E
+{
+    ADS1158_COMMAND_CHANNEL_DATA_READ_DIRECT   = 0u, // Toggle CS or allow SPI timeout before sending command
+    ADS1158_COMMAND_CHANNEL_DATA_READ_COMMAND  = 1u, // Set MUL = 1; status byte always included in data
+    ADS1158_COMMAND_REGISTER_READ_COMMAND      = 2u, // A[3:0] = 0000
+    ADS1158_COMMAND_REGISTER_WRITE_COMMAND     = 3u, //
+    ADS1158_COMMAND_PULSE_CONVERT_COMMAND      = 4u, // MUL, A[3:0] are don't care
+    ADS1158_COMMAND_RESERVED                   = 5u, //
+    ADS1158_COMMAND_RESET_COMMAND              = 6u, // MUL, A[3:0] don't care
+    // There is a copy of ADS1158_COMMAND_CHANNEL_DATA_READ_DIRECT at 7u
+} ads1158_command_E;
+
+typedef enum ads1158_multiple_register_access_E
+{
+    ADS1158_MULTIPLE_REGISTER_ACCESS_DISABLED = 0u, // Disable Multiple Register Access
+    ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED  = 1u, // Enable Multiple Register Access
+} ads1158_multiple_register_access_E;
+
+
+typedef enum ads1158_state_E
+{
+    ADS1158_STATE_INIT_CONFIGURATION,
+    ADS1158_STATE_STARTED,
+    ADS1158_STATE_READ,
+    // More states?
+    // I think I will need to break ADS1158_STATE_INIT_CONFIGURATION into smaller states (multiple wait states...)
+    ADS1158_STATE_ERROR,
+} ads1158_state_E;
+
+typedef enum ads1158_errors_E
+{
+    ADS1158_NO_ERRORS,
+    //Populate with errors
+} ads1158_errors_E;
+
+
 /* ===========================================================================================================================
  * Private Structure definitions
  * ===========================================================================================================================
@@ -194,7 +262,7 @@ typedef enum ads1158_device_id_E
 //don't forget structs go LSB first
 typedef union ads1158_config0_S
 {
-    uint8_t char reg; //0b00001010 = default config0 value
+    uint8_t reg; //0b00001010 = default config0 value
     struct //register bitfield definition
     {
         //lsb
@@ -212,7 +280,7 @@ typedef union ads1158_config0_S
 
 typedef union ads1158_config1_S
 {
-    uint8_t char reg; //0x83 = default config1 value
+    uint8_t reg; //0x83 = default config1 value
     struct //register bitfield definition
     {
         //lsb
@@ -226,7 +294,7 @@ typedef union ads1158_config1_S
 
 typedef union ads1158_muxsch_S
 {
-    uint8_t char reg; //0x00 = default muxsch value
+    uint8_t reg; //0x00 = default muxsch value
     struct //register bitfield definition
     {
         //lsb
@@ -238,7 +306,7 @@ typedef union ads1158_muxsch_S
 
 typedef union ads1158_muxdif_S
 {
-    uint8_t char reg; //0x00 = default muxdif value
+    uint8_t reg; //0x00 = default muxdif value
     struct //register bitfield definition
     {
         //lsb
@@ -256,7 +324,7 @@ typedef union ads1158_muxdif_S
 
 typedef union ads1158_muxsg0_S
 {
-    uint8_t char reg; //0xFF = default muxsg0 value
+    uint8_t reg; //0xFF = default muxsg0 value
     struct //register bitfield definition
     {
         //lsb
@@ -274,7 +342,7 @@ typedef union ads1158_muxsg0_S
 
 typedef union ads1158_muxsg1_S
 {
-    uint8_t char reg; //0xFF = default muxsg1 value
+    uint8_t reg; //0xFF = default muxsg1 value
     struct //register bitfield definition
     {
         //lsb
@@ -292,7 +360,7 @@ typedef union ads1158_muxsg1_S
 
 typedef union ads1158_sysred_S
 {
-    uint8_t char reg; //0x00 = default sysred value
+    uint8_t reg; //0x00 = default sysred value
     struct //register bitfield definition
     {
         //lsb
@@ -310,7 +378,7 @@ typedef union ads1158_sysred_S
 
 typedef union ads1158_gpioc_S
 {
-    uint8_t char reg; //0xFF = default GPIOC value
+    uint8_t reg; //0xFF = default GPIOC value
     struct //register bitfield definition
     {
         //lsb
@@ -328,7 +396,7 @@ typedef union ads1158_gpioc_S
 
 typedef union ads1158_gpiod_S
 {
-    uint8_t char reg; //0x00 = default GPIOD value
+    uint8_t reg; //0x00 = default GPIOD value
     struct //register bitfield definition
     {
         //lsb
@@ -346,7 +414,7 @@ typedef union ads1158_gpiod_S
 
 typedef union ads1158_device_id_S
 {
-    uint8_t char reg;
+    uint8_t reg;
     struct //register bitfield definition
     {
         //lsb
@@ -362,22 +430,20 @@ typedef union ads1158_device_id_S
     };
 } ads1158_device_id_S;
 
-
 //don't forget structs go LSB first
 typedef struct ads1158_channel_data_S
 {
-    float voltage; //This is the converted voltage for for the channel
-    uint8_t int attemptCount; //This is a counter for how many times we had to tell the ADC to convert. This is to ensure the ADC isn't resetting
+//    float voltage; //This is the converted voltage for for the channel
     union
     {
         struct
         {
-            uint8_t int data; //full 16 bit voltage data value
+            int8_t data; //full 16 bit voltage data value. Stored in Binary Twos Compliment form
         };
         struct
         {
-            uint8_t char dataLSB; //second recieved byte of the voltage data
-            uint8_t char dataMSB; //first recieved byte of the voltage data
+            uint8_t dataLSB; //second recieved byte of the voltage data
+            uint8_t dataMSB; //first recieved byte of the voltage data
         };
     };
 
@@ -385,23 +451,50 @@ typedef struct ads1158_channel_data_S
     {
         struct
         {
-            uint8_t char status; // full status byte
+            uint8_t status; // full status byte
         };
         struct //breakdown of status byte into important bits
         {
-            uint8_t char channelID :5; //channel ID, the channel that this data is for
-            uint8_t bool lowPowerSupplyFlag :1;  //This bit indicates that the analog power-supply voltage (AVDD ? AVSS) is below a preset limit (4.3V typically)
-            uint8_t bool overVoltageFlag :1; //When this bit is set, it indicates that the differential voltage //applied to the ADC inputs have exceeded the range of the converter |VIN| > 1.06VREF.
-            uint8_t bool newFlag :1; //Channel data have been updated since the last read operation
+            uint8_t channelID                :5; //ads1158_channel_E
+
+            /* This bit is reset when the value rises 50mV higher (typically) than the lower trip point. 
+             * The output data of the ADC may not be valid under low power-supply conditions. */
+            uint8_t powerSupplyUnderVoltage  :1; // ads1158_supply_under_voltage_E
+            
+            /* During over-range, the output code of the converter clips to either positive FS (VIN ≥ 1.06 × VREF) or negative FS (VIN ≤ –1.06 × VREF). 
+             * This bit, with the MSB of the data, can be used to detect positive or negative over-range conditions. */
+            uint8_t overVoltageFlag          :1; // ads1158_over_voltage_flag_E 
+            uint8_t newFlag                  :1; // ads1158_new_status_E
         };
     };
 } ads1158_channel_data_S;
+
+typedef union ads1158_command_byte_S
+{
+    uint8_t command;
+    struct //register bitfield definition
+    {
+        //lsb
+        uint8_t registerAddress         :4; // ads1158_register_E
+        uint8_t multipleRegisterAccess  :1; // ads1158_multiple_register_access_E
+        uint8_t commandBits             :3; // ads1158_command_E
+        //msb
+    };
+} ads1158_command_byte_S;
 
 
 /* ===========================================================================================================================
  * Private module variables
  * ===========================================================================================================================
 */
+
+/* Current state machine state of the motion module */
+static ads1158_state_E ads1158CurrentState;
+static ads1158_state_E ads1158NextState;
+
+static uint8_t resetSPITimer;
+static uint8_t resetConverterTimer;
+static uint8_t startTimer;
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -412,3 +505,67 @@ typedef struct ads1158_channel_data_S
  *  Module function definitions
  * ===========================================================================================================================
 */
+
+void ads1158_enterState()
+{
+    switch (ads1158CurrentState)
+    {
+        case ADS1158_STATE_INIT_CONFIGURATION:
+            resetSPITimer = 0;
+            resetConverterTimer = 0;
+            startTimer = 0;
+
+            break;  /* END ADS1158_STATE_INIT_CONFIGURATION */
+
+        case ADS1158_STATE_STARTED:
+
+            break;  /* END ADS1158_STATE_STARTED */
+            
+        case ADS1158_STATE_READ:
+
+            break;  /* END ADS1158_STATE_READ */
+
+        default:
+            /* We shouldn't be able to get here, but if we do; it's bad. */
+            ads1158CurrentState = ADS1158_STATE_ERROR;
+
+    } /* State machine switch statement */
+}
+
+void ads1158_processState()
+{
+    switch (ads1158CurrentState)
+    {
+        case ADS1158_STATE_INIT_CONFIGURATION:
+
+            break;  /* END ADS1158_STATE_INIT_CONFIGURATION */
+
+        case ADS1158_STATE_STARTED:
+
+            break;  /* END ADS1158_STATE_STARTED */
+            
+        case ADS1158_STATE_READ:
+
+            break;  /* END ADS1158_STATE_READ */
+
+        default:
+            /* We shouldn't be able to get here, but if we do; it's bad. */
+            ads1158CurrentState = ADS1158_STATE_ERROR;
+
+    } /* State machine switch statement */
+
+    if (ADS1158_STATE_ERROR == ads1158NextState)
+    {
+        /* TODO: Perform real error Checking */
+        DEBUG_SENTINAL("We hit an error state.");
+        //motionErrorField = nextError;
+    }
+
+    ads1158CurrentState = ads1158NextState;
+}
+
+
+void ads1158_process_init_configuration()
+{
+
+}
