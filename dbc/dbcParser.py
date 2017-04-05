@@ -308,6 +308,12 @@ class CANMessage:
         self._attributes = []
         return self
 
+    def Name(self):
+        return self._name
+
+    def TransmittingNode(self):
+        return self._txNode
+
 
 class CANSignal:
     """
@@ -357,6 +363,12 @@ class CANSignal:
         """
         self._values = values_lst
         return self
+
+    def Length(self):
+        return self._length
+
+    def SignType(self):
+        return self._type
 
 
 def valueLineSplit(line):
