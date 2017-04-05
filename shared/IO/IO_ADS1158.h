@@ -68,6 +68,8 @@ typedef enum ads1158_GPIO_E
     ADS1158_GPIO_6  = 6u,
     ADS1158_GPIO_7  = 7u,
     ADS1158_NUM_GPIO,
+    ADS1158_GPIO_LED   = ADS1158_GPIO_4,
+    ADS1158_GPIO_START = ADS1158_GPIO_3,
 } ads1158_GPIO_E;
 
 typedef enum ads1158_GPIO_direction_E
@@ -118,7 +120,25 @@ typedef int32_t io_ads1158_voltage_T; // Voltage of the channel stored in uV
  * ===========================================================================================================================
 */
 
-//Write all of these declarations
+void io_ads1158_init();
+
+void io_ads1158_run();
+
+ads1158_state_E io_ads1158_getState();
+
+void io_ads1158_enableChannel(ads1158_channel_E channel);
+
+void io_ads1158_disableChannel(ads1158_channel_E channel);
+
+void io_ads1158_setGPIODirection(ads1158_GPIO_E GPIO, ads1158_GPIO_direction_E direction);
+
+void io_ads1158_GPIOwrite(ads1158_GPIO_E GPIO, ads1158_GPIO_value_E value);
+
+ads1158_GPIO_value_E io_ads1158_GPIOread(ads1158_GPIO_E GPIO);
+
+io_ads1158_voltage_T io_ads1158_getChannelVoltage(ads1158_channel_E channel);
+
+void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages);
 
 /***********************************************************************************
 * Name        : 
