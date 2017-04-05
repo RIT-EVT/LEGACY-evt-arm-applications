@@ -5,50 +5,55 @@
 
 #include "IO_ADS1158.h"
 #include "MC_SPI.h"
+#include <string.h> //Included for memcpy
 
 /* ===========================================================================================================================
  * Private Macro Definitions
  * ===========================================================================================================================
 */
+#define ADS1158_LED_PERIOD (200) //Led blink period in ms
+
+#define ADS1158_REF_VOLTAGE_DIVISOR (3072)
+/* See page 24 of ADS1158 data sheet.
+ * VREF = Voltage = code / 3072
+ */
+
+#define ADS1158_VOLTAGE_DIVISOR     (30720)
+/* See page 23 of ADS1158 data sheet. 
+ * 1LSB = VREF/30720
+ * Voltage = code * VREF / 30720
+ */
+
+#define ADS1158_VOLTS_TO_MICROVOLTS   (1000000)
+
+#define ADS1158_GPIO_LED     (4)
+#define ADS1158_GPIO_START   (3)
+
+
+
+#define ADS1158_CONFIG0_DEVICE_DEFAULT   (0x0A)
+#define ADS1158_CONFIG1_DEVICE_DEFAULT   (0x83)
+#define ADS1158_MUXSCH_DEVICE_DEFAULT    (0x00)
+#define ADS1158_MUXDIF_DEVICE_DEFAULT    (0x00)
+#define ADS1158_MUXSG0_DEVICE_DEFAULT    (0xFF)
+#define ADS1158_MUXSG1_DEVICE_DEFAULT    (0xFF)
+#define ADS1158_SYSRED_DEVICE_DEFAULT    (0x00)
+#define ADS1158_GPIOC_DEVICE_DEFAULT     (0xFF)
+#define ADS1158_GPIOD_DEVICE_DEFAULT     (0x00)
+#define ADS1158_DEVICEID_DEVICE_DEFAULT  (0x9B)
+
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
  * ===========================================================================================================================
 */
 
-/*channel IDs (see pg 32 of Datasheet) */
-typedef enum ads1158_channel_E
+typedef enum ads1158_channel_enable_E
 {
-    ADS1158_CHANNEL_DIFF0  = 0u,
-    ADS1158_CHANNEL_DIFF1  = 1u,
-    ADS1158_CHANNEL_DIFF2  = 2u,
-    ADS1158_CHANNEL_DIFF3  = 3u,
-    ADS1158_CHANNEL_DIFF4  = 4u,
-    ADS1158_CHANNEL_DIFF5  = 5u,
-    ADS1158_CHANNEL_DIFF6  = 6u,
-    ADS1158_CHANNEL_DIFF7  = 7u,
-    ADS1158_CHANNEL_AIN0   = 8u,
-    ADS1158_CHANNEL_AIN1   = 9u,
-    ADS1158_CHANNEL_AIN2   = 10u,
-    ADS1158_CHANNEL_AIN3   = 11u,
-    ADS1158_CHANNEL_AIN4   = 12u,
-    ADS1158_CHANNEL_AIN5   = 13u,
-    ADS1158_CHANNEL_AIN6   = 14u,
-    ADS1158_CHANNEL_AIN7   = 15u,
-    ADS1158_CHANNEL_AIN8   = 16u,
-    ADS1158_CHANNEL_AIN9   = 17u,
-    ADS1158_CHANNEL_AIN10  = 18u,
-    ADS1158_CHANNEL_AIN11  = 19u,
-    ADS1158_CHANNEL_AIN12  = 20u,
-    ADS1158_CHANNEL_AIN13  = 21u,
-    ADS1158_CHANNEL_AIN14  = 22u,
-    ADS1158_CHANNEL_AIN15  = 23u,
-    ADS1158_CHANNEL_OFFSET = 24u,
-    ADS1158_CHANNEL_VCC    = 25u,
-    ADS1158_CHANNEL_TEMP   = 26u,
-    ADS1158_CHANNEL_GAIN   = 27u,
-    ADS1158_CHANNEL_REF    = 28u,
-} ads1158_channel_E;
+    ADS1158_CHANNEL_ENABLE_DEFAULT  = 0u,
+    ADS1158_CHANNEL_DISABLED        = 0u, // Channel not selected within a reading sequence.
+    ADS1158_CHANNEL_ENABLED         = 1u, // Channel selected within a reading sequence.
+} ads1158_channel_enable_E;
 
 typedef enum ads1158_register_E
 {
@@ -62,6 +67,8 @@ typedef enum ads1158_register_E
     ADS1158_REGISTER_GPIOC   = 7u,
     ADS1158_REGISTER_GPIOD   = 8u,
     ADS1158_REGISTER_ID      = 9u,
+    ADS1158_NUM_REGISTERS,
+    ADS1158_REGISTER_DONT_CARE = 0u,
 } ads1158_register_E;
 
 typedef enum ads1158_force_zero_E
@@ -138,10 +145,10 @@ typedef enum ads1158_data_rate_E
 
 typedef enum ads1158_sensor_bias_source_E
 {
-    ADS1158_DATA_RATE_DEFAULT     = 0u,
-    ADS1158_DATA_RATE_1821        = 0u, // Sensor bias current source off (default)
-    ADS1158_DATA_RATE_6168        = 1u, // 1.5µA source
-    ADS1158_DATA_RATE_15123       = 3u, // 24µA source
+    ADS1158_SENSOR_BIAS_DEFAULT    = 0u,
+    ADS1158_SENSOR_BIAS_OFF        = 0u, // Sensor bias current source off (default)
+    ADS1158_SENSOR_BIAS_1_5        = 1u, // 1.5µA source
+    ADS1158_SENSOR_BIAS_24         = 3u, // 24µA source
 } ads1158_sensor_bias_source_E;
 
 typedef enum ads1158_converter_delay_E
@@ -169,30 +176,6 @@ typedef enum ads1158_idle_mode_E
     ADS1158_IDLE_MODE_STANDBY     = 0u, // Select standby mode
     ADS1158_IDLE_MODE_SLEEP       = 1u, // Select sleep mode (default)
 } ads1158_idle_mode_E;
-
-typedef enum ads1158_channel_enable_E
-/* This bit selects the Idle mode when the device is not converting, Standby or Sleep. The Sleep mode
- * offers lower power consumption but has a longer wake-up time to re-enter the run mode
- */
-{
-    ADS1158_CHANNEL_ENABLE_DEFAULT  = 0u,
-    ADS1158_CHANNEL_DISABLED        = 0u, // Channel not selected within a reading sequence.
-    ADS1158_CHANNEL_ENABLED         = 1u, // Channel selected within a reading sequence.
-} ads1158_channel_enable_E;
-
-typedef enum ads1158_GPIO_direction_E
-{
-    ADS1158_GPIO_DIRECTION_DEFAULT  = 1u,
-    ADS1158_GPIO_DIRECTION_OUTPUT   = 0u, // GPIO is an output
-    ADS1158_GPIO_DIRECTION_INPUT    = 1u, // GPIO is an input (Default)
-} ads1158_GPIO_direction_E;
-
-typedef enum ads1158_GPIO_value_E
-{
-    ADS1158_GPIO_VALUE_DEFAULT  = 0u,
-    ADS1158_GPIO_VALUE_LOW      = 0u, // GPIO is logic low (default)
-    ADS1158_GPIO_VALUE_HIGH     = 1u, // GPIO is logic high
-} ads1158_GPIO_value_E;
 
 typedef enum ads1158_device_id_E
 {
@@ -236,24 +219,6 @@ typedef enum ads1158_multiple_register_access_E
     ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED  = 1u, // Enable Multiple Register Access
 } ads1158_multiple_register_access_E;
 
-
-typedef enum ads1158_state_E
-{
-    ADS1158_STATE_INIT_CONFIGURATION,
-    ADS1158_STATE_STARTED,
-    ADS1158_STATE_READ,
-    // More states?
-    // I think I will need to break ADS1158_STATE_INIT_CONFIGURATION into smaller states (multiple wait states...)
-    ADS1158_STATE_ERROR,
-} ads1158_state_E;
-
-typedef enum ads1158_errors_E
-{
-    ADS1158_NO_ERRORS,
-    //Populate with errors
-} ads1158_errors_E;
-
-
 /* ===========================================================================================================================
  * Private Structure definitions
  * ===========================================================================================================================
@@ -262,7 +227,7 @@ typedef enum ads1158_errors_E
 //don't forget structs go LSB first
 typedef union ads1158_config0_S
 {
-    uint8_t reg; //0b00001010 = default config0 value
+    uint8_t reg; //device default = 0x0A
     struct //register bitfield definition
     {
         //lsb
@@ -280,7 +245,7 @@ typedef union ads1158_config0_S
 
 typedef union ads1158_config1_S
 {
-    uint8_t reg; //0x83 = default config1 value
+    uint8_t reg; //device default = 0x83
     struct //register bitfield definition
     {
         //lsb
@@ -294,7 +259,7 @@ typedef union ads1158_config1_S
 
 typedef union ads1158_muxsch_S
 {
-    uint8_t reg; //0x00 = default muxsch value
+    uint8_t reg; //device default = 0x00
     struct //register bitfield definition
     {
         //lsb
@@ -306,7 +271,7 @@ typedef union ads1158_muxsch_S
 
 typedef union ads1158_muxdif_S
 {
-    uint8_t reg; //0x00 = default muxdif value
+    uint8_t reg; //device default = 0x00
     struct //register bitfield definition
     {
         //lsb
@@ -324,7 +289,7 @@ typedef union ads1158_muxdif_S
 
 typedef union ads1158_muxsg0_S
 {
-    uint8_t reg; //0xFF = default muxsg0 value
+    uint8_t reg; //device default = 0xFF
     struct //register bitfield definition
     {
         //lsb
@@ -342,7 +307,7 @@ typedef union ads1158_muxsg0_S
 
 typedef union ads1158_muxsg1_S
 {
-    uint8_t reg; //0xFF = default muxsg1 value
+    uint8_t reg; //device default = 0xFF
     struct //register bitfield definition
     {
         //lsb
@@ -360,11 +325,16 @@ typedef union ads1158_muxsg1_S
 
 typedef union ads1158_sysred_S
 {
-    uint8_t reg; //0x00 = default sysred value
+    uint8_t reg; //device default = 0x00
     struct //register bitfield definition
     {
         //lsb
         uint8_t offset :1;  //Select the offset channel for auto-scan mode - ads1158_channel_enable_E
+                            /* The differential output of the multiplexer is shorted together and set to a common-mode voltage of 
+                             * (AVDD – AVSS)/2. Ideally, the code from this register function is 0h, but varies because of the noise of the
+                             * ADC and offsets stemming from the ADC and external signal conditioning. This register can be used
+                             * to calibrate or track the offset of the ADS1158 and external signal conditioning.
+                             */
         uint8_t zero0  :1;  //Must be 0
         uint8_t vcc    :1;  //Select the vcc channel for auto-scan mode    - ads1158_channel_enable_E
         uint8_t temp   :1;  //Select the temp channel for auto-scan mode   - ads1158_channel_enable_E
@@ -378,7 +348,7 @@ typedef union ads1158_sysred_S
 
 typedef union ads1158_gpioc_S
 {
-    uint8_t reg; //0xFF = default GPIOC value
+    uint8_t reg; //device default = 0xFF
     struct //register bitfield definition
     {
         //lsb
@@ -396,7 +366,7 @@ typedef union ads1158_gpioc_S
 
 typedef union ads1158_gpiod_S
 {
-    uint8_t reg; //0x00 = default GPIOD value
+    uint8_t reg; //device default = 0x00
     struct //register bitfield definition
     {
         //lsb
@@ -414,7 +384,7 @@ typedef union ads1158_gpiod_S
 
 typedef union ads1158_device_id_S
 {
-    uint8_t reg;
+    uint8_t reg; //device default = 0x9B
     struct //register bitfield definition
     {
         //lsb
@@ -430,15 +400,33 @@ typedef union ads1158_device_id_S
     };
 } ads1158_device_id_S;
 
+
+typedef struct ads1158_config_registers_S
+{
+    //lsb
+    ads1158_config0_S    config0;
+    ads1158_config1_S    config1;
+    ads1158_muxsch_S     muxsch;
+    ads1158_muxdif_S     muxdif;
+    ads1158_muxsg0_S     muxsg0;
+    ads1158_muxsg1_S     muxsg1;
+    ads1158_sysred_S     sysred;
+    ads1158_gpioc_S      GPIOc;
+    ads1158_gpiod_S      GPIOd;
+    ads1158_device_id_S  deviceID;
+    //msb
+} ads1158_config_registers_S;
+
+
 //don't forget structs go LSB first
 typedef struct ads1158_channel_data_S
 {
-//    float voltage; //This is the converted voltage for for the channel
+//  float voltage; //This is the converted voltage for for the channel
     union
     {
         struct
         {
-            int8_t data; //full 16 bit voltage data value. Stored in Binary Twos Compliment form
+            int16_t data; //full 16 bit voltage data value. Stored in Binary Twos Compliment form
         };
         struct
         {
@@ -491,10 +479,24 @@ typedef union ads1158_command_byte_S
 /* Current state machine state of the motion module */
 static ads1158_state_E ads1158CurrentState;
 static ads1158_state_E ads1158NextState;
+bool ads1158StateChanged;
+bool ads1158LEDActive;
+bool ads1158ConfigChanged;
+uint8_t ads1158LEDTimer;
 
-static uint8_t resetSPITimer;
-static uint8_t resetConverterTimer;
-static uint8_t startTimer;
+/* Store current config registers */
+ads1158_config_registers_S ads1158CurrentConfigs;
+
+/* Store current conversion values */
+ads1158_channel_data_S ads1158CurrentConversionValues[ADS1158_NUM_CHANNEL_IDS];
+
+/* Store current channel voltage values */
+io_ads1158_voltage_T ads1158CurrentVoltageValues[ADS1158_NUM_CHANNEL_IDS]; // Voltage of each channel stored in uV
+
+/* Store current channel enable status */
+ads1158_channel_enable_E ads1158EnabledChannels[ADS1158_NUM_CHANNEL_IDS];
+uint8_t ads1158NumEnabledChannels;
+
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -506,66 +508,653 @@ static uint8_t startTimer;
  * ===========================================================================================================================
 */
 
+void io_ads1158_init()
+{
+
+    /* Setup Chip select pic */
+    io_spi_openCS(MC_BOARD_CS_ADC);
+    /* setup input pins */
+    MC_pin_setDirection(MC_BOARD_DRDY, MC_PIN_INPUT);
+    /* setup output pins */
+    MC_pin_setDirection(MC_BOARD_ADCSTART, MC_PIN_OUTPUT);
+    MC_pin_setDirection(MC_BOARD_ADC_RESET, MC_PIN_OUTPUT);
+    MC_pin_setDirection(MC_BOARD_PWDN, MC_PIN_OUTPUT);
+
+
+    ads1158CurrentState = ADS1158_STATE_RESET_SPI;
+    ads1158NextState    = ADS1158_STATE_RESET_SPI;
+    ads1158StateChanged = false;
+    ads1158LEDActive = false;
+    ads1158LEDTimer = 0;
+
+    /* Set up the stored config registers and enable ads1158ConfigChanged*/
+    ads1158_defaultConfigRegisters();
+}
+
+
+void io_ads1158_run()
+{
+    
+    //entry functions --------------------------------------------------------------
+    if (ads1158StateChanged)
+    {
+        ads1158_enterState();
+        ads1158StateChanged = false;
+    }
+    else
+    {
+        // There was no state change, don't run the entry functions
+    }
+
+    //periodic functions -----------------------------------------------------------
+    ads1158_processState();
+    
+
+    //exit functions ---------------------------------------------------------------
+    if (ads1158StateChanged)
+    {
+        ads1158_exitState();
+    }
+    else
+    {
+        // There was no state change, don't run the exit functions
+    }
+
+    /* "Heartbeat" LED blink */
+    if (ads1158LEDActive)
+    {
+        ads1158LEDTimer++;
+        if (ads1158LEDTimer >= ADS1158_LED_PERIOD)
+        {
+            //toggle ADC LED
+
+
+            ads1158LEDTimer = 0;
+        }
+    }
+}
+
+
 void ads1158_enterState()
 {
-    switch (ads1158CurrentState)
+    //kick off any asynchronous tasks for each state
+    switch(ads1158CurrentState)
     {
-        case ADS1158_STATE_INIT_CONFIGURATION:
-            resetSPITimer = 0;
-            resetConverterTimer = 0;
-            startTimer = 0;
-
-            break;  /* END ADS1158_STATE_INIT_CONFIGURATION */
-
-        case ADS1158_STATE_STARTED:
-
-            break;  /* END ADS1158_STATE_STARTED */
+        case ADS1158_STATE_RESET_SPI:
             
-        case ADS1158_STATE_READ:
+            break;
+        case ADS1158_STATE_RESET:
+            io_spi_toggleCSLow(MC_BOARD_CS_ADC);
+            break;
+        case ADS1158_STATE_SETUP_CONFIG:
+            
+            break;
+        case ADS1158_STATE_START_CONVERSION:
+            
+            break;
+        case ADS1158_STATE_READ_DATA:
+            
+            break;
 
-            break;  /* END ADS1158_STATE_READ */
-
+        /*
+         * We should never get here
+        */
         default:
-            /* We shouldn't be able to get here, but if we do; it's bad. */
-            ads1158CurrentState = ADS1158_STATE_ERROR;
-
-    } /* State machine switch statement */
+            break;
+    }
 }
+
 
 void ads1158_processState()
 {
-    switch (ads1158CurrentState)
+    switch(ads1158CurrentState)
     {
-        case ADS1158_STATE_INIT_CONFIGURATION:
+        case ADS1158_STATE_RESET_SPI:
+            ads1158LEDActive = false;
+            io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
 
-            break;  /* END ADS1158_STATE_INIT_CONFIGURATION */
-
-        case ADS1158_STATE_STARTED:
-
-            break;  /* END ADS1158_STATE_STARTED */
+            ads1158NextState = ADS1158_STATE_RESET;
+            break;
             
-        case ADS1158_STATE_READ:
+        case ADS1158_STATE_RESET:
+            MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_LOW);
+            MC_GPIO_write(MC_BOARD_ADC_RESET, MC_PIN_LOW);
 
-            break;  /* END ADS1158_STATE_READ */
+            ads1158NextState = ADS1158_STATE_SETUP_CONFIG;
+            break;
+            
+        case ADS1158_STATE_SETUP_CONFIG:
+            /* Write to config registers */
+            ads1158_writeConfigs();
+        	/* Check if config registers wrote correctly */
+            if (ads1158_verifyConfigs())
+            {
+                ads1158NextState = ADS1158_STATE_START_CONVERSION;
+            }
+            else
+            {
+                //do nothing, stay in this state
+                //maybe set and error?
+            }
+
+            break;
+            
+        case ADS1158_STATE_START_CONVERSION:
+        	/* Check if any configs got updated */
+            if(ads1158ConfigChanged)
+            {
+                ads1158_writeConfigs();
+                ads1158ConfigChanged = false;
+            }
+
+    		/* Start Converter */
+            ads1158_startConverter();
+
+            ads1158NextState = ADS1158_STATE_READ_DATA;
+            break;
+
+        case ADS1158_STATE_READ_DATA:
+            if (ads1158DataReady())
+            {
+                /* read in data */
+                ads1158_readConversions();
+                
+                /* convert and store data */
+                ads1158_convertVoltages();
+
+                ads1158NextState = ADS1158_STATE_START_CONVERSION;
+            }
+            else
+            {
+                //Do nothing, we need to do this state again
+            }
+            break;
+            
 
         default:
-            /* We shouldn't be able to get here, but if we do; it's bad. */
-            ads1158CurrentState = ADS1158_STATE_ERROR;
-
-    } /* State machine switch statement */
-
-    if (ADS1158_STATE_ERROR == ads1158NextState)
-    {
-        /* TODO: Perform real error Checking */
-        DEBUG_SENTINAL("We hit an error state.");
-        //motionErrorField = nextError;
+            /*
+             * We should never get here, if we do we set the state enum to an illegal value, reset it to a safe state
+            */
+            break;
     }
+    
+    //if we changed the state, make sure we let the exit and entry functions know!
+    if (ads1158CurrentState != ads1158NextState)
+    {
+        ads1158StateChanged = true;
+    }
+    
+}
 
+void ads1158_exitState()
+{
+    switch(ads1158CurrentState)
+    {
+        case ADS1158_STATE_RESET_SPI:
+
+            break;
+        case ADS1158_STATE_RESET:
+
+            break;
+        case ADS1158_STATE_SETUP_CONFIG:
+            /* Configuration and setup has successfully completed, blink the LED */
+            ads1158LEDActive = true;
+            
+            break;
+        case ADS1158_STATE_START_CONVERSION:
+
+            break;
+        case ADS1158_STATE_READ_DATA:
+
+            break;
+
+        /*
+         * We should never get here
+        */
+        default:
+            break;
+    }
+    
+    //update the current state to the next desired state!
     ads1158CurrentState = ads1158NextState;
 }
 
-
-void ads1158_process_init_configuration()
+// oops might need to make states public? - nope
+ads1158_state_E io_ads1158_getState()
 {
+    return ads1158CurrentState;
+}
 
+void ads1158_writeConfigs()
+{
+    ads1158_command_byte_S command;
+
+    /* Setup the command to be sent */
+    command.commandBits = ADS1158_COMMAND_REGISTER_WRITE_COMMAND;
+    command.multipleRegisterAccess = ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED;
+    command.registerAddress = ADS1158_REGISTER_CONFIG0;
+
+    /* Write the command */
+    io_spi_toggleCSLow(MC_BOARD_CS_ADC);
+    io_spi_write(command.command, 1);
+
+    /* Write each config register */
+    io_spi_write(ads1158CurrentConfigs.config0, 1);
+    io_spi_write(ads1158CurrentConfigs.config1, 1);
+    io_spi_write(ads1158CurrentConfigs.muxsch, 1);
+    io_spi_write(ads1158CurrentConfigs.muxdif, 1);
+    io_spi_write(ads1158CurrentConfigs.muxsg0, 1);
+    io_spi_write(ads1158CurrentConfigs.muxsg1, 1);
+    io_spi_write(ads1158CurrentConfigs.sysred, 1);
+    io_spi_write(ads1158CurrentConfigs.GPIOc, 1);
+    io_spi_write(ads1158CurrentConfigs.GPIOd, 1);
+    /* Cannot write to the ID register */
+
+    io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
+}
+
+uint8_t ads1158_verifyConfigs()
+{
+    uint8_t deviceConfigRegisters[ADS1158_NUM_REGISTERS];
+    ads1158_command_byte_S command;
+    uint8_t returnValue = 1u;
+    uint8_t i;
+
+    /* Setup the command to be sent */
+    command.commandBits = ADS1158_COMMAND_REGISTER_READ_COMMAND;
+    command.multipleRegisterAccess = ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED;
+    command.registerAddress = ADS1158_REGISTER_CONFIG0;
+    
+    /* write the read command */
+    io_spi_toggleCSLow(MC_BOARD_CS_ADC);
+    io_spi_write(command.command, 1);
+
+    /*read all of the config registers */
+    io_spi_read(deviceConfigRegisters, ADS1158_NUM_REGISTERS);
+
+    for (i = 0; i++; i < ADS1158_NUM_REGISTERS)
+    {
+        if (0 == i)
+        {
+            returnValue &= (deviceConfigRegisters[0] == ads1158CurrentConfigs.config0.reg);
+        }
+
+        if (1 == i)
+        {
+            returnValue &= (deviceConfigRegisters[1] == ads1158CurrentConfigs.config1.reg);
+        }
+        
+        if (2 == i)
+        {
+            returnValue &= (deviceConfigRegisters[2] == ads1158CurrentConfigs.muxsch.reg);
+        }
+
+        if (3 == i)
+        {
+            returnValue &= (deviceConfigRegisters[3] == ads1158CurrentConfigs.muxdif.reg);
+        }
+        
+        if (4 == i)
+        {
+            returnValue &= (deviceConfigRegisters[4] == ads1158CurrentConfigs.muxsg0.reg);
+        }
+        
+        if (5 == i)
+        {
+            returnValue &= (deviceConfigRegisters[5] == ads1158CurrentConfigs.muxsg1.reg);
+        }
+        
+        if (6 == i)
+        {
+            returnValue &= (deviceConfigRegisters[6] == ads1158CurrentConfigs.sysred.reg);
+        }
+        
+        if (7 == i)
+        {
+            returnValue &= (deviceConfigRegisters[7] == ads1158CurrentConfigs.GPIOc.reg);
+        }
+        
+        if (8 == i)
+        {
+            returnValue &= (deviceConfigRegisters[8] == ads1158CurrentConfigs.GPIOd.reg);
+        }
+
+        /* Don't check the device ID register as it is not gaurenteed to be anything and we cannot write to it
+        if (9 == i)
+        {
+            returnValue &= (deviceConfigRegisters[9] == ads1158CurrentConfigs.deviceID.reg);
+        }
+        */
+    }
+
+    return returnValue;
+}
+
+
+void ads1158_startConverter()
+{
+    MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_HIGH);
+}
+
+
+uint8_t ads1158DataReady()
+{
+    return (MC_PIN_LOW == MC_GPIO_read(MC_BOARD_DRDY));
+}
+
+
+void ads1158_readConversions()
+{
+    ads1158_command_byte_S command;
+    uint8_t channel;
+    ads1158_channel_data_S temp;
+
+    /* Setup the command to be sent */
+    command.commandBits = ADS1158_COMMAND_CHANNEL_DATA_READ_COMMAND;
+    command.multipleRegisterAccess = ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED;
+    command.registerAddress = ADS1158_REGISTER_DONT_CARE;
+    
+    /* write the read command */
+    io_spi_toggleCSLow(MC_BOARD_CS_ADC);
+    io_spi_write(command.command, 1);
+
+    /* read all of the relevant registers */
+    for (channel = 0; channel++; channel < ads1158NumEnabledChannels)
+    {
+        /* See page 29 of the data sheet for the order that the ADS clocks data out */
+        io_spi_read(&temp.status, 1);
+        /* Get the Channel ID from the status Byte, use it to make sure the data gets set to the correct channel in storage */
+        ads1158CurrentConversionValues[temp.channelID].status = temp.status;
+        io_spi_read(&ads1158CurrentConversionValues[temp.channelID].dataMSB, 1);
+        io_spi_read(&ads1158CurrentConversionValues[temp.channelID].dataLSB, 1);
+    }
+}
+
+void ads1158_convertVoltages()
+{
+    /* Convert the reference voltage first 
+     * VREF = Voltage = code / 3072
+     */
+    ads1158CurrentVoltageValues[ADS1158_CHANNEL_REF] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_REF].data * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_REF_VOLTAGE_DIVISOR );
+
+    /* Convert all channel voltages 
+     * Voltage = code * VREF / 30720
+     */
+    for (i = 0; i++; i <= ADS1158_NUM_CHANNEL_IDS)
+    {
+        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * ads1158CurrentVoltageValues[ADS1158_CHANNEL_REF] ) / ADS1158_VOLTAGE_DIVISOR );
+    }
+
+}
+
+void ads1158_defaultGPIOConfig()
+{
+    ads1158CurrentConfigs.GPIOc.cio0 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio1 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio2 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio3 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio4 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio5 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio6 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio7 = ADS1158_GPIO_DIRECTION_INPUT;
+
+    ads1158CurrentConfigs.GPIOd.dio0 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio1 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio2 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio3 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio4 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio5 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio6 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio7 = ADS1158_GPIO_VALUE_LOW;
+}
+
+void ads1158_defaultEnabledChannels()
+{
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF0]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF1]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF2]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF3]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF4]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF5]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF6]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF7]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN7]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN8]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN9]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN10]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN11]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN12]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_ENABLED;
+    ads1158_countEnabledChannels();
+}
+
+void ads1158_countEnabledChannels()
+{
+    int i;
+    ads1158NumEnabledChannels = 0;
+    for(i = 0; i++; i < ADS1158_NUM_CHANNEL_IDS)
+    {
+        if (ads1158EnabledChannels[i] == ADS1158_CHANNEL_ENABLED)
+        {
+            ads1158NumEnabledChannels++;
+        }
+    }
+}
+
+void ads1158_defaultConfigRegisters()
+{
+    /* Set up initial config registers as device default values */
+    ads1158CurrentConfigs.config0.reg  = ADS1158_CONFIG0_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.config1.reg  = ADS1158_CONFIG1_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.muxsch.reg   = ADS1158_MUXSCH_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.muxdif.reg   = ADS1158_MUXDIF_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.muxsg0.reg   = ADS1158_MUXSG0_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.muxsg1.reg   = ADS1158_MUXSG1_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.sysred.reg   = ADS1158_SYSRED_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.GPIOc.reg    = ADS1158_GPIOC_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.GPIOd.reg    = ADS1158_GPIOD_DEVICE_DEFAULT;
+    ads1158CurrentConfigs.deviceID.reg = ADS1158_DEVICEID_DEVICE_DEFAULT;
+
+
+    /* Set up the config0 register to our specific settings */
+    ads1158CurrentConfigs.config0.stat   = ADS1158_STAT_BYTE_ENABLED;
+    ads1158CurrentConfigs.config0.chop   = ADS1158_CHOP_DEFAULT;
+    ads1158CurrentConfigs.config0.clkenb = ADS1158_CLKENB_DISABLED;
+    ads1158CurrentConfigs.config0.bypass = ADS1158_BYPASS_DISABLED;
+    ads1158CurrentConfigs.config0.muxmod = ADS1158_MUXMOD_AUTOSCAN;
+    ads1158CurrentConfigs.config0.spirst = ADS1158_SPI_RESET_TIMER_4096;
+
+    /* Set up the config1 register to our specific settings */
+    ads1158CurrentConfigs.config1.drate  = ADS1158_DATA_RATE_23739; // in units of Samples Per Second
+    ads1158CurrentConfigs.config1.sbcs   = ADS1158_SENSOR_BIAS_OFF;
+    ads1158CurrentConfigs.config1.dly    = ADS1158_CONVERTER_DELAY_0;
+    ads1158CurrentConfigs.config1.idlmod = ADS1158_IDLE_MODE_STANDBY;
+
+    /* Set up the muxsch register to our specific settings */
+    // This whole register is a don't care since we are auto-scan mode
+
+    /* Set up the muxdif, muxsg0, muxsg1, sysred registers to our specific settings */
+    ads1158_defaultEnabledChannels();
+    ads1158_setConfigChannelRegisters();
+
+    /* Set up the gpioc and gpiod registers to our specific settings */
+    ads1158_defaultGPIOConfig();
+
+    ads1158ConfigChanged = true;
+}
+
+void ads1158_setConfigChannelRegisters()
+{
+    /* Set up the muxdif register to our specific settings */
+    ads1158CurrentConfigs.muxdif.diff0 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF0];
+    ads1158CurrentConfigs.muxdif.diff1 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF1];
+    ads1158CurrentConfigs.muxdif.diff2 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF2];
+    ads1158CurrentConfigs.muxdif.diff3 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF3];
+    ads1158CurrentConfigs.muxdif.diff4 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF4];
+    ads1158CurrentConfigs.muxdif.diff5 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF5];
+    ads1158CurrentConfigs.muxdif.diff6 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF6];
+    ads1158CurrentConfigs.muxdif.diff7 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF7];
+
+    /* Set up the muxsg0 register to our specific settings */
+    ads1158CurrentConfigs.muxsg0.ain0 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0];
+    ads1158CurrentConfigs.muxsg0.ain1 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1];
+    ads1158CurrentConfigs.muxsg0.ain2 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2];
+    ads1158CurrentConfigs.muxsg0.ain3 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3];
+    ads1158CurrentConfigs.muxsg0.ain4 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4];
+    ads1158CurrentConfigs.muxsg0.ain5 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5];
+    ads1158CurrentConfigs.muxsg0.ain6 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6];
+    ads1158CurrentConfigs.muxsg0.ain7 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN7];
+
+    /* Set up the muxsg1 register to our specific settings */
+    ads1158CurrentConfigs.muxsg1.ain8  = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN8];
+    ads1158CurrentConfigs.muxsg1.ain9  = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN9];
+    ads1158CurrentConfigs.muxsg1.ain10 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN10];
+    ads1158CurrentConfigs.muxsg1.ain11 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN11];
+    ads1158CurrentConfigs.muxsg1.ain12 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN12];
+    ads1158CurrentConfigs.muxsg1.ain13 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13];
+    ads1158CurrentConfigs.muxsg1.ain14 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14];
+    ads1158CurrentConfigs.muxsg1.ain15 = ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15];
+
+    /* Set up the sysred register to our specific settings */
+    ads1158CurrentConfigs.sysred.offset = ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET];
+    ads1158CurrentConfigs.sysred.vcc    = ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC];
+    ads1158CurrentConfigs.sysred.temp   = ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP];
+    ads1158CurrentConfigs.sysred.gain   = ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN];
+    ads1158CurrentConfigs.sysred.ref    = ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF];
+}
+
+
+void io_ads1158_enableChannel(ads1158_channel_E channel)
+{
+    ads1158EnabledChannels[channel]  = ADS1158_CHANNEL_ENABLED;
+    ads1158_countEnabledChannels();
+    ads1158_setConfigChannelRegisters();
+    ads1158ConfigChanged = true;
+}
+
+void io_ads1158_disableChannel(ads1158_channel_E channel)
+{
+    ads1158EnabledChannels[channel]  = ADS1158_CHANNEL_DISABLED;
+    ads1158_countEnabledChannels();
+    ads1158_setConfigChannelRegisters();
+    ads1158ConfigChanged = true;
+}
+
+
+void io_ads1158_setGPIODirection(ads1158_GPIO_E GPIO, ads1158_GPIO_direction_E direction)
+{
+    switch(GPIO)
+    {
+        case ADS1158_GPIO_0:
+            ads1158CurrentConfigs.GPIOc.cio0 = direction;
+            break;
+
+        case ADS1158_GPIO_1:
+            ads1158CurrentConfigs.GPIOc.cio1 = direction;
+            break;
+
+        case ADS1158_GPIO_2:
+            ads1158CurrentConfigs.GPIOc.cio2 = direction;
+            break;
+
+        case ADS1158_GPIO_3:
+            ads1158CurrentConfigs.GPIOc.cio3 = direction;
+            break;
+
+        case ADS1158_GPIO_4:
+            ads1158CurrentConfigs.GPIOc.cio4 = direction;
+            break;
+
+        case ADS1158_GPIO_5:
+            ads1158CurrentConfigs.GPIOc.cio5 = direction;
+            break;
+
+        case ADS1158_GPIO_6:
+            ads1158CurrentConfigs.GPIOc.cio6 = direction;
+            break;
+
+        case ADS1158_GPIO_7:
+            ads1158CurrentConfigs.GPIOc.cio7 = direction;
+            break;
+
+        default:
+            //do nothing
+            break;
+    }
+
+    ads1158ConfigChanged = true;
+}
+
+void io_ads1158_GPIOwrite(ads1158_GPIO_E GPIO, ads1158_GPIO_value_E value)
+{
+    switch(GPIO)
+    {
+        case ADS1158_GPIO_0:
+            ads1158CurrentConfigs.GPIOd.dio0 = value;
+            break;
+
+        case ADS1158_GPIO_1:
+            ads1158CurrentConfigs.GPIOd.dio1 = value;
+            break;
+
+        case ADS1158_GPIO_2:
+            ads1158CurrentConfigs.GPIOd.dio2 = value;
+            break;
+
+        case ADS1158_GPIO_3:
+            ads1158CurrentConfigs.GPIOd.dio3 = value;
+            break;
+
+        case ADS1158_GPIO_4:
+            ads1158CurrentConfigs.GPIOd.dio4 = value;
+            break;
+
+        case ADS1158_GPIO_5:
+            ads1158CurrentConfigs.GPIOd.dio5 = value;
+            break;
+
+        case ADS1158_GPIO_6:
+            ads1158CurrentConfigs.GPIOd.dio6 = value;
+            break;
+
+        case ADS1158_GPIO_7:
+            ads1158CurrentConfigs.GPIOd.dio7 = value;
+            break;
+
+        default:
+            //do nothing
+            break;
+    }
+
+    ads1158ConfigChanged = true;
+}
+
+ads1158_GPIO_value_E io_ads1158_GPIOread(ads1158_GPIO_E GPIO)
+{
+    //TODO: actually do something
+    return ADS1158_GPIO_VALUE_LOW;
+}
+
+io_ads1158_voltage_T io_ads1158_getChannelVoltage(ads1158_channel_E channel)
+{    
+    return ads1158CurrentVoltageValues[channel];
+}
+
+void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages)
+{    
+    memcpy(channelVoltages, ads1158CurrentVoltageValues, (ADS1158_NUM_CHANNEL_IDS * sizeof(io_ads1158_voltage_T))); 
 }

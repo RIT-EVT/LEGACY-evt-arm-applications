@@ -19,6 +19,86 @@
  * ===========================================================================================================================
 */
 
+//TODO: Fix these names (naming convention)
+
+/*channel IDs (see pg 32 of Datasheet) */
+typedef enum ads1158_channel_E
+{
+    ADS1158_CHANNEL_ID_DIFF0  = 0u,
+    ADS1158_CHANNEL_ID_DIFF1  = 1u,
+    ADS1158_CHANNEL_ID_DIFF2  = 2u,
+    ADS1158_CHANNEL_ID_DIFF3  = 3u,
+    ADS1158_CHANNEL_ID_DIFF4  = 4u,
+    ADS1158_CHANNEL_ID_DIFF5  = 5u,
+    ADS1158_CHANNEL_ID_DIFF6  = 6u,
+    ADS1158_CHANNEL_ID_DIFF7  = 7u,
+    ADS1158_CHANNEL_ID_AIN0   = 8u,
+    ADS1158_CHANNEL_ID_AIN1   = 9u,
+    ADS1158_CHANNEL_ID_AIN2   = 10u,
+    ADS1158_CHANNEL_ID_AIN3   = 11u,
+    ADS1158_CHANNEL_ID_AIN4   = 12u,
+    ADS1158_CHANNEL_ID_AIN5   = 13u,
+    ADS1158_CHANNEL_ID_AIN6   = 14u,
+    ADS1158_CHANNEL_ID_AIN7   = 15u,
+    ADS1158_CHANNEL_ID_AIN8   = 16u,
+    ADS1158_CHANNEL_ID_AIN9   = 17u,
+    ADS1158_CHANNEL_ID_AIN10  = 18u,
+    ADS1158_CHANNEL_ID_AIN11  = 19u,
+    ADS1158_CHANNEL_ID_AIN12  = 20u,
+    ADS1158_CHANNEL_ID_AIN13  = 21u,
+    ADS1158_CHANNEL_ID_AIN14  = 22u,
+    ADS1158_CHANNEL_ID_AIN15  = 23u,
+    ADS1158_CHANNEL_ID_OFFSET = 24u,
+    ADS1158_CHANNEL_ID_VCC    = 25u,
+    ADS1158_CHANNEL_ID_TEMP   = 26u,
+    ADS1158_CHANNEL_ID_GAIN   = 27u,
+    ADS1158_CHANNEL_ID_REF    = 28u,
+    ADS1158_NUM_CHANNEL_IDS,
+} ads1158_channel_E;
+
+/*GPIO IDs */
+typedef enum ads1158_GPIO_E
+{
+    ADS1158_GPIO_0  = 0u,
+    ADS1158_GPIO_1  = 1u,
+    ADS1158_GPIO_2  = 2u,
+    ADS1158_GPIO_3  = 3u,
+    ADS1158_GPIO_4  = 4u,
+    ADS1158_GPIO_5  = 5u,
+    ADS1158_GPIO_6  = 6u,
+    ADS1158_GPIO_7  = 7u,
+    ADS1158_NUM_GPIO,
+} ads1158_GPIO_E;
+
+typedef enum ads1158_GPIO_direction_E
+{
+    ADS1158_GPIO_DIRECTION_DEFAULT  = 1u,
+    ADS1158_GPIO_DIRECTION_OUTPUT   = 0u, // GPIO is an output
+    ADS1158_GPIO_DIRECTION_INPUT    = 1u, // GPIO is an input (Default)
+} ads1158_GPIO_direction_E;
+
+typedef enum ads1158_GPIO_value_E
+{
+    ADS1158_GPIO_VALUE_DEFAULT  = 0u,
+    ADS1158_GPIO_VALUE_LOW      = 0u, // GPIO is logic low (default)
+    ADS1158_GPIO_VALUE_HIGH     = 1u, // GPIO is logic high
+} ads1158_GPIO_value_E;
+
+typedef enum ads1158_state_E
+{
+    ADS1158_STATE_RESET_SPI,
+    ADS1158_STATE_RESET,
+    ADS1158_STATE_SETUP_CONFIG,
+    ADS1158_STATE_START_CONVERSION,
+    ADS1158_STATE_READ_DATA,
+    ADS1158_STATE_ERROR,
+} ads1158_state_E;
+
+typedef enum ads1158_errors_E
+{
+    ADS1158_NO_ERRORS,
+    //Populate with errors
+} ads1158_errors_E;
 
 /* ===========================================================================================================================
  * Public Structure definitions
@@ -27,68 +107,18 @@
 
 
 /* ===========================================================================================================================
+ * Public Type definitions
+ * ===========================================================================================================================
+*/
+
+typedef int32_t io_ads1158_voltage_T; // Voltage of the channel stored in uV
+
+/* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
 */
 
-/*
- * It should be noted that on system power-up, if the ADS1158 interface signals are floating or undefined,
- * the interface could wake in an unknown state. This condition is remedied by resetting the interface in
- * three ways: toggle the RESET pin low then high; toggle the CS pin high then low; or hold SCLK inactive
- * for (2^18) + 4096 fCLK cycles.
- *
- * CONFIGURATION GUIDE
- * 
- * Configuration of the ADS1158 involves setting the
- * configuration registers via the SPI interface. After the
- * device is configured for operation, channel data are
- * read from the device through the same SPI interface.
- * The following procedure is recommended to configure
- * the device:
- * 
- * 1. Reset the SPI Interface: Before using the SPI
- * interface, it may be necessary to recover the SPI
- * interface. To reset the interface, set CS high or
- * disable SCLK for 4096 (256) fCLK cycles.
- * 
- * 2. Stop the Converter: Set the START pin low to
- * stop the converter. (I believe this can be done over SPI also)
- * Although not necessary for
- * configuration, this command stops the channel
- * scanning sequence which then points to the first
- * channel after configuration.
- * 
- * 3. Reset the Converter: The reset pin can be
- * pulsed low or a Reset command can be sent.
- * Although not necessary for configuration, reset
- * re-initializes the device into a known state.
- * 
- * 4. Configure the Registers: The registers are
- * configured by writing to them either sequentially
- * or as a group. The user may configure the
- * software in either mode. Any write to the
- * Auto-Scan channel-select registers resets the
- * channel pointer to the channel of highest priority.
- * 
- * 5. Verify Register Data: The register data may be
- * read back for verification of device
- * communications.
- * 
- * 6. Start the Converter: The converter can be
- * started with the START pin or with a Pulse
- * Convert command sent through the interface.
- * 
- * 7. Read Channel Data: The DRDY asserts low
- * when data are ready. The channel data can be
- * read at that time. If DRDY is not used, the
- * updated channel data can be checked by reading
- * the NEW bit in the status byte. The status byte
- * also indicates the origin of the channel data. If
- * the data for a given channel is not read before
- * DRDY asserts low again, the data for that
- * channel is lost and replaced with new channel
- * data.
- *  */
+//Write all of these declarations
 
 /***********************************************************************************
 * Name        : 
