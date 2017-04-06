@@ -528,6 +528,11 @@ void ads1158_setConfigChannelRegisters();
 
 void io_ads1158_init()
 {
+    
+    /* For testing, we are going to toggle the other CHIP SELECT */
+    io_spi_openCS(MC_BOARD_CS_P);
+    /* ---------------------------------------------------------- */
+    
     /* Setup Chip select pic */
     io_spi_openCS(MC_BOARD_CS_ADC);
     /* setup input pins */
@@ -562,8 +567,7 @@ void io_ads1158_init()
 
 
 void io_ads1158_run()
-{
-    
+{   
     //entry functions --------------------------------------------------------------
     if (ads1158StateChanged)
     {
@@ -577,7 +581,6 @@ void io_ads1158_run()
 
     //periodic functions -----------------------------------------------------------
     ads1158_processState();
-    
 
     //exit functions ---------------------------------------------------------------
     if (ads1158StateChanged)
@@ -618,9 +621,6 @@ void ads1158_enterState()
         case ADS1158_STATE_SETUP_CONFIG:
             
             break;
-//        case ADS1158_STATE_START_CONVERSION:
-//            
-//            break;
         case ADS1158_STATE_READ_DATA:
             
             break;
@@ -667,20 +667,6 @@ void ads1158_processState()
             }
 
             break;
-            
-//        case ADS1158_STATE_START_CONVERSION:
-//        	/* Check if any configs got updated */
-//            if(ads1158ConfigChanged)
-//            {
-//                ads1158_writeConfigs();
-//                ads1158ConfigChanged = false;
-//            }
-//
-//    		/* Start Converter */
-//            ads1158_startConverter();
-//
-//            ads1158NextState = ADS1158_STATE_READ_DATA;
-//            break;
 
         case ADS1158_STATE_READ_DATA:
             /* Check if any configs got updated */
@@ -691,14 +677,16 @@ void ads1158_processState()
             }
 
             /* read in data */
+            // This takes 900us for 4 channels confirmed with the oscilloscope
             ads1158_readConversions(4);
-
+            
             /* convert and store data */
-            ads1158_convertVoltages();
+            // This takes FOREVER!! 15 ms = 15,000 us !!!
+            // Speed it up and/or call it in a slower loop
+            //ads1158_convertVoltages();
 
             break;
             
-
         default:
             /*
              * We should never get here, if we do we set the state enum to an illegal value, reset it to a safe state
@@ -711,7 +699,6 @@ void ads1158_processState()
     {
         ads1158StateChanged = true;
     }
-    
 }
 
 void ads1158_exitState()
@@ -729,10 +716,6 @@ void ads1158_exitState()
             ads1158LEDActive = true;
             
             break;
-//        case ADS1158_STATE_START_CONVERSION:
-//            //Make this a function
-//            //MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_LOW);
-//            break;
         case ADS1158_STATE_READ_DATA:
 
             break;

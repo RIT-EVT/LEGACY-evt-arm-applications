@@ -26,7 +26,7 @@ void IO_init()
     // mode 3 because this is required by the LTC chip as per the Arduino documentation
     // no reason middle sample was chosen, seems like a middle sample should be reasonable
     io_spi_setRequestedSyncMode(IO_SPI_FOSC_8);
-    io_spi_setRequestedBusMode(IO_SPI_MODE_11);
+    io_spi_setRequestedBusMode(IO_SPI_MODE_11); // FOR THE ADC: Both 11 and 00 seem to work identically well
     io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID);
    
     io_spi_init();
