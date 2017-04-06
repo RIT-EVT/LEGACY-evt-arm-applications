@@ -5,10 +5,11 @@
 """
 
 import sys
-import dbcParser
+from dbcParser import *
 
 
 spaces_for_tab = "    "  # 4 spaces instead of tab character
+can_msg_structPtr = "io_can_message_S"
 
 
 def generateStructDefinition(message):
@@ -80,7 +81,7 @@ def generatePackagingFunction(message, function_header):
     bits_taken = 0
     src_var_name = "*data"
     signal_number = 0
-    current_signal = signals_lst[0]
+    current_signal = signal_lst[0]
     bits_left_in_signal = current_signal.Length()
     op_str = list()
 
@@ -91,15 +92,17 @@ def generatePackagingFunction(message, function_header):
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["((" + src_var_name + "." + current_signal.Name() + " & " +
-                           getBitMaskString(bits_left_in_signal) + ") << " +
-                           str(bits_left_in_elem - bits_left_in_signal)]
+                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " & " + \
+                           getBitMaskString(bits_left_in_signal) + ") << " + \
+                           str(bits_left_in_elem - bits_left_in_signal) + ")"]
                 bits_left_in_elem -= bits_left_in_signal
                 signal_number += 1
+                if signal_number == len(signal_lst):
+                    break
                 current_signal = signal_lst[signal_number]
                 bits_left_in_signal = current_signal.Length()
             else:
-                op_str = ["((" + src_var_name + "." + current_signal.Name() + " >> " +
+                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
                           str(bits_left_in_signal - bits_left_in_elem) + ") & 0xff)"]
                 bits_left_in_signal -= bits_left_in_elem
                 bits_left_in_elem = 0
@@ -119,6 +122,19 @@ def generatePackagingFunction(message, function_header):
     return func_str
 
 
+def generateCaseStatement(id, func_call):
+    """
+    Generates the case statement for calling the function.
+    """
+    case_header = (spaces_for_tab*2) + "case NUMBER:\n" + (spaces_for_tab*2) + "{\n"
+    case_header.replace("NUMBER", str(id))
+
+    statement = (spaces_for_tab*3) + func_call + "(&data, &message);\n"
+    end_case = (spaces_for_tab*3) + "break;\n" + (spaces_for_tab*2) + "}\n"
+
+    return case_header + statement + end_case
+
+
 def getBitMaskString(n):
     """
     Takes a number n and returns a hexadecimal bitmask to get n LSBs from a
@@ -132,12 +148,25 @@ def getBitMaskString(n):
     """
     number = (2 ** n) - 1
     temp_hex = hex(number).lstrip('0x')
-    if len(temp_hex == 1):
+    if len(temp_hex) == 1:
         temp_hex = '0x0' + temp_hex
     else:
         temp_hex = '0x' + temp_hex
 
     return temp_hex
+
+
+def addPreprocessorFlag(txNode, code_snippet):
+    """
+    Surrounds a code snippet in preprocessor conditionals so HEX files don't
+    get super bloated.
+    """
+    ifdef_open_tag = "#ifdef __DEVICE_DEFAULT__"
+    ifdef_closing_tag "#endif /* __DEVICE_DEFAULT__ */"
+
+    new_code = ifdef_open_tag + "\n" + code_snippet + "\n" + ifdef_closing_tag
+
+    return new_code.replace("DEFAULT", txNode.upper())
 
 
 def main(args):
@@ -154,23 +183,27 @@ def main(args):
 
     if dbc_file_path == '':
         print("No file path for the DBC file specified.")
-        return
+        dbc_file_path = 'test_EVT_CAN.dbc'
 
     candb = CANDatabase(dbc_file_path).Load()
+    headerFile_typedefs = ""
+
 
     for message in candb:
         (msg_typedef, msg_type_name) = generateStructDefinition(message)
 
         packFcn_name = "package_" + message.Name()
-        msg_packFcn_declaration = "void " + packFcn_name + "(" + msg_type_name +
-                                  " * data, " + can_msg_structPtr +
+        msg_packFcn_declaration = "void " + packFcn_name + "(" + msg_type_name + \
+                                  " * data, " + can_msg_structPtr + \
                                   " * message);\n"
         packFcn_header = msg_packFcn_declaration.rstrip(';\n')
         
         function_def = generatePackagingFunction(message, packFcn_header)
 
-        # insert into appropriate positions in files
+        case_statement = generateCaseStatement(message.CANID(), packFcn_name)
         
+        # now add the preprocessor conditional
+        msg_typedef = addPreprocessorFlag(message.TransmittingNode(), msg_typedef)
 
 
 if __name__ == "__main__":

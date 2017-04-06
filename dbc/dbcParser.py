@@ -145,6 +145,8 @@ class CANDatabase:
                         message.AddAttribute(new_attr)
                         break
 
+        self._iter_index = 0
+
         return self
 
     def Name(self):
@@ -246,9 +248,10 @@ class CANMessage:
         Defines the next CANSignal object to be returned in an iteration.
         """
         if self._iter_index == len(self._signals):
+            self._iter_index = 0
             raise StopIteration
         self._iter_index += 1
-        return self._signals[self._iter_index]
+        return self._signals[self._iter_index-1]
 
     def AddSignal(self, signal):
         """
@@ -313,6 +316,9 @@ class CANMessage:
 
     def TransmittingNode(self):
         return self._txNode
+
+    def DLC(self):
+        return self._dlc
 
 
 class CANSignal:
