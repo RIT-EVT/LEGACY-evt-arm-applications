@@ -27,7 +27,7 @@ void IO_init()
     // no reason middle sample was chosen, seems like a middle sample should be reasonable
     io_spi_setRequestedSyncMode(IO_SPI_FOSC_8);
     io_spi_setRequestedBusMode(IO_SPI_MODE_11);
-    io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID); 
+    io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID);
    
     io_spi_init();
     

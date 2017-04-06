@@ -6,6 +6,7 @@
 #include "IO_ADS1158.h"
 #include "IO_SPI.h"
 #include "MC_board.h"
+#include "MC_processor.h"
 #include <string.h> //Included for memcpy
 
 /* ===========================================================================================================================
@@ -27,8 +28,8 @@
 
 #define ADS1158_VOLTS_TO_MICROVOLTS   (1000000)
 
-#define ADS1158_GPIO_LED     (4)
-#define ADS1158_GPIO_START   (3)
+//#define ADS1158_GPIO_LED     (4)
+//#define ADS1158_GPIO_START   (3)
 
 
 
@@ -512,7 +513,7 @@ void ads1158_writeConfigs();
 uint8_t ads1158_verifyConfigs();
 void ads1158_startConverter();
 uint8_t ads1158DataReady();
-void ads1158_readConversions();
+void ads1158_readConversions(uint8_t numChannels);
 void ads1158_convertVoltages();
 void ads1158_defaultGPIOConfig();
 void ads1158_defaultEnabledChannels();
@@ -527,7 +528,6 @@ void ads1158_setConfigChannelRegisters();
 
 void io_ads1158_init()
 {
-
     /* Setup Chip select pic */
     io_spi_openCS(MC_BOARD_CS_ADC);
     /* setup input pins */
@@ -536,6 +536,11 @@ void io_ads1158_init()
     MC_pin_setDirection(MC_BOARD_ADCSTART, MC_PIN_OUTPUT);
     MC_pin_setDirection(MC_BOARD_ADC_RESET, MC_PIN_OUTPUT);
     MC_pin_setDirection(MC_BOARD_PWDN, MC_PIN_OUTPUT);
+    
+    /* Start the Reset and Powerdown pins high so the device turns on */
+    //Turn into functions!
+    MC_GPIO_write(MC_BOARD_ADC_RESET, MC_PIN_HIGH);
+    MC_GPIO_write(MC_BOARD_PWDN, MC_PIN_HIGH);
 
     ads1158CurrentState = ADS1158_STATE_RESET_SPI;
     ads1158NextState    = ADS1158_STATE_RESET_SPI;
@@ -548,7 +553,7 @@ void io_ads1158_init()
     
     /* Setup ADS1158 on board GPIOs */
     io_ads1158_setGPIODirection(ADS1158_GPIO_LED, ADS1158_GPIO_DIRECTION_OUTPUT);
-    ads1158CurrentLEDState = ADS1158_GPIO_VALUE_HIGH;
+    ads1158CurrentLEDState = ADS1158_GPIO_VALUE_LOW;
     io_ads1158_GPIOwrite(ADS1158_GPIO_LED, ads1158CurrentLEDState);
     
     io_ads1158_setGPIODirection(ADS1158_GPIO_START, ADS1158_GPIO_DIRECTION_OUTPUT);
@@ -613,9 +618,9 @@ void ads1158_enterState()
         case ADS1158_STATE_SETUP_CONFIG:
             
             break;
-        case ADS1158_STATE_START_CONVERSION:
-            
-            break;
+//        case ADS1158_STATE_START_CONVERSION:
+//            
+//            break;
         case ADS1158_STATE_READ_DATA:
             
             break;
@@ -653,7 +658,7 @@ void ads1158_processState()
         	/* Check if config registers wrote correctly */
             if (ads1158_verifyConfigs())
             {
-                ads1158NextState = ADS1158_STATE_START_CONVERSION;
+                ads1158NextState = ADS1158_STATE_READ_DATA;
             }
             else
             {
@@ -663,36 +668,34 @@ void ads1158_processState()
 
             break;
             
-        case ADS1158_STATE_START_CONVERSION:
-        	/* Check if any configs got updated */
+//        case ADS1158_STATE_START_CONVERSION:
+//        	/* Check if any configs got updated */
+//            if(ads1158ConfigChanged)
+//            {
+//                ads1158_writeConfigs();
+//                ads1158ConfigChanged = false;
+//            }
+//
+//    		/* Start Converter */
+//            ads1158_startConverter();
+//
+//            ads1158NextState = ADS1158_STATE_READ_DATA;
+//            break;
+
+        case ADS1158_STATE_READ_DATA:
+            /* Check if any configs got updated */
             if(ads1158ConfigChanged)
             {
                 ads1158_writeConfigs();
                 ads1158ConfigChanged = false;
             }
 
-    		/* Start Converter */
-            ads1158_startConverter();
+            /* read in data */
+            ads1158_readConversions(4);
 
-            ads1158NextState = ADS1158_STATE_READ_DATA;
-            break;
+            /* convert and store data */
+            ads1158_convertVoltages();
 
-        case ADS1158_STATE_READ_DATA:
-            //if (ads1158DataReady())
-            if (true)
-            {
-                /* read in data */
-                ads1158_readConversions();
-                
-                /* convert and store data */
-                ads1158_convertVoltages();
-
-                ads1158NextState = ADS1158_STATE_START_CONVERSION;
-            }
-            else
-            {
-                //Do nothing, we need to do this state again
-            }
             break;
             
 
@@ -719,16 +722,17 @@ void ads1158_exitState()
 
             break;
         case ADS1158_STATE_RESET:
-
+            MC_GPIO_write(MC_BOARD_ADC_RESET, MC_PIN_HIGH);
             break;
         case ADS1158_STATE_SETUP_CONFIG:
             /* Configuration and setup has successfully completed, blink the LED */
             ads1158LEDActive = true;
             
             break;
-        case ADS1158_STATE_START_CONVERSION:
-            MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_LOW);
-            break;
+//        case ADS1158_STATE_START_CONVERSION:
+//            //Make this a function
+//            //MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_LOW);
+//            break;
         case ADS1158_STATE_READ_DATA:
 
             break;
@@ -797,7 +801,7 @@ uint8_t ads1158_verifyConfigs()
     /*read all of the config registers */
     io_spi_read(deviceConfigRegisters, ADS1158_NUM_REGISTERS);
 
-    for (i = 0; i++; i < ADS1158_NUM_REGISTERS)
+    for(i = 0; i < ADS1158_NUM_REGISTERS; i++)
     {
         if (0 == i)
         {
@@ -851,6 +855,7 @@ uint8_t ads1158_verifyConfigs()
         }
         */
     }
+    io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
 
     return returnValue;
 }
@@ -858,41 +863,62 @@ uint8_t ads1158_verifyConfigs()
 
 void ads1158_startConverter()
 {
-    MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_HIGH);
+    //MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_HIGH);
+    //MC_GPIO_write(MC_BOARD_ADCSTART, MC_PIN_LOW);
+    LATBbits.LATB4 = 1U;
+    LATBbits.LATB4 = 0U;
 }
 
 
 uint8_t ads1158DataReady()
 {
     return (MC_PIN_LOW == MC_GPIO_read(MC_BOARD_DRDY));
+    //return (MC_PIN_LOW == (MC_PIN_STATES_E)PORTAbits.RA5);
 }
 
 
-void ads1158_readConversions()
+void ads1158_readConversions(uint8_t numChannels)
 {
-    ads1158_command_byte_S command;
-    uint8_t channel;
-    ads1158_channel_data_S temp;
+    static ads1158_command_byte_S command;
+    uint8_t i;
+    ads1158_channel_data_S tempStatus;
+    uint8_t channelID;
 
     /* Setup the command to be sent */
     command.commandBits = ADS1158_COMMAND_CHANNEL_DATA_READ_COMMAND;
     command.multipleRegisterAccess = ADS1158_MULTIPLE_REGISTER_ACCESS_ENABLED;
     command.registerAddress = ADS1158_REGISTER_DONT_CARE;
     
-    /* write the read command */
-    io_spi_toggleCSLow(MC_BOARD_CS_ADC);
-    io_spi_write(&(command.command), 1);
-
     /* read all of the relevant registers */
-    for (channel = 0; channel++; channel < ads1158NumEnabledChannels)
-    {
+    for(i = 0; i < numChannels; i++)
+    {   
+        /* Must do a start pin pulse BEFORE the read command in order to increment the ADC to the next channel before reading! */
+        /* Must also do a start pin pulse BEFORE each channel read. 1 start pin pulse = 1 channel converted */
+        /* Start Converter */
+        ads1158_startConverter();
+        while (!ads1158DataReady()) 
+        {
+        /* do nothing - waiting for the data to be ready */
+        } 
+        
+        /* On the First read, make sure we send the read command first */
+        if (0 == i)
+        {
+            /* write the read command */
+            io_spi_toggleCSLow(MC_BOARD_CS_ADC);
+            io_spi_write(&(command.command), 1);
+        }
+        
         /* See page 29 of the data sheet for the order that the ADS clocks data out */
-        io_spi_read(&(temp.status), 1);
+        io_spi_read(&(tempStatus.status), 1);
+        
         /* Get the Channel ID from the status Byte, use it to make sure the data gets set to the correct channel in storage */
-        ads1158CurrentConversionValues[temp.channelID].status = temp.status;
-        io_spi_read(&(ads1158CurrentConversionValues[temp.channelID].dataMSB), 1);
-        io_spi_read(&(ads1158CurrentConversionValues[temp.channelID].dataLSB), 1);
+        channelID = tempStatus.channelID;
+        ads1158CurrentConversionValues[channelID].status = tempStatus.status;
+        io_spi_read(&(ads1158CurrentConversionValues[channelID].dataMSB), 1);
+        io_spi_read(&(ads1158CurrentConversionValues[channelID].dataLSB), 1);
     }
+    io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
 }
 
 void ads1158_convertVoltages()
@@ -906,7 +932,7 @@ void ads1158_convertVoltages()
     /* Convert all channel voltages *EXCEPT* for reference channel
      * Voltage = code * VREF / 30720
      */
-    for (i = 0; i++; i < ADS1158_CHANNEL_ID_REF)
+    for(i = 0; i < ADS1158_CHANNEL_ID_REF; i++)
     {
         ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] ) / ADS1158_VOLTAGE_DIVISOR );
     }
@@ -914,23 +940,23 @@ void ads1158_convertVoltages()
 
 void ads1158_defaultGPIOConfig()
 {
-    ads1158CurrentConfigs.GPIOc.cio0 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio1 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio2 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio3 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio4 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio5 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio6 = ADS1158_GPIO_DIRECTION_OUTPUT;
-    ads1158CurrentConfigs.GPIOc.cio7 = ADS1158_GPIO_DIRECTION_OUTPUT;
+    ads1158CurrentConfigs.GPIOc.cio0 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio1 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio2 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio3 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio4 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio5 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio6 = ADS1158_GPIO_DIRECTION_INPUT;
+    ads1158CurrentConfigs.GPIOc.cio7 = ADS1158_GPIO_DIRECTION_INPUT;
 
-    ads1158CurrentConfigs.GPIOd.dio0 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio1 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio2 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio3 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio4 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio5 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio6 = ADS1158_GPIO_VALUE_HIGH;
-    ads1158CurrentConfigs.GPIOd.dio7 = ADS1158_GPIO_VALUE_HIGH;
+    ads1158CurrentConfigs.GPIOd.dio0 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio1 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio2 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio3 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio4 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio5 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio6 = ADS1158_GPIO_VALUE_LOW;
+    ads1158CurrentConfigs.GPIOd.dio7 = ADS1158_GPIO_VALUE_LOW;
 }
 
 void ads1158_defaultEnabledChannels()
@@ -961,7 +987,7 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_ENABLED;
     ads1158_countEnabledChannels();
@@ -969,9 +995,9 @@ void ads1158_defaultEnabledChannels()
 
 void ads1158_countEnabledChannels()
 {
-    int i;
+    uint8_t i;
     ads1158NumEnabledChannels = 0;
-    for(i = 0; i++; i < ADS1158_NUM_CHANNEL_IDS)
+    for(i = 0; i < ADS1158_NUM_CHANNEL_IDS; i++)
     {
         if (ads1158EnabledChannels[i] == ADS1158_CHANNEL_ENABLED)
         {
