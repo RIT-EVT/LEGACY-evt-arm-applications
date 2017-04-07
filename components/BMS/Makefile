@@ -54,7 +54,7 @@ RANLIB=ranlib
 build: .build-post
 
 .build-pre:
-# Add your pre 'build' code here...
+	"../../dbc/populateNetworkManager.py" "test_EVT_CAN.dbc"
 
 .build-post: .build-impl
 # Add your post 'build' code here...
