@@ -58,6 +58,8 @@ void io_networkManager_processFrame(uint16_t id, void * data)
         }
     }
 
+    io_can_transmitMessage(&message);
+
     return;
 }
 
