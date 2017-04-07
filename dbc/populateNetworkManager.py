@@ -5,11 +5,18 @@
 """
 
 import sys
+import os
 from dbcParser import *
 
 
 spaces_for_tab = "    "  # 4 spaces instead of tab character
 can_msg_structPtr = "io_can_message_S"
+codebase_dir = os.path.dirname(os.path.dirname( __file__ ))
+networkManager_hFile = "IO_networkManager_BASE.h"
+networkManager_cFile = "IO_networkManager_BASE.c"
+ioFilePath = os.path.join(codebase_dir, "shared", "IO")
+hFilePath = os.path.join(ioFilePath, networkManager_hFile)
+cFilePath = os.path.join(ioFilePath, networkManager_cFile)
 
 
 def generateStructDefinition(message):
@@ -127,7 +134,7 @@ def generateCaseStatement(id, func_call):
     Generates the case statement for calling the function.
     """
     case_header = (spaces_for_tab*2) + "case NUMBER:\n" + (spaces_for_tab*2) + "{\n"
-    case_header.replace("NUMBER", str(id))
+    case_header = case_header.replace("NUMBER", str(id))
 
     statement = (spaces_for_tab*3) + func_call + "(&data, &message);\n"
     end_case = (spaces_for_tab*3) + "break;\n" + (spaces_for_tab*2) + "}\n"
@@ -162,11 +169,11 @@ def addPreprocessorFlag(txNode, code_snippet):
     get super bloated.
     """
     ifdef_open_tag = "#ifdef __DEVICE_DEFAULT__"
-    ifdef_closing_tag "#endif /* __DEVICE_DEFAULT__ */"
+    ifdef_closing_tag = "#endif /* __DEVICE_DEFAULT__ */"
 
     new_code = ifdef_open_tag + "\n" + code_snippet + "\n" + ifdef_closing_tag
 
-    return new_code.replace("DEFAULT", txNode.upper())
+    return "\n" + new_code.replace("DEFAULT", txNode.upper()) + "\n"
 
 
 def main(args):
@@ -177,7 +184,7 @@ def main(args):
     dbc_file_path = ''
 
     for arg in args:
-        if '.dbc' in arg:
+        if arg.endswith('.dbc'):
             dbc_file_path = arg
             break
 
@@ -186,8 +193,10 @@ def main(args):
         dbc_file_path = 'test_EVT_CAN.dbc'
 
     candb = CANDatabase(dbc_file_path).Load()
-    headerFile_typedefs = ""
-
+    hFile_typedefs = ""
+    cFile_cases = ""
+    cFile_definitions = ""
+    cFile_declarations = ""
 
     for message in candb:
         (msg_typedef, msg_type_name) = generateStructDefinition(message)
@@ -203,7 +212,35 @@ def main(args):
         case_statement = generateCaseStatement(message.CANID(), packFcn_name)
         
         # now add the preprocessor conditional
-        msg_typedef = addPreprocessorFlag(message.TransmittingNode(), msg_typedef)
+        node = message.TransmittingNode()
+        hFile_typedefs += addPreprocessorFlag(node, msg_typedef)
+        cFile_declarations += addPreprocessorFlag(node, msg_packFcn_declaration)
+        cFile_definitions += addPreprocessorFlag(node, function_def)
+        cFile_cases += addPreprocessorFlag(node, case_statement)
+
+    # populate the header file
+    with open(hFilePath, 'r') as file:
+        file_text = file.read()
+
+    file_text = file_text.replace("/* GENERATED STRUCTS */", hFile_typedefs)
+
+    with open(hFilePath.replace("_BASE", ""), 'w') as file:
+        file.write(file_text)
+
+    # populate the source code file
+    with open(cFilePath, 'r') as file:
+        file_text = file.read()
+
+    file_text = file_text.replace("/* GENERATED DECLARATIONS */", cFile_declarations)
+    file_text = file_text.replace("/* CASE STATEMENT REPLACEMENT */", cFile_cases)
+    file_text = file_text.replace("/* GENERATED FUNCTION DEFINITIONS */", cFile_definitions)
+
+    with open(cFilePath.replace("_BASE", ""), 'w') as file:
+        file.write(file_text)
+
+    print("Code has successfully been generated for the Network Manager!\n")
+
+    return
 
 
 if __name__ == "__main__":
