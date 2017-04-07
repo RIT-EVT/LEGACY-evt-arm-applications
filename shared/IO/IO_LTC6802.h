@@ -49,10 +49,13 @@ typedef struct io_ltc6802_voltageData
  * Public function declarations
  * ===========================================================================================================================
  */
-void io_ltc6802_updateDischargeStatus();
+void io_ltc6802_updateDischargeStatus(uint16_t *cells);
 void io_ltc6802_setNumBoards(uint8_t numBoards);
 io_ltc6802_cellV* io_ltc6802_getCellVoltages();
 void io_ltc6802_stateMachine();
+void io_ltc6802_init();
+void io_ltc6802_setTOS(uint8_t tos);
+void io_ltc6802_setVMODE(uint8_t vmode);
 
 /* For board validation */
 void io_ltc6802_testLTC();

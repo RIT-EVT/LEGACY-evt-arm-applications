@@ -10,6 +10,7 @@
 //#include "IO_UART.h"
 #include "IO_SPI.h"
 #include "IO_ADS1158.h"
+#include "IO_LTC6802.h"
 #include "MC_board.h"
 
 void IO_init()
