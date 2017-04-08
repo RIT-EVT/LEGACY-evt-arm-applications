@@ -8,7 +8,7 @@
 #include "MC_board.h"
 #include "MC_processor.h"
 #include "MC_register_defaults.h"
-#include "plib/usart.h"
+#include "usart.h"
 
 /* ========================================================================
  * Private Macro Definitions

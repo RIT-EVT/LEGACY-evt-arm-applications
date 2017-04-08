@@ -7,6 +7,7 @@
 #include "IO_LTC6802.h"
 #include "IO_SPI.h"
 #include "MC_board.h"
+#include "EVT_std_debug.h"
 
 /* ========================================================================
  * Private Macro Definitions
@@ -147,8 +148,8 @@ typedef enum ltc6802_GPIO_E
 
 typedef enum ltc6802_watchdog_timer_E
 {
-    LTC6802_WATCHDDOG_LOW        = 0u, /* (read only) WDTB pin at logic â??0â?? */
-    LTC6802_WATCHDDOG_HIGH       = 1u, /* (read only) WDTB pin at logic â??1â?? */
+    LTC6802_WATCHDDOG_LOW        = 0u, /* (read only) WDTB pin at logic '0' */
+    LTC6802_WATCHDDOG_HIGH       = 1u, /* (read only) WDTB pin at logic '1' */
 } ltc6802_watchdog_timer_E;
 
 typedef enum ltc6802_discharge_cell_E
@@ -406,9 +407,9 @@ void io_ltc6802_setVMODE(uint8_t vmode)
  * ASSUMES INDEX 0 IS THE BOTTOM BOARD, AS IT IS REQUIRED TO WRITE CONFIGS IN ORDER FROM TOP TO BOTTOM */
 void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
 {
-    uint8_t boardNum;
-    unsigned char configArray[CONFIG_ARR_SIZE * MAX_NUM_BOARDS];
-    unsigned char command[1];
+    int8_t boardNum;
+    uint8_t configArray[CONFIG_ARR_SIZE];
+    uint8_t command[1];
     command[0] = LTC6802_CMD_WRITE_CONFIG;
     
     
@@ -416,17 +417,17 @@ void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
     io_spi_write(command, 1);
     
     /* Populate configuration array with new desired config for each board */
-    for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
+    for(boardNum = ltc6802TotalBoards-1; boardNum >= 0; boardNum--)
     {
-        configArray[0] = configReg[ltc6802TotalBoards - boardNum-1].CFGR0;
-        configArray[1] = configReg[ltc6802TotalBoards - boardNum-1].CFGR1;
-        configArray[2] = configReg[ltc6802TotalBoards - boardNum-1].CFGR2;
-        configArray[3] = configReg[ltc6802TotalBoards - boardNum-1].CFGR3;
-        configArray[4] = configReg[ltc6802TotalBoards - boardNum-1].CFGR4;
-        configArray[5] = configReg[ltc6802TotalBoards - boardNum-1].CFGR5;
+        configArray[0] = configReg[boardNum].CFGR0;
+        configArray[1] = configReg[boardNum].CFGR1;
+        configArray[2] = configReg[boardNum].CFGR2;
+        configArray[3] = configReg[boardNum].CFGR3;
+        configArray[4] = configReg[boardNum].CFGR4;
+        configArray[5] = configReg[boardNum].CFGR5;
 		
 		/* Send the data to the config registers (TOP -> MID -> BOTTOM) */
-		io_spi_write(configArray, CONFIG_ARR_SIZE * MAX_NUM_BOARDS);
+		io_spi_write(configArray, CONFIG_ARR_SIZE);
     }
     
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
@@ -438,8 +439,8 @@ void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
 void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 {
     uint8_t boardNum;
-    unsigned char configArray[CONFIG_ARR_SIZE];
-    unsigned char command[1];
+    uint8_t configArray[CONFIG_ARR_SIZE];
+    uint8_t command[1];
     command[0] = LTC6802_CMD_READ_CONFIG;
     
     /* Read the data from the config registers (BOTTOM -> MID -> TOP) */
@@ -451,7 +452,7 @@ void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
     {
         io_spi_read(configArray, CONFIG_ARR_SIZE);
         
-        /* Boards are being read from bottom to top, start at top index */
+        /* Boards are being read from bottom to top */
         configRead[boardNum].CFGR0 = configArray[0];
         configRead[boardNum].CFGR1 = configArray[1];
         configRead[boardNum].CFGR2 = configArray[2];
@@ -652,40 +653,30 @@ void io_ltc6802_testLTC()
 	
 	ltc6802_writeConfig(ltc6802Config);
     ltc6802_readConfig(testReadConfig);
-	ltc6802_writeConfig(ltc6802Config);
-	ltc6802_readConfig(testReadConfig);
-#if 0
-	if(ltc6802Config[0].CFGR0 != testReadConfig[0].CFGR0)
-	{
-		printf("CFGR0 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR0, testReadConfig[0].CFGR0);
-	}
-	if(ltc6802Config[0].CFGR1 != testReadConfig[0].CFGR1)
-	{
-		printf("CFGR1 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR1, testReadConfig[0].CFGR1);
-	}
-	if(ltc6802Config[0].CFGR2 != testReadConfig[0].CFGR2)
-	{
-		printf("CFGR2 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR2, testReadConfig[0].CFGR2);
-	}
-	if(ltc6802Config[0].CFGR3 != testReadConfig[0].CFGR3)
-	{
-		printf("CFGR3 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR3, testReadConfig[0].CFGR3);
-	}
-	if(ltc6802Config[0].CFGR4 != testReadConfig[0].CFGR4)
-	{
-		printf("CFGR4 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR4, testReadConfig[0].CFGR4);
-	}
-	if(ltc6802Config[0].CFGR5 != testReadConfig[0].CFGR5)
-	{
-		printf("CFGR5 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802Config[0].CFGR5, testReadConfig[0].CFGR5);
-	}
-#endif
+	
+	
+    DEBUG_ASSERT((testReadConfig[0].WDT), "WATCHDOG TRIPPED");
+    DEBUG_ASSERT((!(testReadConfig[0].WDT)), "NO WATCHDOG ERRORS");
+
+	DEBUG_ASSERT(((ltc6802Config[0].CFGR0 & 0x7F) == (testReadConfig[0].CFGR0 & 0x7F)), "CFGR0 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR0);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR0);
+    DEBUG_ASSERT((ltc6802Config[0].CFGR1 == testReadConfig[0].CFGR1), "CFGR1 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR1);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR1);
+	DEBUG_ASSERT((ltc6802Config[0].CFGR2 == testReadConfig[0].CFGR2), "CFGR2 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR2);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR2);
+    DEBUG_ASSERT((ltc6802Config[0].CFGR3 == testReadConfig[0].CFGR3), "CFGR3 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR3);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR3);
+    DEBUG_ASSERT((ltc6802Config[0].CFGR4 == testReadConfig[0].CFGR4), "CFGR4 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR4);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR4);
+    DEBUG_ASSERT((ltc6802Config[0].CFGR5 == testReadConfig[0].CFGR5), "CFGR5 ERROR");
+    printf("Value written: %d\n\r", ltc6802Config[0].CFGR5);
+    printf("Value read: %d\n\r", testReadConfig[0].CFGR5);
+
 }
 
 

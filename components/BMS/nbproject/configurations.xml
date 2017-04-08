@@ -25,6 +25,7 @@
           <itemPath>../../shared/IO/IO_UART.h</itemPath>
           <itemPath>../../shared/IO/IO_ADS1158.h</itemPath>
           <itemPath>../../shared/IO/IO_LTC6802.h</itemPath>
+          <itemPath>../../shared/IO/IO_UART.h</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -221,6 +222,7 @@
           <itemPath>../../shared/IO/IO_UART.c</itemPath>
           <itemPath>../../shared/IO/IO_ADS1158.c</itemPath>
           <itemPath>../../shared/IO/IO_LTC6802.c</itemPath>
+          <itemPath>../../shared/IO/IO_UART.c</itemPath>
         </logicalFolder>
         <logicalFolder name="MC" displayName="MC" projectFiles="true">
           <logicalFolder name="PIC" displayName="PIC" projectFiles="true">
@@ -1259,10 +1261,10 @@
       </makeCustomizationType>
       <HI-TECH-COMP>
         <property key="asmlist" value="true"/>
-        <property key="define-macros" value="REV3_2"/>
+        <property key="define-macros" value="REV3_2;EVT_DEBUG"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
-                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;..\..\shared\Microchip\include;..\..\shared\Microchip\include\plib;..\..\shared\Microchip\include\processors"/>
+                  value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\Microchip\include\plib;..\..\shared\interruptHandler"/>
         <property key="favor-optimization-for" value="-speed,+space"/>
         <property key="identifier-length" value="255"/>
         <property key="operation-mode" value="free"/>
