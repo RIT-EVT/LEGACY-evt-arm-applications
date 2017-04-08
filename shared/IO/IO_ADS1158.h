@@ -113,7 +113,7 @@ typedef enum ads1158_errors_E
  * ===========================================================================================================================
 */
 
-typedef int32_t io_ads1158_voltage_T; // Voltage of the channel stored in uV
+typedef uint32_t io_ads1158_voltage_T; // Voltage of the channel stored in uV
 
 /* ===========================================================================================================================
  * Public function declarations

@@ -199,8 +199,8 @@ typedef enum ads1158_over_voltage_flag_E
 
 typedef enum ads1158_supply_under_voltage_E
 {
-    ADS1158_SUPPLY_GOOD           = 0u, // The (AVDD â€“ AVSS) value is above 4.3V
-    ADS1158_SUPPLY_UNDER_VOLTAGE  = 1u, // The (AVDD â€“ AVSS) value has fallen below 4.3V
+    ADS1158_SUPPLY_GOOD           = 0u, // The (AVDD â?? AVSS) value is above 4.3V
+    ADS1158_SUPPLY_UNDER_VOLTAGE  = 1u, // The (AVDD â?? AVSS) value has fallen below 4.3V
 } ads1158_supply_under_voltage_E;
 
 typedef enum ads1158_command_E
@@ -333,7 +333,7 @@ typedef union ads1158_sysred_S
         //lsb
         uint8_t offset :1;  //Select the offset channel for auto-scan mode - ads1158_channel_enable_E
                             /* The differential output of the multiplexer is shorted together and set to a common-mode voltage of 
-                             * (AVDD â€“ AVSS)/2. Ideally, the code from this register function is 0h, but varies because of the noise of the
+                             * (AVDD â?? AVSS)/2. Ideally, the code from this register function is 0h, but varies because of the noise of the
                              * ADC and offsets stemming from the ADC and external signal conditioning. This register can be used
                              * to calibrate or track the offset of the ADS1158 and external signal conditioning.
                              */
@@ -451,7 +451,7 @@ typedef struct ads1158_channel_data_S
              * The output data of the ADC may not be valid under low power-supply conditions. */
             uint8_t powerSupplyUnderVoltage  :1; // ads1158_supply_under_voltage_E
             
-            /* During over-range, the output code of the converter clips to either positive FS (VIN â‰¥ 1.06 Ã— VREF) or negative FS (VIN â‰¤ â€“1.06 Ã— VREF). 
+            /* During over-range, the output code of the converter clips to either positive FS (VIN â?¥ 1.06 Ã? VREF) or negative FS (VIN â?¤ â??1.06 Ã? VREF). 
              * This bit, with the MSB of the data, can be used to detect positive or negative over-range conditions. */
             uint8_t overVoltageFlag          :1; // ads1158_over_voltage_flag_E 
             uint8_t newFlag                  :1; // ads1158_new_status_E
@@ -542,7 +542,7 @@ void io_ads1158_init()
     MC_pin_setDirection(MC_BOARD_ADC_RESET, MC_PIN_OUTPUT);
     MC_pin_setDirection(MC_BOARD_PWDN, MC_PIN_OUTPUT);
     
-    /* Start the Reset and Powerdown pins high so the device turns on */
+    /* Start the Reset and Power down pins high so the device turns on */
     //Turn into functions!
     MC_GPIO_write(MC_BOARD_ADC_RESET, MC_PIN_HIGH);
     MC_GPIO_write(MC_BOARD_PWDN, MC_PIN_HIGH);
@@ -676,14 +676,26 @@ void ads1158_processState()
                 ads1158ConfigChanged = false;
             }
 
+            //////////////////////////////////////////////////////////////////////////////////
+            //io_spi_toggleCSHigh(MC_BOARD_CS_P);
+            LATAbits.LATA3 = 1U;
+            //////////////////////////////////////////////////////////////////////////////////
             /* read in data */
             // This takes 900us for 4 channels confirmed with the oscilloscope
-            ads1158_readConversions(4);
+            // 300 us for 1 channel
+            ads1158_readConversions(2);
+            
             
             /* convert and store data */
-            // This takes FOREVER!! 15 ms = 15,000 us !!!
+            // This takes FOREVER!! 15 ms = 15,000 us for all 30 channels !!!
             // Speed it up and/or call it in a slower loop
-            //ads1158_convertVoltages();
+            // ~ 600 us for 1 channel (no ref, oscope measured)
+            ads1158_convertVoltages();
+            
+            /////////////////////////////////////////////////////////////////////////////////
+            //io_spi_toggleCSLow(MC_BOARD_CS_P);
+            LATAbits.LATA3 = 0U;
+            //////////////////////////////////////////////////////////////////////////////////
 
             break;
             
@@ -915,10 +927,11 @@ void ads1158_convertVoltages()
     /* Convert all channel voltages *EXCEPT* for reference channel
      * Voltage = code * VREF / 30720
      */
-    for(i = 0; i < ADS1158_CHANNEL_ID_REF; i++)
-    {
-        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] ) / ADS1158_VOLTAGE_DIVISOR );
-    }
+//    for(i = 0; i < ADS1158_CHANNEL_ID_REF; i++)
+//    {
+//        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] ) / ADS1158_VOLTAGE_DIVISOR );
+//    }
+      ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_AIN0] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_AIN0].data * 5 * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_VOLTAGE_DIVISOR );
 }
 
 void ads1158_defaultGPIOConfig()
@@ -953,25 +966,25 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF6]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF7]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN7]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN8]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN9]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN10]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN11]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN12]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN7]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN8]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN9]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN10]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN11]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN12]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_ENABLED;
     ads1158_countEnabledChannels();
 }
