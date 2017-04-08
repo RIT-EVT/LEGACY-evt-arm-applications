@@ -37,13 +37,6 @@ typedef union {
     };
 } io_ltc6802_cellV;
 
-typedef struct io_ltc6802_voltageData
-{
-    io_ltc6802_cellV *allCellVoltages;
-    uint8_t           length;
-    
-} io_ltc6802_voltageData;
-
 typedef enum io_ltc6802_discharge_cell_E
 {
     IO_LTC6802_DISCHARGE_CELL_DEFAULT    = 0u,
@@ -56,7 +49,7 @@ typedef enum io_ltc6802_discharge_cell_E
  * Public function declarations
  * ===========================================================================================================================
  */
- void io_ltc6802_init(uint8_t numBoards);
+void io_ltc6802_init(uint8_t numBoards);
 void io_ltc6802_updateDischargeStatus(io_ltc6802_discharge_cell_E *dcc);
 io_ltc6802_cellV* io_ltc6802_getCellVoltages();
 void io_ltc6802_stateMachine();

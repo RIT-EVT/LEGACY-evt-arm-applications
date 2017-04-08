@@ -345,18 +345,17 @@ static ltc6802_state_E ltc6802CurrentState = LTC6802_START_AD_CONVERSION;
 static ltc6802_state_E ltc6802NextState;
 static uint8_t ltc6802WaitCount;
 static uint8_t ltc6802Command;
-static io_ltc6802_cellV ltc6802AllCellVoltages[(MAX_NUM_BOARDS * BYTES_PER_BOARD)];
-static io_ltc6802_voltageData ltc6802VoltageData;
+io_ltc6802_cellV ltc6802AllCellVoltages[(MAX_NUM_BOARDS * BYTES_PER_BOARD)];
 
 /* ===========================================================================================================================
  * Private module function declarations
  * ===========================================================================================================================
 */
-void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg);
-void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead);
-void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages);
-void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages);
-void ltc6802_startVoltageADConvert();
+static void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg);
+static void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead);
+static void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages);
+static void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages);
+static void ltc6802_startVoltageADConvert();
 
 /* ===========================================================================================================================
  *  Module function definitions
@@ -368,8 +367,6 @@ void io_ltc6802_init(uint8_t numBoards)
 	int boardNum;
 	
 	ltc6802TotalBoards = numBoards;
-    ltc6802VoltageData.allCellVoltages = ltc6802AllCellVoltages;
-    ltc6802VoltageData.length = numBoards;
 	
     io_ltc6802_setTOS(TOS_LOW);
     io_ltc6802_setVMODE(VMODE_HIGH);
@@ -405,7 +402,7 @@ void io_ltc6802_setVMODE(uint8_t vmode)
 
 /* Writes a new configuration for the LTCs on each board.
  * ASSUMES INDEX 0 IS THE BOTTOM BOARD, AS IT IS REQUIRED TO WRITE CONFIGS IN ORDER FROM TOP TO BOTTOM */
-void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
+static void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
 {
     int8_t boardNum;
     uint8_t configArray[CONFIG_ARR_SIZE];
@@ -436,7 +433,7 @@ void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
 
 /* Reads the configuration register from the LTC */
 /* ASSUMES INDEX 0 IS THE BOTTOM, SAME AS ABOVE */
-void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
+static void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 {
     uint8_t boardNum;
     uint8_t configArray[CONFIG_ARR_SIZE];
@@ -519,8 +516,8 @@ void io_ltc6802_stateMachine()
             }
             
             io_spi_toggleCSHigh(MC_BOARD_CS_P);
-            
             ltc6802NextState = LTC6802_WAIT;
+            
             break;
             
         case LTC6802_WAIT:
@@ -548,7 +545,7 @@ void io_ltc6802_stateMachine()
 
 
 /* Store all voltage data from 18 8-bit voltage registers into 12 12-bit data types */
-void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages)
+static void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages)
 {
     uint8_t i, wordCount;
     wordCount = 0;
@@ -577,7 +574,7 @@ void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltag
 }
 
 /* Convert raw cell data to voltage values */
-void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages)
+static void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages)
 {
     uint8_t i;
     for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
@@ -587,7 +584,7 @@ void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages)
 
 }
 
-void ltc6802_startVoltageADConvert()
+static void ltc6802_startVoltageADConvert()
 {
 	uint8_t command[1];
     command[0] = LTC6802_CMD_START_CELL_VOLTAGE_AD;
@@ -600,7 +597,7 @@ void ltc6802_startVoltageADConvert()
 /* For battery balancer to get voltage readings */
 io_ltc6802_cellV* io_ltc6802_getCellVoltages()
 {
-    return ltc6802VoltageData.allCellVoltages;
+    return &ltc6802AllCellVoltages;
 }
 
 /* Changes current configuration based which cells currently need to be discharged */
