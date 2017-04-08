@@ -31,7 +31,7 @@ void IO_init()
     io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID);
    
     io_spi_init();
-    
+        
     /* END SPI inits ================================================================================================================================ 
      * NOTE: we won't actually do any of this here, it seems like the ADC and LTC modules are actually what will set this up since they need unique special settings
      * This is just here for example for now using LTC settings

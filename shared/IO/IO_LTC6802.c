@@ -63,10 +63,6 @@
 #define MAX_NUM_BOARDS  (4)
 #define BYTES_PER_BOARD (24) /* (2 byte voltage readings * 12 readings per board) */
 
-/* Constants to set config regs */
-#define UPDATE_DCC_REG_1 (0x00FF)
-#define UPDATE_DCC_REG_2 (0x0F00)
-
 /* Constants to interpret raw cell data */
 #define LTC6802_VOLTAGE_BIT_MASK  (0x0FFF)
 #define LTC6802_VOLTAGE_BIT_SHIFT (4)
@@ -75,8 +71,8 @@
 #define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
 #define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
 
-#define TOS_DEFAULT (0u)
-#define VMODE_DEFAULT (1u)
+#define TOS_LOW (0u)
+#define VMODE_HIGH (1u)
 /* ===========================================================================================================================
  * Private Enumerated type definitions
  * ===========================================================================================================================
@@ -160,7 +156,7 @@ typedef enum ltc6802_discharge_cell_E
     LTC6802_DISCHARGE_CELL_DEFAULT    = 0u,
     LTC6802_DISCHARGE_CELL_OFF        = 0u, /* Turn off discharge switch for cell */
     LTC6802_DISCHARGE_CELL_ON         = 1u, /* Turn on discharge switch for cell  */
-} ltc6802_watchdog_timer_E;
+} ltc6802_discharge_cell_E;
 
 typedef enum ltc6802_undervolt_compare_E
 {
@@ -343,7 +339,7 @@ typedef enum ltc6802_state_E
  * ===========================================================================================================================
 */
 static uint8_t ltc6802TotalBoards;
-static ltc6802_config_reg_group_S ltc6802CurrentConfig[MAX_NUM_BOARDS];
+static ltc6802_config_reg_group_S ltc6802Config[MAX_NUM_BOARDS];
 static ltc6802_state_E ltc6802CurrentState = LTC6802_START_AD_CONVERSION;
 static ltc6802_state_E ltc6802NextState;
 static uint8_t ltc6802WaitCount;
@@ -366,19 +362,31 @@ void ltc6802_startVoltageADConvert();
  * ===========================================================================================================================
 */
 
-void io_ltc6802_init()
+void io_ltc6802_init(uint8_t numBoards)
 {
-    /* Set VMODE high and TOS low */
-    io_ltc6802_setTOS(TOS_DEFAULT);
-    io_ltc6802_setVMODE(VMODE_DEFAULT);
-    ltc6802CurrentConfig[0].CFGR0 = 0x04;
-	ltc6802CurrentConfig[0].CFGR1 = 0x00;
-	ltc6802CurrentConfig[0].CFGR2 = 0x00;
-	ltc6802CurrentConfig[0].CFGR3 = (char)((MCI>>4) & 0x00FF);
-	ltc6802CurrentConfig[0].CFGR4 = UNDER_VOLTAGE/24;
-	ltc6802CurrentConfig[0].CFGR5 = OVER_VOLTAGE/24;
+	int boardNum;
+	
+	ltc6802TotalBoards = numBoards;
+    ltc6802VoltageData.allCellVoltages = ltc6802AllCellVoltages;
+    ltc6802VoltageData.length = numBoards;
+	
+    io_ltc6802_setTOS(TOS_LOW);
+    io_ltc6802_setVMODE(VMODE_HIGH);
+	
+	/* Populate default configuration registers */
+	/* INDEX 0 IS THE BOTTOM BOARD */
+	for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
+	{
+		ltc6802Config[boardNum].CFGR0 = 0x14;
+		ltc6802Config[boardNum].CFGR1 = 0x00;
+		ltc6802Config[boardNum].CFGR2 = 0x00;
+		ltc6802Config[boardNum].CFGR3 = (char)((MCI>>4) & 0x00FF);
+		ltc6802Config[boardNum].CFGR4 = UNDER_VOLTAGE/24;
+		ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE/24;
+	}
     
-    ltc6802_writeConfig(ltc6802CurrentConfig);
+	/* Write the default config */
+    ltc6802_writeConfig(ltc6802Config);
 }
 
 void io_ltc6802_setTOS(uint8_t tos)
@@ -394,21 +402,12 @@ void io_ltc6802_setVMODE(uint8_t vmode)
     MC_GPIO_write(MC_BOARD_VMODE, MC_PIN_HIGH);
 }
 
-/* Configures total number of stacked boards*/
-void io_ltc6802_setNumBoards(uint8_t numBoards)
-{
-    ltc6802TotalBoards = numBoards;
-    ltc6802VoltageData.allCellVoltages = ltc6802AllCellVoltages;
-    ltc6802VoltageData.length = numBoards;
-    
-}
-
 /* Writes a new configuration for the LTCs on each board.
- * ASSUMES INDEX 0 IS THE TOP BOARD, AS IT IS REQUIRED TO WRITE CONFIGS IN ORDER FROM TOP TO BOTTOM */
+ * ASSUMES INDEX 0 IS THE BOTTOM BOARD, AS IT IS REQUIRED TO WRITE CONFIGS IN ORDER FROM TOP TO BOTTOM */
 void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
 {
     uint8_t boardNum;
-    unsigned char configArray[CONFIG_ARR_SIZE];
+    unsigned char configArray[CONFIG_ARR_SIZE * MAX_NUM_BOARDS];
     unsigned char command[1];
     command[0] = LTC6802_CMD_WRITE_CONFIG;
     
@@ -419,22 +418,23 @@ void ltc6802_writeConfig(ltc6802_config_reg_group_S *configReg)
     /* Populate configuration array with new desired config for each board */
     for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
     {
-        configArray[0] = configReg[boardNum].CFGR0;
-        configArray[1] = configReg[boardNum].CFGR1;
-        configArray[2] = configReg[boardNum].CFGR2;
-        configArray[3] = configReg[boardNum].CFGR3;
-        configArray[4] = configReg[boardNum].CFGR4;
-        configArray[5] = configReg[boardNum].CFGR5;
-        
-        /* Send the data to the config registers (TOP -> MID -> BOTTOM) */
-        io_spi_write(configArray, CONFIG_ARR_SIZE);
+        configArray[0] = configReg[ltc6802TotalBoards - boardNum-1].CFGR0;
+        configArray[1] = configReg[ltc6802TotalBoards - boardNum-1].CFGR1;
+        configArray[2] = configReg[ltc6802TotalBoards - boardNum-1].CFGR2;
+        configArray[3] = configReg[ltc6802TotalBoards - boardNum-1].CFGR3;
+        configArray[4] = configReg[ltc6802TotalBoards - boardNum-1].CFGR4;
+        configArray[5] = configReg[ltc6802TotalBoards - boardNum-1].CFGR5;
+		
+		/* Send the data to the config registers (TOP -> MID -> BOTTOM) */
+		io_spi_write(configArray, CONFIG_ARR_SIZE * MAX_NUM_BOARDS);
     }
+    
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
     
 }
 
 /* Reads the configuration register from the LTC */
-/* ASSUMES INDEX 0 IS THE TOP, SAME AS ABOVE */
+/* ASSUMES INDEX 0 IS THE BOTTOM, SAME AS ABOVE */
 void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 {
     uint8_t boardNum;
@@ -452,12 +452,12 @@ void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
         io_spi_read(configArray, CONFIG_ARR_SIZE);
         
         /* Boards are being read from bottom to top, start at top index */
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR0 = configArray[0];
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR1 = configArray[1];
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR2 = configArray[2];
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR3 = configArray[3];
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR4 = configArray[4];
-        configRead[ltc6802TotalBoards - boardNum-1].CFGR5 = configArray[5];
+        configRead[boardNum].CFGR0 = configArray[0];
+        configRead[boardNum].CFGR1 = configArray[1];
+        configRead[boardNum].CFGR2 = configArray[2];
+        configRead[boardNum].CFGR3 = configArray[3];
+        configRead[boardNum].CFGR4 = configArray[4];
+        configRead[boardNum].CFGR5 = configArray[5];
     }
     
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
@@ -581,7 +581,7 @@ void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages)
     uint8_t i;
     for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
     {
-        cellVoltages[i].value = (cellVoltages[i].value * LTC6802_VOLTS_PER_BIT);
+        cellVoltages[i].value = (uint16_t)(cellVoltages[i].value * LTC6802_VOLTS_PER_BIT);
     }
 
 }
@@ -603,16 +603,28 @@ io_ltc6802_cellV* io_ltc6802_getCellVoltages()
 }
 
 /* Changes current configuration based which cells currently need to be discharged */
-void io_ltc6802_updateDischargeStatus(uint16_t *cells)
+void io_ltc6802_updateDischargeStatus(io_ltc6802_discharge_cell_E *dcc)
 {
 	int i;
-	for(i = 0; i < ltc6802TotalBoards; i++)
+    /* Set each discharge bit in the current config */
+	for(i = 0; i < ltc6802TotalBoards; i+=12)
 	{
-		ltc6802CurrentConfig[i].CFGR1 = (cells[i] & UPDATE_DCC_REG_1);
-		ltc6802CurrentConfig[i].CFGR2 = (cells[i] & UPDATE_DCC_REG_2);
+		ltc6802Config[i].DCC1 = dcc[i];
+		ltc6802Config[i].DCC2 = dcc[i+1];
+		ltc6802Config[i].DCC3 = dcc[i+2];
+		ltc6802Config[i].DCC4 = dcc[i+3];
+		ltc6802Config[i].DCC5 = dcc[i+4];
+		ltc6802Config[i].DCC6 = dcc[i+5];
+		ltc6802Config[i].DCC7 = dcc[i+6];
+		ltc6802Config[i].DCC8 = dcc[i+7];
+		ltc6802Config[i].DCC9 = dcc[i+8];
+		ltc6802Config[i].DCC10 = dcc[i+9];
+		ltc6802Config[i].DCC11 = dcc[i+10];
+		ltc6802Config[i].DCC12 = dcc[i+11];
+		
 	}
 	/* Write new discharge status to current config */
-	ltc6802_writeConfig(ltc6802CurrentConfig);
+	ltc6802_writeConfig(ltc6802Config);
 	
 }
 
@@ -631,47 +643,47 @@ void io_ltc6802_testLTC()
     testReadConfig[0].CFGR5 = 0xFF;
 
     /* These numbers are partially magic...for now */
-	ltc6802CurrentConfig[0].CFGR0 = 0x04;
-	ltc6802CurrentConfig[0].CFGR1 = 0x00;
-	ltc6802CurrentConfig[0].CFGR2 = 0x00;
-	ltc6802CurrentConfig[0].CFGR3 = (char)((MCI>>4) & 0x00FF);
-	ltc6802CurrentConfig[0].CFGR4 = UNDER_VOLTAGE/24;
-	ltc6802CurrentConfig[0].CFGR5 = OVER_VOLTAGE/24;
+	ltc6802Config[0].CFGR0 = 0x14;
+	ltc6802Config[0].CFGR1 = 0x00;
+	ltc6802Config[0].CFGR2 = 0x00;
+	ltc6802Config[0].CFGR3 = (char)((MCI>>4) & 0x00FF);
+	ltc6802Config[0].CFGR4 = UNDER_VOLTAGE/24;
+	ltc6802Config[0].CFGR5 = OVER_VOLTAGE/24;
 	
-	ltc6802_writeConfig(ltc6802CurrentConfig);
+	ltc6802_writeConfig(ltc6802Config);
     ltc6802_readConfig(testReadConfig);
-	ltc6802_writeConfig(ltc6802CurrentConfig);
+	ltc6802_writeConfig(ltc6802Config);
 	ltc6802_readConfig(testReadConfig);
 #if 0
-	if(ltc6802CurrentConfig[0].CFGR0 != testReadConfig[0].CFGR0)
+	if(ltc6802Config[0].CFGR0 != testReadConfig[0].CFGR0)
 	{
 		printf("CFGR0 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR0, testReadConfig[0].CFGR0);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR0, testReadConfig[0].CFGR0);
 	}
-	if(ltc6802CurrentConfig[0].CFGR1 != testReadConfig[0].CFGR1)
+	if(ltc6802Config[0].CFGR1 != testReadConfig[0].CFGR1)
 	{
 		printf("CFGR1 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR1, testReadConfig[0].CFGR1);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR1, testReadConfig[0].CFGR1);
 	}
-	if(ltc6802CurrentConfig[0].CFGR2 != testReadConfig[0].CFGR2)
+	if(ltc6802Config[0].CFGR2 != testReadConfig[0].CFGR2)
 	{
 		printf("CFGR2 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR2, testReadConfig[0].CFGR2);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR2, testReadConfig[0].CFGR2);
 	}
-	if(ltc6802CurrentConfig[0].CFGR3 != testReadConfig[0].CFGR3)
+	if(ltc6802Config[0].CFGR3 != testReadConfig[0].CFGR3)
 	{
 		printf("CFGR3 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR3, testReadConfig[0].CFGR3);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR3, testReadConfig[0].CFGR3);
 	}
-	if(ltc6802CurrentConfig[0].CFGR4 != testReadConfig[0].CFGR4)
+	if(ltc6802Config[0].CFGR4 != testReadConfig[0].CFGR4)
 	{
 		printf("CFGR4 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR4, testReadConfig[0].CFGR4);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR4, testReadConfig[0].CFGR4);
 	}
-	if(ltc6802CurrentConfig[0].CFGR5 != testReadConfig[0].CFGR5)
+	if(ltc6802Config[0].CFGR5 != testReadConfig[0].CFGR5)
 	{
 		printf("CFGR5 REGISTER ERROR\n");
-		printf("Expected %d got %d\n", ltc6802CurrentConfig[0].CFGR5, testReadConfig[0].CFGR5);
+		printf("Expected %d got %d\n", ltc6802Config[0].CFGR5, testReadConfig[0].CFGR5);
 	}
 #endif
 }
