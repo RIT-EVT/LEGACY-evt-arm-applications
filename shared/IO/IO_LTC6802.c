@@ -41,15 +41,6 @@
 #define LTC6802_CMD_START_OPEN_WIRE_AD_DC     (0x70)
 /* =========================================================================================*/
 
-#define LTC6802_ADC_RESOLUTION_BITS (12)
-
-#define GPIO_1 (0x01)
-#define GPIO_2 (0x00)
-#define LEVEL_POLL_MODE (0x00)
-#define CELL_10 (0x00)
-#define CDC (0x04)
-#define MCI ((0x00, 0x00))
-
 
 /* === Array Sizes === */
 #define CONFIG_ARR_SIZE   (6)
@@ -65,15 +56,24 @@
 #define BYTES_PER_BOARD (24) /* (2 byte voltage readings * 12 readings per board) */
 
 /* Constants to interpret raw cell data */
-#define LTC6802_VOLTAGE_BIT_MASK  (0x0FFF)
-#define LTC6802_VOLTAGE_BIT_SHIFT (4)
-#define LTC6802_VOLTS_PER_BIT     (1.5)
+#define LTC6802_VOLTAGE_BIT_MASK   (0x0FFF)
+#define LTC6802_VOLTAGE_BIT_SHIFT  (4)
+#define LTC6802_MILLIVOLTS_PER_BIT (1.5)
 
-#define UNDER_VOLTAGE (3048) //in mV. This is the value that gets sent to the LTC for the under Voltage flags
-#define OVER_VOLTAGE (4200) //in mV. This is the value that gets sent to the LTC for the over Voltage flags
+/* Under- and over-voltage comparison numbers.
+ * Calculation as per data sheet:
+ *		VOV / (16 * 1.5mV)
+ *		VUV / (16 * 1.5mV)
+ *
+ * VUV = 3048mV - Desired undervoltage value for our battery cells
+ * VOV = 4200mV -    "    overvoltage    "    "    "    "    "
+ */
+#define UNDER_VOLTAGE 127
+#define OVER_VOLTAGE  175
 
 #define TOS_LOW (0u)
 #define VMODE_HIGH (1u)
+
 /* ===========================================================================================================================
  * Private Enumerated type definitions
  * ===========================================================================================================================
@@ -194,10 +194,6 @@ typedef enum ltc6802_cell_overvolt_flag_E
     LTC6802_CELL_OVERVOLT_NOT_FLAGGED  = 0u, /* Cell not in overvolt state */
     LTC6802_CELL_OVERVOLT_FLAGGED      = 1u  /* Cell in overvolt state */
 } ltc6802_cell_overvolt_flag_E;
-
-/* TODOs: Finish the other memory descriptions!
- *          - See table 12 on page 26 of the LTC Data sheet
- */ 
 
 /* Enum for state machine */
 typedef enum ltc6802_state_E
@@ -326,12 +322,6 @@ typedef enum ltc6802_state_E
         };
     };
     
-    
-    /* TODOs: Finish the other bytes in the config register!
-     *          - See table 7 on page 24 of the LTC Data sheet
-     *        Make sure bit order in the bitfields are correct
-     *        Note: The types of an object that uses a bitfield cannot be an enum...
-     */ 
 } ltc6802_config_reg_group_S;
 
 
@@ -375,15 +365,51 @@ void io_ltc6802_init(uint8_t numBoards)
 	/* INDEX 0 IS THE BOTTOM BOARD */
 	for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
 	{
-		ltc6802Config[boardNum].CFGR0 = 0x14;
-		ltc6802Config[boardNum].CFGR1 = 0x00;
-		ltc6802Config[boardNum].CFGR2 = 0x00;
-		ltc6802Config[boardNum].CFGR3 = (char)((MCI>>4) & 0x00FF);
-		ltc6802Config[boardNum].CFGR4 = UNDER_VOLTAGE/24;
-		ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE/24;
+		/* Configuration register 0 */
+		ltc6802Config[boardNum].cdc    = LTC6802_CDC_500MS;
+		ltc6802Config[boardNum].CELL10 = LTC6802_12_CELL_MODE;
+		ltc6802Config[boardNum].LVLPL  = LTC6802_LEVEL_POLL_MODE;
+		ltc6802Config[boardNum].GPIO1  = LTC6802_GPIO_PULL_DOWN_ON;
+		ltc6802Config[boardNum].GPIO2  = LTC6802_GPIO_PULL_DOWN_ON;
+		
+		/* Register 1 */
+		ltc6802Config[boardNum].DCC1 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC2 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC3 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC4 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC5 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC6 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC7 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC8 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		
+		/* Register 2 */
+		ltc6802Config[boardNum].DCC9  = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC10 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC11 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].DCC12 = LTC6802_DISCHARGE_CELL_DEFAULT;
+		ltc6802Config[boardNum].MC1I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC2I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC3I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC4I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		
+		/* Register 3 */
+		ltc6802Config[boardNum].MC5I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC6I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC7I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC8I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC9I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC10I = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC11I = LTC6802_CELL_INTERRUPT_DEFAULT;
+		ltc6802Config[boardNum].MC12I = LTC6802_CELL_INTERRUPT_DEFAULT;
+		
+		/* Register 4 */
+		ltc6802Config[boardNum].CFGR4 = UNDER_VOLTAGE;
+		
+		/* Register 5 */
+		ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE;
 	}
     
-	/* Write the default config */
+	/* Write the config */
     ltc6802_writeConfig(ltc6802Config);
 }
 
@@ -579,7 +605,7 @@ static void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages)
     uint8_t i;
     for(i = 0; i < VOLTAGE_ARR_SIZE; i++)
     {
-        cellVoltages[i].value = (uint16_t)(cellVoltages[i].value * LTC6802_VOLTS_PER_BIT);
+        cellVoltages[i].value = (uint16_t)(cellVoltages[i].value * LTC6802_MILLIVOLTS_PER_BIT);
     }
 
 }
