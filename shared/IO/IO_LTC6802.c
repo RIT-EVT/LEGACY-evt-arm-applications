@@ -68,8 +68,8 @@
  * VUV = 3048mV - Desired undervoltage value for our battery cells
  * VOV = 4200mV -    "    overvoltage    "    "    "    "    "
  */
-#define UNDER_VOLTAGE 127
-#define OVER_VOLTAGE  175
+#define UNDER_VOLTAGE (127)
+#define OVER_VOLTAGE  (175)
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
@@ -343,89 +343,93 @@ static void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead);
 static void ltc6802_storeVoltages(uint8_t *cellVoltageReg, io_ltc6802_cellV *cellVoltages);
 static void ltc6802_interpretVoltages(io_ltc6802_cellV *cellVoltages);
 static void ltc6802_startVoltageADConvert();
+static void ltc6802_setVMODE(io_ltc6802_vmode_E vmode);
+static void ltc6802_setTOS(io_ltc6802_tos_E tos);
 
 /* ===========================================================================================================================
  *  Module function definitions
  * ===========================================================================================================================
 */
 
-void io_ltc6802_init(uint8_t numBoards)
+void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos)
 {
     int boardNum;
     
     ltc6802TotalBoards = numBoards;
     
-    /* Populate default configuration registers and set stack parameters */
-    /* INDEX 0 IS THE BOTTOM BOARD */
-    for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
+    /* Set top of stack and VMODE for each board*/
+    if(boardPos == numBoards - 1) /* TOP BOARD */
     {
-        /* Set top of stack and VMODE for each board*/
-        if(boardNum == 0) /* BOTTOM BOARD */
-        {
-            io_ltc6802_setTOS(IO_LTC6802_BOTTOM_OF_STACK);
-            io_ltc6802_setVMODE(IO_LTC6802_VMODE_HIGH);
-        }
-        else if(boardNum == ltc6802TotalBoards - 1) /* TOP BOARD */
-        {
-            io_ltc6802_setTOS(IO_LTC6802_TOP_OF_STACK);
-            io_ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
-        }
-        else /* MIDDLE BOARDS */
-        {
-            io_ltc6802_setTOS(IO_LTC6802_MIDDLE_OF_STACK);
-            io_ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
-        }
-        
-        /* Configuration Register 0 */
-        ltc6802Config[boardNum].cdc    = LTC6802_CDC_500MS;
-        ltc6802Config[boardNum].CELL10 = LTC6802_12_CELL_MODE;
-        ltc6802Config[boardNum].LVLPL  = LTC6802_LEVEL_POLL_MODE;
-        ltc6802Config[boardNum].GPIO1  = LTC6802_GPIO_PULL_DOWN_ON;
-        ltc6802Config[boardNum].GPIO2  = LTC6802_GPIO_PULL_DOWN_ON;
-        
-        /* Register 1 */
-        ltc6802Config[boardNum].DCC1 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC2 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC3 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC4 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC5 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC6 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC7 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC8 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        
-        /* Register 2 */
-        ltc6802Config[boardNum].DCC9  = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC10 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC11 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].DCC12 = LTC6802_DISCHARGE_CELL_DEFAULT;
-        ltc6802Config[boardNum].MC1I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC2I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC3I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC4I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        
-        /* Register 3 */
-        ltc6802Config[boardNum].MC5I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC6I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC7I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC8I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC9I  = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC10I = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC11I = LTC6802_CELL_INTERRUPT_DEFAULT;
-        ltc6802Config[boardNum].MC12I = LTC6802_CELL_INTERRUPT_DEFAULT;
-        
-        /* Register 4 */
-        ltc6802Config[boardNum].CFGR4 = UNDER_VOLTAGE;
-        
-        /* Register 5 */
-        ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE;
+        ltc6802_setTOS(IO_LTC6802_TOP_OF_STACK);
+        ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
     }
-    
-    /* Write the config */
-    ltc6802_writeConfig(ltc6802Config);
+    else if(boardNum > 0) /* MIDDLE BOARDS */
+    {
+        ltc6802_setTOS(IO_LTC6802_MIDDLE_OF_STACK);
+        ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
+    }
+    else /* BOTTOM BOARD */
+    {   
+        ltc6802_setTOS(IO_LTC6802_BOTTOM_OF_STACK);
+        ltc6802_setVMODE(IO_LTC6802_VMODE_HIGH);
+        
+        /* Populate default configuration registers and set stack parameters */
+        /* INDEX 0 IS THE BOTTOM BOARD */
+        for(boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
+        {
+            
+            /* Configuration Register 0 */
+            ltc6802Config[boardNum].cdc    = LTC6802_CDC_500MS;
+            ltc6802Config[boardNum].CELL10 = LTC6802_12_CELL_MODE;
+            ltc6802Config[boardNum].LVLPL  = LTC6802_LEVEL_POLL_MODE;
+            ltc6802Config[boardNum].GPIO1  = LTC6802_GPIO_PULL_DOWN_ON;
+            ltc6802Config[boardNum].GPIO2  = LTC6802_GPIO_PULL_DOWN_ON;
+            
+            /* Register 1 */
+            ltc6802Config[boardNum].DCC1 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC2 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC3 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC4 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC5 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC6 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC7 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC8 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            
+            /* Register 2 */
+            ltc6802Config[boardNum].DCC9  = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC10 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC11 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].DCC12 = LTC6802_DISCHARGE_CELL_DEFAULT;
+            ltc6802Config[boardNum].MC1I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC2I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC3I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC4I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            
+            /* Register 3 */
+            ltc6802Config[boardNum].MC5I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC6I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC7I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC8I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC9I  = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC10I = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC11I = LTC6802_CELL_INTERRUPT_DEFAULT;
+            ltc6802Config[boardNum].MC12I = LTC6802_CELL_INTERRUPT_DEFAULT;
+            
+            /* Register 4 */
+            ltc6802Config[boardNum].CFGR4 = UNDER_VOLTAGE;
+            
+            /* Register 5 */
+            ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE;
+        } /* for()...*/
+
+        /* Write the config */
+        ltc6802_writeConfig(ltc6802Config);
+        
+    } /* else */
 }
 
 /* Sets the top of stack pin for the board. TOS pin high for top of the stack only*/
-void io_ltc6802_setTOS(io_ltc6802_tos_E tos)
+static void ltc6802_setTOS(io_ltc6802_tos_E tos)
 {
     MC_pin_setDirection(MC_BOARD_TOS, MC_PIN_OUTPUT);
     
@@ -441,7 +445,7 @@ void io_ltc6802_setTOS(io_ltc6802_tos_E tos)
 }
 
 /* Sets the VMODE pin for a single board. Low for bottom of stack only.*/
-void io_ltc6802_setVMODE(io_ltc6802_vmode_E vmode)
+static void ltc6802_setVMODE(io_ltc6802_vmode_E vmode)
 {
     MC_pin_setDirection(MC_BOARD_VMODE, MC_PIN_OUTPUT);
     

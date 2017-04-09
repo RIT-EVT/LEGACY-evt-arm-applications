@@ -18,25 +18,7 @@
  * Public Enumerated type definitions
  * ===========================================================================================================================
  */
-
-
-/* ===========================================================================================================================
- * Public Structure definitions
- * ===========================================================================================================================
- */
-
  
-/* CELL VOLTAGES */
-typedef union {
-    struct {
-        uint16_t value;
-    };
-    struct {
-        uint8_t lowBits;
-        uint8_t highBits;
-    };
-} io_ltc6802_cellV;
-
 typedef enum io_ltc6802_discharge_cell_E
 {
     IO_LTC6802_DISCHARGE_CELL_DEFAULT    = 0u,
@@ -59,6 +41,25 @@ typedef enum io_ltc_vmode_E
 } io_ltc6802_vmode_E;
 
 /* ===========================================================================================================================
+ * Public Structure definitions
+ * ===========================================================================================================================
+ */
+
+ 
+/* CELL VOLTAGES */
+typedef union {
+    struct {
+        uint16_t value;
+    };
+    struct {
+        uint8_t lowBits;
+        uint8_t highBits;
+    };
+} io_ltc6802_cellV;
+
+
+
+/* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
  */
@@ -70,9 +71,10 @@ typedef enum io_ltc_vmode_E
 *               CALLED BY THE APP LAYER AFTER DETERMINING NUMBER OF BOARDS IN STACK.
 * Pre         : None
 * @param      : numBoards - Number of boards in the stack, determined by app layer
+*               boardPos - Position of board in the stack, 0 is the bottom
 * @return     : None
 ***********************************************************************************/
-void io_ltc6802_init(uint8_t numBoards);
+void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos);
 
 /***********************************************************************************
 * Name        : io_ltc6802_updateDischargeStatus
@@ -103,24 +105,6 @@ io_ltc6802_cellV* io_ltc6802_getCellVoltages();
 * @return     : None
 ***********************************************************************************/
 void io_ltc6802_stateMachine();
-
-/***********************************************************************************
-* Name        : io_ltc6802_setTOS
-* Description : Configures the "Top of Stack" setting on each board
-* Pre         : None
-* @param      : tos - Tells the board if it is on the bottom, middle or top of stack
-* @return     : None
-***********************************************************************************/
-void io_ltc6802_setTOS(io_ltc6802_tos_E tos);
-
-/***********************************************************************************
-* Name        : io_ltc6802_setVMODE
-* Description : Configures the communication type on each board
-* Pre         : None
-* @param      : vmode - Tells the board if communication is current or voltage driven
-* @return     : None
-***********************************************************************************/
-void io_ltc6802_setVMODE(io_ltc6802_vmode_E vmode);
 
 /***********************************************************************************
 * Name        : io_ltc6802_testLTC
