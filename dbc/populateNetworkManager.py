@@ -1,4 +1,4 @@
-#! python3
+#!python
 """
     File:    populateNetworkManager.py
     Created: 4/2/2017
@@ -81,27 +81,25 @@ def generatePackagingFunction(message, function_header):
 
     # now onto the meat of the algorithm
     message.Signals().sort()  # sorts the messages from least to greatest by start bit
+    message.Signals().reverse()
     signal_lst = message.Signals()
 
-    bits_left_in_elem = 8
-    bits_to_take = 0
-    bits_taken = 0
     src_var_name = "*data"
     signal_number = 0
     current_signal = signal_lst[0]
     bits_left_in_signal = current_signal.Length()
     op_str = list()
 
-    for i in range(0, message.DLC()):
+    for i in range(message.DLC()-1, -1, -1): # countdown from the message length to 0 backwards
         op_str = []
         line_str = spaces_for_tab + "message->data[" + str(i) + "] = "
         bits_left_in_elem = 8
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " & " + \
-                           getBitMaskString(bits_left_in_signal) + ") << " + \
-                           str(bits_left_in_elem - bits_left_in_signal) + ")"]
+                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
+                          str(current_signal.Length() - bits_left_in_signal) + ") & " + \
+                          getBitMaskString(bits_left_in_signal) + " )"]
                 bits_left_in_elem -= bits_left_in_signal
                 signal_number += 1
                 if signal_number == len(signal_lst):
@@ -110,7 +108,8 @@ def generatePackagingFunction(message, function_header):
                 bits_left_in_signal = current_signal.Length()
             else:
                 op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
-                          str(bits_left_in_signal - bits_left_in_elem) + ") & 0xff)"]
+                          str(current_signal.Length() - bits_left_in_signal) + ") & " + \
+                          getBitMaskString(bits_left_in_elem) + " )"]
                 bits_left_in_signal -= bits_left_in_elem
                 bits_left_in_elem = 0
 
@@ -153,6 +152,9 @@ def getBitMaskString(n):
     Returns:
     A hexadecimal string for an 8-bit number.
     """
+    if n > 8:
+        return '0xff'
+
     number = (2 ** n) - 1
     temp_hex = hex(number).lstrip('0x')
     if len(temp_hex) == 1:
@@ -171,7 +173,7 @@ def addPreprocessorFlag(txNode, code_snippet):
     ifdef_open_tag = "#ifdef __DEVICE_DEFAULT__"
     ifdef_closing_tag = "#endif /* __DEVICE_DEFAULT__ */"
 
-    new_code = ifdef_open_tag + "\n" + code_snippet + "\n" + ifdef_closing_tag
+    new_code = ifdef_open_tag + "\n" + code_snippet + ifdef_closing_tag
 
     return "\n" + new_code.replace("DEFAULT", txNode.upper()) + "\n"
 
@@ -190,7 +192,7 @@ def main(args):
 
     if dbc_file_path == '':
         print("No file path for the DBC file specified.")
-        dbc_file_path = 'test_EVT_CAN.dbc'
+        dbc_file_path = 'EVT_CAN.dbc'
 
     candb = CANDatabase(dbc_file_path).Load()
     hFile_typedefs = ""

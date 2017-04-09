@@ -193,7 +193,7 @@ BO_ 513 BMS3_temp2: 8 BMS3
  SG_ Cell_temp60 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
  SG_ BMS3_ambient_temp : 7|8@0- (1,0) [-40|85] "°C" Vector__XXX
 
-BO_ 131 BMS0_module_discharge: 8 BMS0
+BO_ 131 BMS0_module_discharge: 4 BMS0
  SG_ Module_Discharge_1 : 56|1@0+ (1,0) [0|1] "Bool" Vector__XXX
  SG_ Module_Discharge_2 : 57|1@0+ (1,0) [0|1] "Bool" Vector__XXX
  SG_ Module_Discharge_3 : 58|1@0+ (1,0) [0|1] "Bool" Vector__XXX
