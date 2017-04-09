@@ -97,9 +97,10 @@ def generatePackagingFunction(message, function_header):
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
+                op_str += ["(((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
                           str(current_signal.Length() - bits_left_in_signal) + ") & " + \
-                          getBitMaskString(bits_left_in_signal) + " )"]
+                          getBitMaskString(bits_left_in_signal) + " ) << " + \
+                          str(8 - bits_left_in_elem) + ")"]
                 bits_left_in_elem -= bits_left_in_signal
                 signal_number += 1
                 if signal_number == len(signal_lst):
@@ -107,9 +108,10 @@ def generatePackagingFunction(message, function_header):
                 current_signal = signal_lst[signal_number]
                 bits_left_in_signal = current_signal.Length()
             else:
-                op_str += ["((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
+                op_str += ["(((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
                           str(current_signal.Length() - bits_left_in_signal) + ") & " + \
-                          getBitMaskString(bits_left_in_elem) + " )"]
+                          getBitMaskString(bits_left_in_signal) + " ) << " + \
+                          str(8 - bits_left_in_elem) + ")"]
                 bits_left_in_signal -= bits_left_in_elem
                 bits_left_in_elem = 0
 
