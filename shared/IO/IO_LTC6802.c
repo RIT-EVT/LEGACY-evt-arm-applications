@@ -71,8 +71,8 @@
 #define UNDER_VOLTAGE 127
 #define OVER_VOLTAGE  175
 
-#define TOS_LOW (0u)
-#define VMODE_HIGH (1u)
+#define TOS_LOW (0u)    /* Indicates bottom of stack */
+#define VMODE_HIGH (1u) /* Voltage driven comms */
 
 /* ===========================================================================================================================
  * Private Enumerated type definitions
@@ -358,6 +358,7 @@ void io_ltc6802_init(uint8_t numBoards)
 	
 	ltc6802TotalBoards = numBoards;
 	
+	/* Bottom of stack, and voltage-driven communication (as opposed to current-driven) */
     io_ltc6802_setTOS(TOS_LOW);
     io_ltc6802_setVMODE(VMODE_HIGH);
 	
@@ -666,14 +667,7 @@ void io_ltc6802_testLTC()
     testReadConfig[0].CFGR4 = 0xFF;
     testReadConfig[0].CFGR5 = 0xFF;
 
-    /* These numbers are partially magic...for now */
-	ltc6802Config[0].CFGR0 = 0x14;
-	ltc6802Config[0].CFGR1 = 0x00;
-	ltc6802Config[0].CFGR2 = 0x00;
-	ltc6802Config[0].CFGR3 = (char)((MCI>>4) & 0x00FF);
-	ltc6802Config[0].CFGR4 = UNDER_VOLTAGE/24;
-	ltc6802Config[0].CFGR5 = OVER_VOLTAGE/24;
-	
+    /* Writes the current config and reads it back */
 	ltc6802_writeConfig(ltc6802Config);
     ltc6802_readConfig(testReadConfig);
 	
