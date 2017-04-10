@@ -683,7 +683,7 @@ void ads1158_processState()
             /* read in data */
             // This takes 900us for 4 channels confirmed with the oscilloscope
             // 300 us for 1 channel
-            ads1158_readConversions(2);
+            ads1158_readConversions(8);
             
             
             /* convert and store data */
@@ -966,9 +966,9 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF6]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF7]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6]   = ADS1158_CHANNEL_DISABLED;
@@ -981,10 +981,10 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_ENABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_ENABLED;
     ads1158_countEnabledChannels();
 }
@@ -1019,16 +1019,16 @@ void ads1158_defaultConfigRegisters()
 
     /* Set up the config0 register to our specific settings */
     ads1158CurrentConfigs.config0.stat   = ADS1158_STAT_BYTE_ENABLED;
-    ads1158CurrentConfigs.config0.chop   = ADS1158_CHOP_DEFAULT;
+    ads1158CurrentConfigs.config0.chop   = ADS1158_CHOP_DISABLED;
     ads1158CurrentConfigs.config0.clkenb = ADS1158_CLKENB_DISABLED;
     ads1158CurrentConfigs.config0.bypass = ADS1158_BYPASS_DISABLED;
     ads1158CurrentConfigs.config0.muxmod = ADS1158_MUXMOD_AUTOSCAN;
     ads1158CurrentConfigs.config0.spirst = ADS1158_SPI_RESET_TIMER_4096;
 
     /* Set up the config1 register to our specific settings */
-    ads1158CurrentConfigs.config1.drate  = ADS1158_DATA_RATE_23739; // in units of Samples Per Second
-    ads1158CurrentConfigs.config1.sbcs   = ADS1158_SENSOR_BIAS_OFF;
-    ads1158CurrentConfigs.config1.dly    = ADS1158_CONVERTER_DELAY_0;
+    ads1158CurrentConfigs.config1.drate  = ADS1158_DATA_RATE_1821; // in units of Samples Per Second
+    ads1158CurrentConfigs.config1.sbcs   = ADS1158_SENSOR_BIAS_24;
+    ads1158CurrentConfigs.config1.dly    = ADS1158_CONVERTER_DELAY_48;
     ads1158CurrentConfigs.config1.idlmod = ADS1158_IDLE_MODE_STANDBY;
 
     /* Set up the muxsch register to our specific settings */
