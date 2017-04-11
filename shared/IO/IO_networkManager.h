@@ -23,7 +23,7 @@
 */
 
 #ifdef __DEVICE_GTW__
-typedef enum io_network_GTW_requests_S
+typedef struct io_network_GTW_requests_S
 {
     int8_t transmit_request:1;
     int8_t bms_state_request:1;
@@ -31,7 +31,7 @@ typedef enum io_network_GTW_requests_S
 #endif /* __DEVICE_GTW__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_accelerations_S
+typedef struct io_network_IMU_accelerations_S
 {
     uint16_t accel_x:16;
     uint16_t accel_y:16;
@@ -41,7 +41,7 @@ typedef enum io_network_IMU_accelerations_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_angular_positions_S
+typedef struct io_network_IMU_angular_positions_S
 {
     uint16_t pitch_y:16;
     uint16_t roll_x:16;
@@ -50,7 +50,7 @@ typedef enum io_network_IMU_angular_positions_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_gyro_S
+typedef struct io_network_IMU_gyro_S
 {
     uint16_t gyro_x:16;
     uint16_t gyro_y:16;
@@ -60,7 +60,7 @@ typedef enum io_network_IMU_gyro_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_magnetometer_S
+typedef struct io_network_IMU_magnetometer_S
 {
     uint16_t flux_x:16;
     uint16_t flux_y:16;
@@ -70,7 +70,7 @@ typedef enum io_network_IMU_magnetometer_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_orientation_S
+typedef struct io_network_IMU_orientation_S
 {
     uint16_t orientation_x:16;
     uint16_t orientation_y:16;
@@ -80,7 +80,7 @@ typedef enum io_network_IMU_orientation_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_IMU__
-typedef enum io_network_IMU_altimeter_S
+typedef struct io_network_IMU_altimeter_S
 {
     uint32_t altitude:20;
     uint16_t imu_ambient_temp:12;
@@ -88,7 +88,7 @@ typedef enum io_network_IMU_altimeter_S
 #endif /* __DEVICE_IMU__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages1_S
+typedef struct io_network_BMS0_module_voltages1_S
 {
     int16_t module_v1:12;
     int16_t module_v2:12;
@@ -99,7 +99,7 @@ typedef enum io_network_BMS0_module_voltages1_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages2_S
+typedef struct io_network_BMS0_module_voltages2_S
 {
     int16_t module_v6:12;
     int16_t module_v7:12;
@@ -110,7 +110,7 @@ typedef enum io_network_BMS0_module_voltages2_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages3_S
+typedef struct io_network_BMS0_module_voltages3_S
 {
     int16_t module_v11:12;
     int16_t module_v12:12;
@@ -121,7 +121,7 @@ typedef enum io_network_BMS0_module_voltages3_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages4_S
+typedef struct io_network_BMS0_module_voltages4_S
 {
     int16_t module_v16:12;
     int16_t module_v17:12;
@@ -132,7 +132,7 @@ typedef enum io_network_BMS0_module_voltages4_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages5_S
+typedef struct io_network_BMS0_module_voltages5_S
 {
     int16_t module_v21:12;
     int16_t module_v22:12;
@@ -143,7 +143,7 @@ typedef enum io_network_BMS0_module_voltages5_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_voltages6_S
+typedef struct io_network_BMS0_module_voltages6_S
 {
     int16_t module_v26:12;
     int16_t module_v27:12;
@@ -154,7 +154,7 @@ typedef enum io_network_BMS0_module_voltages6_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_pack_info_S
+typedef struct io_network_BMS0_pack_info_S
 {
     int16_t pack_voltage:10;
     uint16_t pack_current:16;
@@ -164,7 +164,7 @@ typedef enum io_network_BMS0_pack_info_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_temp1_S
+typedef struct io_network_BMS0_temp1_S
 {
     int8_t cell_temp1:8;
     int8_t cell_temp2:8;
@@ -178,7 +178,7 @@ typedef enum io_network_BMS0_temp1_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_temp2_S
+typedef struct io_network_BMS0_temp2_S
 {
     int8_t cell_temp9:8;
     int8_t cell_temp10:8;
@@ -192,7 +192,7 @@ typedef enum io_network_BMS0_temp2_S
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS1__
-typedef enum io_network_BMS1_temp1_S
+typedef struct io_network_BMS1_temp1_S
 {
     int8_t cell_temp16:8;
     int8_t cell_temp17:8;
@@ -206,7 +206,7 @@ typedef enum io_network_BMS1_temp1_S
 #endif /* __DEVICE_BMS1__ */
 
 #ifdef __DEVICE_BMS1__
-typedef enum io_network_BMS1_temp2_S
+typedef struct io_network_BMS1_temp2_S
 {
     int8_t cell_temp24:8;
     int8_t cell_temp25:8;
@@ -220,7 +220,7 @@ typedef enum io_network_BMS1_temp2_S
 #endif /* __DEVICE_BMS1__ */
 
 #ifdef __DEVICE_BMS2__
-typedef enum io_network_BMS2_temp1_S
+typedef struct io_network_BMS2_temp1_S
 {
     int8_t cell_temp31:8;
     int8_t cell_temp32:8;
@@ -234,7 +234,7 @@ typedef enum io_network_BMS2_temp1_S
 #endif /* __DEVICE_BMS2__ */
 
 #ifdef __DEVICE_BMS2__
-typedef enum io_network_BMS2_temp2_S
+typedef struct io_network_BMS2_temp2_S
 {
     int8_t cell_temp39:8;
     int8_t cell_temp40:8;
@@ -248,7 +248,7 @@ typedef enum io_network_BMS2_temp2_S
 #endif /* __DEVICE_BMS2__ */
 
 #ifdef __DEVICE_BMS3__
-typedef enum io_network_BMS3_temp1_S
+typedef struct io_network_BMS3_temp1_S
 {
     int8_t cell_temp46:8;
     int8_t cell_temp47:8;
@@ -262,7 +262,7 @@ typedef enum io_network_BMS3_temp1_S
 #endif /* __DEVICE_BMS3__ */
 
 #ifdef __DEVICE_BMS3__
-typedef enum io_network_BMS3_temp2_S
+typedef struct io_network_BMS3_temp2_S
 {
     int8_t cell_temp54:8;
     int8_t cell_temp55:8;
@@ -276,7 +276,7 @@ typedef enum io_network_BMS3_temp2_S
 #endif /* __DEVICE_BMS3__ */
 
 #ifdef __DEVICE_BMS0__
-typedef enum io_network_BMS0_module_discharge_S
+typedef struct io_network_BMS0_module_discharge_S
 {
     int8_t module_discharge_1:1;
     int8_t module_discharge_2:1;
