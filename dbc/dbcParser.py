@@ -67,6 +67,7 @@ class CANDatabase:
             file = open(self._dbcPath)
         except OSError:
             print("Invalid file path specified.")
+            print(self._dbcPath)
             return
 
         building_message = False
@@ -415,7 +416,7 @@ def main():
     information to generate a C header file for the Network Manager
     application.
     """
-    file = "test_EVT_CAN.dbc"
+    file = "EVT_CAN.dbc"
     candb = CANDatabase(file)
     candb.Load()
 
