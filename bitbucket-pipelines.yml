@@ -19,6 +19,9 @@ pipelines:
           script:
             - prjMakefilesGenerator.sh components/BMS
             - echo "Done making the BMS make file!"
+            - cd dbc
+            - chmod 777 populateNetworkManager.py
+            - cd ..
             - cd components/BMS
             - make
             - echo "The BMS has successfully finished building, now build the IMU"
