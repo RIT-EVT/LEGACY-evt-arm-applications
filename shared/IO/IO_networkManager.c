@@ -147,7 +147,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_GTW__
         case 16:
         {
-            package_GTW_requests((io_network_GTW_requests_S *) &data, &message);
+            package_GTW_requests((io_network_GTW_requests_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_GTW__ */
@@ -155,7 +155,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1280:
         {
-            package_IMU_accelerations((io_network_IMU_accelerations_S *) &data, &message);
+            package_IMU_accelerations((io_network_IMU_accelerations_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -163,7 +163,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1282:
         {
-            package_IMU_angular_positions((io_network_IMU_angular_positions_S *) &data, &message);
+            package_IMU_angular_positions((io_network_IMU_angular_positions_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -171,7 +171,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1283:
         {
-            package_IMU_gyro((io_network_IMU_gyro_S *) &data, &message);
+            package_IMU_gyro((io_network_IMU_gyro_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -179,7 +179,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1284:
         {
-            package_IMU_magnetometer((io_network_IMU_magnetometer_S *) &data, &message);
+            package_IMU_magnetometer((io_network_IMU_magnetometer_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -187,7 +187,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1285:
         {
-            package_IMU_orientation((io_network_IMU_orientation_S *) &data, &message);
+            package_IMU_orientation((io_network_IMU_orientation_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -195,7 +195,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_IMU__
         case 1281:
         {
-            package_IMU_altimeter((io_network_IMU_altimeter_S *) &data, &message);
+            package_IMU_altimeter((io_network_IMU_altimeter_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_IMU__ */
@@ -203,7 +203,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 132:
         {
-            package_BMS0_module_voltages1((io_network_BMS0_module_voltages1_S *) &data, &message);
+            package_BMS0_module_voltages1((io_network_BMS0_module_voltages1_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -211,7 +211,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 133:
         {
-            package_BMS0_module_voltages2((io_network_BMS0_module_voltages2_S *) &data, &message);
+            package_BMS0_module_voltages2((io_network_BMS0_module_voltages2_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -219,7 +219,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 134:
         {
-            package_BMS0_module_voltages3((io_network_BMS0_module_voltages3_S *) &data, &message);
+            package_BMS0_module_voltages3((io_network_BMS0_module_voltages3_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -227,7 +227,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 135:
         {
-            package_BMS0_module_voltages4((io_network_BMS0_module_voltages4_S *) &data, &message);
+            package_BMS0_module_voltages4((io_network_BMS0_module_voltages4_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -235,7 +235,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 136:
         {
-            package_BMS0_module_voltages5((io_network_BMS0_module_voltages5_S *) &data, &message);
+            package_BMS0_module_voltages5((io_network_BMS0_module_voltages5_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -243,7 +243,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 137:
         {
-            package_BMS0_module_voltages6((io_network_BMS0_module_voltages6_S *) &data, &message);
+            package_BMS0_module_voltages6((io_network_BMS0_module_voltages6_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -251,7 +251,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 130:
         {
-            package_BMS0_pack_info((io_network_BMS0_pack_info_S *) &data, &message);
+            package_BMS0_pack_info((io_network_BMS0_pack_info_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -259,7 +259,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 128:
         {
-            package_BMS0_temp1((io_network_BMS0_temp1_S *) &data, &message);
+            package_BMS0_temp1((io_network_BMS0_temp1_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -267,7 +267,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 129:
         {
-            package_BMS0_temp2((io_network_BMS0_temp2_S *) &data, &message);
+            package_BMS0_temp2((io_network_BMS0_temp2_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */
@@ -275,7 +275,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS1__
         case 256:
         {
-            package_BMS1_temp1((io_network_BMS1_temp1_S *) &data, &message);
+            package_BMS1_temp1((io_network_BMS1_temp1_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS1__ */
@@ -283,7 +283,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS1__
         case 257:
         {
-            package_BMS1_temp2((io_network_BMS1_temp2_S *) &data, &message);
+            package_BMS1_temp2((io_network_BMS1_temp2_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS1__ */
@@ -291,7 +291,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS2__
         case 384:
         {
-            package_BMS2_temp1((io_network_BMS2_temp1_S *) &data, &message);
+            package_BMS2_temp1((io_network_BMS2_temp1_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS2__ */
@@ -299,7 +299,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS2__
         case 385:
         {
-            package_BMS2_temp2((io_network_BMS2_temp2_S *) &data, &message);
+            package_BMS2_temp2((io_network_BMS2_temp2_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS2__ */
@@ -307,7 +307,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS3__
         case 512:
         {
-            package_BMS3_temp1((io_network_BMS3_temp1_S *) &data, &message);
+            package_BMS3_temp1((io_network_BMS3_temp1_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS3__ */
@@ -315,7 +315,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS3__
         case 513:
         {
-            package_BMS3_temp2((io_network_BMS3_temp2_S *) &data, &message);
+            package_BMS3_temp2((io_network_BMS3_temp2_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS3__ */
@@ -323,7 +323,7 @@ void io_networkManager_processFrame(uint16_t id, void * data)
 #ifdef __DEVICE_BMS0__
         case 131:
         {
-            package_BMS0_module_discharge((io_network_BMS0_module_discharge_S *) &data, &message);
+            package_BMS0_module_discharge((io_network_BMS0_module_discharge_S *) data, &message);
             break;
         }
 #endif /* __DEVICE_BMS0__ */

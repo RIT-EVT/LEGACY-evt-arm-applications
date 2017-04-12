@@ -136,7 +136,7 @@ def generateCaseStatement(id, func_call):
     case_header = case_header.replace("NUMBER", str(id))
 
     casting = "(io_network_" + func_call.lstrip("package_") + "_S *)"
-    statement = (spaces_for_tab*3) + func_call + "(" + casting + " &data, &message);\n"
+    statement = (spaces_for_tab*3) + func_call + "(" + casting + " data, &message);\n"
     end_case = (spaces_for_tab*3) + "break;\n" + (spaces_for_tab*2) + "}\n"
 
     return case_header + statement + end_case
