@@ -58,7 +58,7 @@ def generateStructDefinition(message):
             print("The sign of the signal {0} is unknown.", signal.Name())
             member_str += "uint32_t "
         # add signal name, colon, length, semicolon
-        member_str += (signal.Name().lower() + ":" + str(signal.Length()) + ";\n")
+        member_str += (signal.Name().lower() + ";\n")
         typedef_str += member_str
 
     typedef_str += "} " + type_name + ";\n"
@@ -84,7 +84,7 @@ def generatePackagingFunction(message, function_header):
     message.Signals().reverse()
     signal_lst = message.Signals()
 
-    src_var_name = "*data"
+    src_var_name = "contents"
     signal_number = 0
     current_signal = signal_lst[0]
     bits_left_in_signal = current_signal.Length()
@@ -96,7 +96,7 @@ def generatePackagingFunction(message, function_header):
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["(((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
+                op_str += ["(((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
                            str(current_signal.Length() - bits_left_in_signal) + ") & " + \
                            getBitMaskString(bits_left_in_signal) + " ) << " + \
                            str(8 - bits_left_in_elem) + ")"]
@@ -107,7 +107,7 @@ def generatePackagingFunction(message, function_header):
                 current_signal = signal_lst[signal_number]
                 bits_left_in_signal = current_signal.Length()
             else:
-                op_str += ["(((" + src_var_name + "." + current_signal.Name().lower() + " >> " + \
+                op_str += ["(((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
                            str(current_signal.Length() - bits_left_in_signal) + ") & " + \
                            getBitMaskString(bits_left_in_signal) + " ) << " + \
                            str(8 - bits_left_in_elem) + ")"]
@@ -135,7 +135,8 @@ def generateCaseStatement(id, func_call):
     case_header = (spaces_for_tab*2) + "case NUMBER:\n" + (spaces_for_tab*2) + "{\n"
     case_header = case_header.replace("NUMBER", str(id))
 
-    statement = (spaces_for_tab*3) + func_call + "(&data, &message);\n"
+    casting = "(io_network_" + func_call.lstrip("package_") + "_S *)"
+    statement = (spaces_for_tab*3) + func_call + "(" + casting + " &data, &message);\n"
     end_case = (spaces_for_tab*3) + "break;\n" + (spaces_for_tab*2) + "}\n"
 
     return case_header + statement + end_case
@@ -205,7 +206,7 @@ def main(args):
 
         packFcn_name = "package_" + message.Name()
         msg_packFcn_declaration = "void " + packFcn_name + "(" + msg_type_name + \
-                                  " * data, " + can_msg_structPtr + \
+                                  " * contents, " + can_msg_structPtr + \
                                   " * message);\n"
         packFcn_header = msg_packFcn_declaration.rstrip(';\n')
         
