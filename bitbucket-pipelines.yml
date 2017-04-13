@@ -7,8 +7,6 @@ image: ritevt/xc8_build_system
 # We are using a custom docker image from our Docker Hub account
 # details: username: ritevt
 #          pswd: ritevt
-image: python:3.5.1
-# Nothing specific about this version. Following examples
 
 pipelines:
   default:
