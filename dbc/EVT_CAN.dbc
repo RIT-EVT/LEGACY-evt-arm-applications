@@ -44,16 +44,16 @@ BO_ 1282 IMU_angular_positions: 6 IMU
  SG_ Yaw_Z : 7|16@0+ (1,0) [0|360] "Degrees" Vector__XXX
 
 BO_ 1283 IMU_gyro: 7 IMU
- SG_ Gyro_X : 47|16@0- (1,0) [-2000|2000] "°/Sec" Vector__XXX
- SG_ Gyro_Y : 31|16@0- (1,0) [-2000|2000] "°/Sec" Vector__XXX
- SG_ Gyro_Z : 15|16@0- (1,0) [-2000|2000] "°/Sec" Vector__XXX
+ SG_ Gyro_X : 47|16@0- (1,0) [-2000|2000] "deg/Sec" Vector__XXX
+ SG_ Gyro_Y : 31|16@0- (1,0) [-2000|2000] "deg/Sec" Vector__XXX
+ SG_ Gyro_Z : 15|16@0- (1,0) [-2000|2000] "deg/Sec" Vector__XXX
  SG_ Shake_gyro : 7|8@0+ (1,0) [0|1] "" Vector__XXX
 
 BO_ 1284 IMU_magnetometer: 8 IMU
  SG_ Flux_X : 55|16@0- (1,0) [-1300|1300] "uT" Vector__XXX
  SG_ Flux_Y : 39|16@0- (1,0) [-1300|1300] "uT" Vector__XXX
  SG_ Flux_Z : 23|16@0- (1,0) [-2500|2500] "uT" Vector__XXX
- SG_ North : 7|16@0+ (1,0) [0|360] "°" Vector__XXX
+ SG_ North : 7|16@0+ (1,0) [0|360] "deg" Vector__XXX
 
 BO_ 1285 IMU_orientation: 8 IMU
  SG_ Orientation_X : 55|16@0- (1,0) [-1|1] "" Vector__XXX
@@ -63,7 +63,7 @@ BO_ 1285 IMU_orientation: 8 IMU
 
 BO_ 1281 IMU_altimeter: 4 IMU
  SG_ Altitude : 11|20@0- (1,0) [-698|11775] "m" Vector__XXX
- SG_ IMU_ambient_temp : 7|12@0- (1,0) [-40|85] "°C" Vector__XXX
+ SG_ IMU_ambient_temp : 7|12@0- (1,0) [-40|85] "degC" Vector__XXX
 
 BO_ 132 BMS0_module_voltages1: 8 BMS0
  SG_ Module_V1 : 51|12@0+ (1,0) [0|5000] "mV" Vector__XXX
@@ -114,84 +114,84 @@ BO_ 130 BMS0_pack_info: 7 BMS0
  SG_ Pack_SOC : 5|8@0+ (1,0) [0|100] "%" Vector__XXX
 
 BO_ 128 BMS0_temp1: 8 BMS0
- SG_ Cell_temp1 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp2 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp3 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp4 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp5 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp6 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp7 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp8 : 7|8@0+ (1,0) [0|255] "°C" Vector__XXX
+ SG_ Cell_temp1 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp2 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp3 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp4 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp5 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp6 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp7 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp8 : 7|8@0+ (1,0) [0|255] "degC" Vector__XXX
 
 BO_ 129 BMS0_temp2: 8 BMS0
- SG_ Cell_temp9 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp10 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp11 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp12 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp13 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp14 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp15 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ BMS0_ambient_temp : 7|8@0- (1,0) [-40|85] "°C" Vector__XXX
+ SG_ Cell_temp9 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp10 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp11 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp12 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp13 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp14 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp15 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ BMS0_ambient_temp : 7|8@0- (1,0) [-40|85] "degC" Vector__XXX
 
 BO_ 256 BMS1_temp1: 8 BMS1
- SG_ Cell_temp16 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp17 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp18 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp19 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp20 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp21 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp22 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp23 : 7|8@0+ (1,0) [0|255] "°C" Vector__XXX
+ SG_ Cell_temp16 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp17 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp18 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp19 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp20 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp21 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp22 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp23 : 7|8@0+ (1,0) [0|255] "degC" Vector__XXX
 
 BO_ 257 BMS1_temp2: 8 BMS1
- SG_ Cell_temp24 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp25 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp26 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp27 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp28 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp29 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp30 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ BMS1_ambient_temp : 7|8@0- (1,0) [-40|85] "°C" Vector__XXX
+ SG_ Cell_temp24 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp25 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp26 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp27 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp28 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp29 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp30 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ BMS1_ambient_temp : 7|8@0- (1,0) [-40|85] "degC" Vector__XXX
 
 BO_ 384 BMS2_temp1: 8 BMS2
- SG_ Cell_temp31 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp32 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp33 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp34 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp35 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp36 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp37 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp38 : 7|8@0+ (1,0) [0|255] "°C" Vector__XXX
+ SG_ Cell_temp31 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp32 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp33 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp34 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp35 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp36 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp37 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp38 : 7|8@0+ (1,0) [0|255] "degC" Vector__XXX
 
 BO_ 385 BMS2_temp2: 8 BMS2
- SG_ Cell_temp39 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp40 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp41 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp42 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp43 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp44 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp45 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ BMS2_ambient_temp : 7|8@0- (1,0) [-40|85] "°C" Vector__XXX
+ SG_ Cell_temp39 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp40 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp41 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp42 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp43 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp44 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp45 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ BMS2_ambient_temp : 7|8@0- (1,0) [-40|85] "degC" Vector__XXX
 
 BO_ 512 BMS3_temp1: 8 BMS3
- SG_ Cell_temp46 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp47 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp48 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp49 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp50 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp51 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp52 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp53 : 7|8@0+ (1,0) [0|255] "°C" Vector__XXX
+ SG_ Cell_temp46 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp47 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp48 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp49 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp50 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp51 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp52 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp53 : 7|8@0+ (1,0) [0|255] "degC" Vector__XXX
 
 BO_ 513 BMS3_temp2: 8 BMS3
- SG_ Cell_temp54 : 63|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp55 : 55|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp56 : 47|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp57 : 39|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp58 : 31|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp59 : 23|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ Cell_temp60 : 15|8@0+ (1,0) [0|255] "°C" Vector__XXX
- SG_ BMS3_ambient_temp : 7|8@0- (1,0) [-40|85] "°C" Vector__XXX
+ SG_ Cell_temp54 : 63|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp55 : 55|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp56 : 47|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp57 : 39|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp58 : 31|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp59 : 23|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ Cell_temp60 : 15|8@0+ (1,0) [0|255] "degC" Vector__XXX
+ SG_ BMS3_ambient_temp : 7|8@0- (1,0) [-40|85] "degC" Vector__XXX
 
 BO_ 131 BMS0_module_discharge: 4 BMS0
  SG_ Module_Discharge_1 : 56|1@0+ (1,0) [0|1] "Bool" Vector__XXX
