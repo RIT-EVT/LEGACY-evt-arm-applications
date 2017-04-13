@@ -19,7 +19,6 @@ pipelines:
           script:
             - prjMakefilesGenerator.sh components/BMS
             - echo "Done making the BMS make file!"
-            - cd ..
             - cd components/BMS
             - python --version
             - make
