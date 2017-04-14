@@ -111,10 +111,10 @@ void io_ltc6802_stateMachine();
 * Description : Runs through writing and reading back to the config register, and prints
 *               any errors over UART.
 * Pre         : LTC is initialized
-* @param      : None
+* @param      : Number of boards in the stack
 * @return     : None
 ***********************************************************************************/
-void io_ltc6802_testLTC();
+void io_ltc6802_testLTC(uint8_t numBoards);
 
 #endif    /* IO_LTC6802_H */
 

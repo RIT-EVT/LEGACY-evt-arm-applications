@@ -105,6 +105,10 @@ io_spi_sync_modes_E io_spi_getSyncMode();
 io_spi_bus_modes_E io_spi_getBusMode();
 io_spi_sample_modes_E io_spi_getSampleMode();
 
+/* For modules that need SPI frequently re-opened (the LTC), get the values passed in during initialization in IO.c*/
+io_spi_sync_modes_E io_spi_getRequestedSyncMode();
+io_spi_bus_modes_E io_spi_getRequestedBusMode();
+io_spi_sample_modes_E io_spi_getRequestedSampleMode();
 
 /***********************************************************************************
 * Name        : io_spi_init
