@@ -146,6 +146,19 @@ class CANDatabase:
                         message.AddAttribute(new_attr)
                         break
 
+            elif line.startswith("CM_"):
+                components = line.split(' ')
+                for message in self:
+                    if message.CANID() == int(components[2]):
+                        for signal in message:
+                            if signal.Name() == components[3]:
+                                comment_str = ''
+                                for each in components[4:]:
+                                    comment_str += each
+                                signal.AddComment(comment_str)
+                                break
+                    break
+
         self._iter_index = 0
 
         return self
@@ -337,6 +350,7 @@ class CANSignal:
     _maxVal = 0
     _units = ""
     _values = list()
+    _comment = ""
 
     def __init__(self, name, sigtype, sigformat, startbit, length, offset, factor,
                  minVal, maxVal, unit):
@@ -375,6 +389,12 @@ class CANSignal:
 
     def SignType(self):
         return self._type
+
+    def AddComment(self, cm_str):
+        self._comment = cm_str
+
+    def ReadComment(self):
+        return self._comment
 
 
 def valueLineSplit(line):
