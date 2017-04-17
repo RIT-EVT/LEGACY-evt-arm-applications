@@ -148,6 +148,8 @@ class CANDatabase:
 
             elif line.startswith("CM_"):
                 components = line.split(' ')
+                if len(components) <= 2:
+                    break
                 for message in self:
                     if message.CANID() == int(components[2]):
                         for signal in message:

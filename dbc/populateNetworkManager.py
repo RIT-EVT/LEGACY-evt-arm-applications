@@ -81,36 +81,39 @@ def generatePackagingFunction(message, function_header):
 
     # now onto the meat of the algorithm
     message.Signals().sort()  # sorts the messages from least to greatest by start bit
-    message.Signals().reverse()
     signal_lst = message.Signals()
 
+    bits_left_in_elem = 8
+    bits_to_take = 0
+    bits_taken = 0
     src_var_name = "contents"
     signal_number = 0
     current_signal = signal_lst[0]
-    bits_left_in_signal = current_signal.Length()
+    signal_length = current_signal.Length()
+    bits_left_in_signal = signal_length
+    op_str = list()
 
-    for i in range(message.DLC()-1, -1, -1): # countdown from the message length to 0 backwards
+    for i in range(0, message.DLC()):
         op_str = []
         line_str = spaces_for_tab + "message->data[" + str(i) + "] = "
         bits_left_in_elem = 8
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["(((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
-                           str(current_signal.Length() - bits_left_in_signal) + ") & " + \
-                           getBitMaskString(bits_left_in_signal) + " ) << " + \
-                           str(8 - bits_left_in_elem) + ")"]
+                op_str += ["((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
+                           str(signal_length - bits_left_in_signal) + ") " + \
+                           ")"]
                 bits_left_in_elem -= bits_left_in_signal
                 signal_number += 1
                 if signal_number == len(signal_lst):
                     break
                 current_signal = signal_lst[signal_number]
-                bits_left_in_signal = current_signal.Length()
+                signal_length = current_signal.Length()
+                bits_left_in_signal = signal_length
             else:
                 op_str += ["(((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
-                           str(current_signal.Length() - bits_left_in_signal) + ") & " + \
-                           getBitMaskString(bits_left_in_signal) + " ) << " + \
-                           str(8 - bits_left_in_elem) + ")"]
+                          str(signal_length - bits_left_in_signal) + ") & " + getBitMaskString(bits_left_in_elem) + ")" + \
+                          " << " + str(8 - bits_left_in_elem) + ")"]
                 bits_left_in_signal -= bits_left_in_elem
                 bits_left_in_elem = 0
 
@@ -122,6 +125,7 @@ def generatePackagingFunction(message, function_header):
                 line_str += " | "
 
         func_str += line_str
+        line_str = []
 
     func_str += "}\n"
 
