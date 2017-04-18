@@ -29,8 +29,8 @@ BU_: GTW IMU TMS SCH BMS0 BMS1 BMS2 BMS3 BMS4 BMS5 BMS6
 
 
 BO_ 16 GTW_requests: 1 GTW
- SG_ transmit_request : 0|1@1+ (1,0) [0|0] ""  BMS6,BMS5,BMS4,BMS3,BMS2,BMS1,BMS0
- SG_ BMS_state_request : 1|1@1+ (1,0) [0|0] ""  BMS0,BMS1,BMS2,BMS3,BMS4,BMS5,BMS6
+ SG_ transmit_request : 0|1@1+ (1,0) [0|0] ""  BMS0
+ SG_ BMS_state_request : 1|1@1+ (1,0) [0|0] ""  BMS0
 
 BO_ 1280 IMU_accelerations: 7 IMU
  SG_ Accel_X : 0|16@1- (1,0) [-2000|2000] "mG"  GTW

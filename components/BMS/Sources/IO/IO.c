@@ -14,6 +14,14 @@
 #include "MC_board.h"
 #include "IO_networkManager.h"
 
+
+static io_network_BMS0_temp1_S temps;
+static io_network_BMS0_module_voltages1_S voltages;
+static io_network_BMS0_pack_info_S packInfo;
+static io_network_BMS0_module_discharge_S dcc;
+
+
+
 void IO_init()
 {
     //Initialize the IO layer
