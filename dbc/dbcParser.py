@@ -82,7 +82,7 @@ class CANDatabase:
                 self._parseTransmittingNodes(line)
 
             elif line.startswith("BO_"):
-                can_msg = self._parseMessageHeader(line).ResetSignals().ResetAttributes()
+                can_msg = self._parseMessageHeader(line)
                 building_message = True
 
             elif line.startswith(" SG_") and building_message:
@@ -232,15 +232,6 @@ class CANMessage:
     Contains information on a message's ID, length in bytes, transmitting node,
     and the signals it contains.
     """
-    _name = ""
-    _canID = None
-    _idType = None
-    _dlc = 0
-    _txNode = ""
-    _comment = ""
-    _signals = list()
-    _attributes = list()
-    _iter_index = 0
 
     def __init__(self, msg_id, msg_name, msg_dlc, msg_tx):
         """
@@ -250,6 +241,11 @@ class CANMessage:
         self._name = msg_name
         self._dlc = msg_dlc
         self._txNode = msg_tx
+        self._idType = None
+        self._comment = ""
+        self._signals = list()
+        self._attributes = list()
+        self._iter_index = 0
 
     def __iter__(self):
         """
