@@ -107,7 +107,7 @@ BO_ 138 BMS0_module_voltages7: 8 BMS0
  SG_ Module_V27 : 32|16@1+ (1,0) [0|5000] "mV"  GTW
  SG_ Module_V28 : 48|16@1+ (1,0) [0|5000] "mV"  GTW
 
-BO_ 139 BMS0_module_voltages8: 8 BMS0
+BO_ 139 BMS0_module_voltages8: 4 BMS0
  SG_ Module_V29 : 0|16@1+ (1,0) [0|5000] "mV"  GTW
  SG_ Module_V30 : 16|16@1+ (1,0) [0|5000] "mV"  GTW
 

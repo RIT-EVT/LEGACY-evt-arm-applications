@@ -100,9 +100,9 @@ def generatePackagingFunction(message, function_header):
 
         while(bits_left_in_elem > 0):
             if bits_left_in_signal <= bits_left_in_elem:
-                op_str += ["((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
-                           str(signal_length - bits_left_in_signal) + ") " + \
-                           ")"]
+                op_str += ["(((" + src_var_name + "->" + current_signal.Name().lower() + " >> " + \
+                           str(signal_length - bits_left_in_signal) + ")" + " << " + str(8 - bits_left_in_elem) + \
+                           "))"]
                 bits_left_in_elem -= bits_left_in_signal
                 signal_number += 1
                 if signal_number == len(signal_lst):
