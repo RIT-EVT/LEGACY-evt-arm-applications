@@ -16,7 +16,7 @@
 
 import re
 
-__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)" (?P<rx_nodes>.*)""")
+__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)"(\s{1,2})(?P<rx_nodes>.*)""")
 
 
 class CANDatabase:
@@ -92,10 +92,8 @@ class CANDatabase:
                 if building_message:
                     building_message = False
                     self._messages += [can_msg]
+                    can_msg.UpdateSubscribers()
                     can_msg = None
-
-            # elif line[0:3] == "CM_":
-                #  self._parseComment(line)
 
             elif line.startswith("VAL_"):
                 val_components = valueLineSplit(line)
@@ -222,9 +220,10 @@ class CANDatabase:
         minimum = int(result.group('min'))
         maximum = int(result.group('max'))
         unit = result.group('unit')
+        rx_nodes = result.group('rx_nodes').split(',')
 
         return CANSignal(name, sig_type, sig_format, start_bit, length, offset,
-                         factor, minimum, maximum, unit)
+                         factor, minimum, maximum, unit, rx_nodes)
 
 
 class CANMessage:
@@ -246,6 +245,7 @@ class CANMessage:
         self._signals = list()
         self._attributes = list()
         self._iter_index = 0
+        self._subscribers = list()
 
     def __iter__(self):
         """
@@ -308,20 +308,6 @@ class CANMessage:
         self._attributes.append(attr_tuple)
         return self
 
-    def ResetSignals(self):
-        """
-        Flushes all the signals from the CANMessage object.
-        """
-        self._signals = []
-        return self
-
-    def ResetAttributes(self):
-        """
-        Flushes all the attributes from the CANMessage object.
-        """
-        self._attributes = []
-        return self
-
     def Name(self):
         return self._name
 
@@ -331,27 +317,27 @@ class CANMessage:
     def DLC(self):
         return self._dlc
 
+    def UpdateSubscribers(self):
+        """
+        Iterates through signals in the message to note all of the receiving
+        nodes subscribed to the message.
+        """
+        for signal in self:
+            nodes = signal.RxNodes()
+            for each in nodes:
+                if each not in self._subscribers:
+                    self._subscribers += [each]
+
+        return self
+
 
 class CANSignal:
     """
     Contains information describing a signal in a CAN message.
     """
-    _name = ""
-    _type = None
-    _format = None
-    # _mode = None # have to figure out why I wrote this one down...
-    _startbit = 0
-    _length = 0
-    _offset = 0
-    _factor = 1
-    _minVal = 0
-    _maxVal = 0
-    _units = ""
-    _values = list()
-    _comment = ""
 
     def __init__(self, name, sigtype, sigformat, startbit, length, offset, factor,
-                 minVal, maxVal, unit):
+                 minVal, maxVal, unit, rx_nodes):
         """
         Constructor.
         """
@@ -365,6 +351,9 @@ class CANSignal:
         self._minVal = minVal
         self._maxVal = maxVal
         self._units = unit
+        self._values = list()
+        self._comment = ""
+        self._rx_nodes = rx_nodes
 
     def __lt__(self, other):
         return self._startbit < other._startbit
@@ -394,6 +383,9 @@ class CANSignal:
     def ReadComment(self):
         return self._comment
 
+    def RxNodes(self):
+        return self._rx_nodes
+
 
 def valueLineSplit(line):
     """
@@ -418,16 +410,6 @@ def valueLineSplit(line):
     return components
 
 
-def checkMessageMemoryAlignment(message, word_size_in_bits=8):
-    """
-    Examines a CANMessage object and checks that signals in the message are
-    properly arranged so as to minimize padding in the struct bitfield. If a
-    message cannot fit into the DLC that has been defined for it, this function
-    will stop header file generation and raise an error.
-    """
-    pass
-
-
 def main():
     """
     Opens a DBC file and parses it into a CANDatabase object and uses the
@@ -437,6 +419,7 @@ def main():
     file = "EVT_CAN.dbc"
     candb = CANDatabase(file)
     candb.Load()
+    input()
 
 if __name__ == "__main__":
     main()
