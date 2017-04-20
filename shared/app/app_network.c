@@ -32,7 +32,8 @@ app_network_GTWStatus_E networkGTWStatus = APP_NETWORK_GTW_NO_CONTACT;
 bool networkGTWTransmitRequested = false;
 bool networkGTWQuietRequested = false;
 
-bool networkNegotiate, networkTransmit = false;
+bool networkNegotiate = false;
+bool networkTransmit = false;
 
 
 /* ===========================================================================================================================
@@ -134,4 +135,67 @@ bool app_network_stopTransmitting()
 {
     networkTransmit = false;
     return true;
+}
+
+
+void app_network_1ms()
+{
+    app_network_BMS0_temp1();
+    app_network_BMS0_temp2();
+    app_network_BMS1_temp1();
+    app_network_BMS1_temp2();
+    app_network_BMS2_temp1();
+    app_network_BMS2_temp2();
+    app_network_BMS3_temp1();
+    app_network_BMS3_temp2();
+    app_network_BMS0_module_discharge();
+
+    return;
+}
+
+
+void app_network_10ms()
+{
+    app_network_IMU_altimeter();
+
+    return;
+}
+
+
+void app_network_100ms()
+{
+    app_network_IMU_accelerations();
+    app_network_IMU_angular_positions();
+    app_network_IMU_gyro();
+    app_network_IMU_magnetometer();
+    app_network_IMU_orientation();
+    app_network_BMS0_module_voltages1();
+    app_network_BMS0_module_voltages2();
+    app_network_BMS0_module_voltages3();
+    app_network_BMS0_module_voltages4();
+    app_network_BMS0_module_voltages5();
+    app_network_BMS0_module_voltages6();
+    app_network_BMS0_pack_info();
+
+
+    /* EXAMPLE
+     * app_network_BMS0_module_voltages2();
+    */
+    return;
+}
+
+
+void app_network_BMS0_module_voltages2() 
+{
+    io_network_BMS0_module_voltages2_S data;
+    uint16_t cell_voltages[30];
+    app_BMS_getCellVoltages(&cell_voltages);
+
+    data.module_v5 = cell_voltages[4];
+    data.module_v6 = cell_voltages[5];
+    data.module_v7 = cell_voltages[6];
+    data.module_v8 = cell_voltages[7];
+
+    io_network_processFrame(IO_NETWORK_BMS0_MODULE_VOLTAGES2, &data);
+    return;
 }

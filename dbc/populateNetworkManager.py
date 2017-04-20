@@ -11,12 +11,14 @@ from dbcParser import *
 
 spaces_for_tab = "    "  # 4 spaces instead of tab character
 can_msg_structPtr = "io_can_message_S"
-codebase_dir = os.path.dirname(os.path.dirname( __file__ ))
+codebase_dir = os.path.dirname(os.path.dirname(os.path.abspath( __file__ )))
 networkManager_hFile = "IO_networkManager_BASE.h"
 networkManager_cFile = "IO_networkManager_BASE.c"
+appNetwork_cFile = "app_network_BASE.c"
 ioFilePath = os.path.join(codebase_dir, "shared", "IO")
 hFilePath = os.path.join(ioFilePath, networkManager_hFile)
 cFilePath = os.path.join(ioFilePath, networkManager_cFile)
+appFilePath = os.path.join(codebase_dir, "shared", "app", appNetwork_cFile)
 
 
 def generateEnumDefinition(messages):
@@ -29,7 +31,7 @@ def generateEnumDefinition(messages):
 
     for message in messages:
         member_str = spaces_for_tab
-        member_str += "IO_NETWORK_" + message.Name().upper().replace(' ', '_')
+        member_str += "IO_NETWORK_" + message.Name().upper()
         member_str += " = " + str(message.CANID()) + ',\n'
         typedef_str += member_str
 
@@ -230,6 +232,9 @@ def main(args):
     cFile_cases = ""
     cFile_definitions = ""
     cFile_declarations = ""
+    app_calls_1ms = ""
+    app_calls_10ms = ""
+    app_calls_100ms = ""
 
     for message in candb:
         (msg_typedef, msg_type_name) = generateStructDefinition(message)
@@ -250,6 +255,17 @@ def main(args):
         cFile_declarations += addPreprocessorFlag(node, msg_packFcn_declaration)
         cFile_definitions += addPreprocessorFlag(node, function_def)
         cFile_cases += addPreprocessorFlag(node, case_statement)
+
+        for attr in message.Attributes():
+            if attr[0] == 'GenMsgCycleTime':
+                interval = attr[1]
+                func_call = spaces_for_tab + "app_network_" + message.Name() + "();\n"
+                if interval == '1':
+                    app_calls_1ms += func_call
+                elif interval == '10':
+                    app_calls_10ms += func_call
+                elif interval == '100':
+                    app_calls_100ms += func_call
 
     # generate an enum filled with CAN messages
     hFile_enum = generateEnumDefinition(candb.Messages())
@@ -275,7 +291,18 @@ def main(args):
     with open(cFilePath.replace("_BASE", ""), 'w') as file:
         file.write(file_text)
 
-    print("Code has successfully been generated for the Network Manager!\n")
+    # populate app_network.c with the period of the message transmits
+    with open(appFilePath, 'r') as file:
+        file_text = file.read()
+
+    file_text = file_text.replace("    /* GENMSGCYCLETIME = 1 ms */", app_calls_1ms)
+    file_text = file_text.replace("    /* GENMSGCYCLETIME = 10 ms */", app_calls_10ms)
+    file_text = file_text.replace("    /* GENMSGCYCLETIME = 100 ms */", app_calls_100ms)
+
+    with open(appFilePath.replace("_BASE", ""), 'w') as file:
+        file.write(file_text)
+
+    print("Code has successfully been generated for the Network Manager!")
 
     return
 

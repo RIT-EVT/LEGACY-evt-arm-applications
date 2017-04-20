@@ -134,10 +134,10 @@ class CANDatabase:
             elif line.startswith("BA_ "):
                 components = line.split(' ')
                 attr_name = components[1].strip('"')
-                attr_msgID = int(components[3], 16)
+                attr_msgID = int(components[3])
                 attr_val = components[4].rstrip(';')
 
-                new_attr = (attr_name, attr_msgID, attr_val)
+                new_attr = (attr_name, attr_val)
 
                 for message in self:
                     if message.CANID() == attr_msgID:
@@ -307,6 +307,9 @@ class CANMessage:
         """
         self._attributes.append(attr_tuple)
         return self
+
+    def Attributes(self):
+        return self._attributes
 
     def Name(self):
         return self._name
