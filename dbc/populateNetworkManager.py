@@ -19,6 +19,26 @@ hFilePath = os.path.join(ioFilePath, networkManager_hFile)
 cFilePath = os.path.join(ioFilePath, networkManager_cFile)
 
 
+def generateEnumDefinition(messages):
+    """
+    Takes a list of messages and generates an enumerated type.
+    """
+
+    type_name = "io_network_message_E"
+    typedef_str = "typedef enum " + type_name + "\n{\n"
+
+    for message in messages:
+        member_str = spaces_for_tab
+        member_str += "IO_NETWORK_" + message.Name().upper().replace(' ', '_')
+        member_str += " = " + str(message.CANID()) + ',\n'
+        typedef_str += member_str
+
+    closing_str = '} ' + type_name + ";\n"
+    typedef_str += closing_str
+
+    return typedef_str
+
+
 def generateStructDefinition(message):
     """
     Generates a string containing information on the organization of the
@@ -40,8 +60,6 @@ def generateStructDefinition(message):
     for signal in message:
         member_str = spaces_for_tab
         # figure out the type required
-        # In theory for our compiler the type may not matter since we're
-        # the size directly. But... Just to be safe:
         if signal.SignType() == '+' and signal.Length() <= 8:
             member_str += "int8_t "
         elif signal.SignType() == '+' and signal.Length() <= 16:
@@ -132,6 +150,14 @@ def generatePackagingFunction(message, function_header):
     return func_str
 
 
+def generateDepackagingFunction(message, func_call):
+    """
+    Writes a function to take a CAN frame and extract the data from it into a
+    struct.
+    """
+    pass
+
+
 def generateCaseStatement(id, func_call):
     """
     Generates the case statement for calling the function.
@@ -200,7 +226,7 @@ def main(args):
         dbc_file_path = 'EVT_CAN.dbc'
 
     candb = CANDatabase(dbc_file_path).Load()
-    hFile_typedefs = ""
+    hFile_structs = ""
     cFile_cases = ""
     cFile_definitions = ""
     cFile_declarations = ""
@@ -220,16 +246,20 @@ def main(args):
         
         # now add the preprocessor conditional
         node = message.TransmittingNode()
-        hFile_typedefs += addPreprocessorFlag(node, msg_typedef)
+        hFile_structs += addPreprocessorFlag(node, msg_typedef)
         cFile_declarations += addPreprocessorFlag(node, msg_packFcn_declaration)
         cFile_definitions += addPreprocessorFlag(node, function_def)
         cFile_cases += addPreprocessorFlag(node, case_statement)
+
+    # generate an enum filled with CAN messages
+    hFile_enum = generateEnumDefinition(candb.Messages())
 
     # populate the header file
     with open(hFilePath, 'r') as file:
         file_text = file.read()
 
-    file_text = file_text.replace("/* GENERATED STRUCTS */", hFile_typedefs)
+    file_text = file_text.replace("/* GENERATED STRUCTS */", hFile_structs)
+    file_text = file_text.replace("/* GENERATED MESSAGES ENUM */", hFile_enum)
 
     with open(hFilePath.replace("_BASE", ""), 'w') as file:
         file.write(file_text)

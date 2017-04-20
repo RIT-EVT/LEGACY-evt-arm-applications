@@ -15,7 +15,7 @@
  * Public Enumerated Type Definitions
  * ============================================================================
 */
-
+/* GENERATED MESSAGES ENUM */
 
 /* ============================================================================
  * Public Structure Definitions
