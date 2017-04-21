@@ -8,6 +8,7 @@
         <logicalFolder name="app" displayName="app" projectFiles="true">
           <itemPath>../../shared/app/app_network.h</itemPath>
           <itemPath>../../shared/app/app_network_stateMachine.h</itemPath>
+          <itemPath>../../shared/app/app_temp.h</itemPath>
         </logicalFolder>
         <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
@@ -39,6 +40,7 @@
           <itemPath>../../shared/taskManager/taskManager.h</itemPath>
         </logicalFolder>
         <itemPath>../../shared/EVT_std_includes.h</itemPath>
+        <itemPath>../../shared/EVT_std_debug.h</itemPath>
       </logicalFolder>
       <logicalFolder name="Sources" displayName="Sources" projectFiles="true">
         <logicalFolder name="app" displayName="app" projectFiles="true">
@@ -200,6 +202,7 @@
         <logicalFolder name="app" displayName="app" projectFiles="true">
           <itemPath>../../shared/app/app_network.c</itemPath>
           <itemPath>../../shared/app/app_network_stateMachine.c</itemPath>
+          <itemPath>../../shared/app/app_temp.c</itemPath>
         </logicalFolder>
         <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
@@ -267,8 +270,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>Simulator</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -741,6 +744,10 @@
                   value="report"/>
         <property key="warningmessagebreakoptions.W9805_SCL_UNRECOGNIZED_VAR"
                   value="report"/>
+        <property key="warningmessagebreakoptions.W9901_RTSP_INVALID_OPERATION_SELECTION"
+                  value="report"/>
+        <property key="warningmessagebreakoptions.W9902_RTSP_FLASH_PROGRAM_WRITE_PROTECTED"
+                  value="report"/>
         <property key="warningmessagebreakoptions.displaywarningmessagesoption"
                   value=""/>
         <property key="warningmessagebreakoptions.warningmessages" value="holdstate"/>
@@ -762,8 +769,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
@@ -806,7 +813,7 @@
       </makeCustomizationType>
       <HI-TECH-COMP>
         <property key="asmlist" value="true"/>
-        <property key="define-macros" value="REV3_2"/>
+        <property key="define-macros" value="REV3_2;EVT_DEBUG"/>
         <property key="disable-optimizations" value="false"/>
         <property key="extra-include-directories"
                   value="Sources;Sources\app;Sources\dev;Sources\IO;Sources\MC;Sources\MC\MC_config;Sources\interruptHandler;Sources\taskManager;..\..\shared;..\..\shared\app;..\..\shared\dev;..\..\shared\IO;..\..\shared\MC;..\..\shared\MC\PIC;..\..\shared\taskManager;..\..\shared\interruptHandler;../../shared/Microchip/include/plib;../../shared/Microchip/include/processors;../../shared/Microchip/include"/>
@@ -1203,8 +1210,8 @@
         <targetPluginBoard></targetPluginBoard>
         <platformTool>PICkit3PlatformTool</platformTool>
         <languageToolchain>XC8</languageToolchain>
-        <languageToolchainVersion>1.38</languageToolchainVersion>
-        <platform>3</platform>
+        <languageToolchainVersion>1.33</languageToolchainVersion>
+        <platform>2</platform>
       </toolsSet>
       <compileType>
         <linkerTool>
