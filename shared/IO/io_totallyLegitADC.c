@@ -14,13 +14,17 @@ static uint16_t others[] = {    1450, 1420, 1390, 1360, 1330,
 
 uint16_t io_totallyLegitADC_getVolts(uint8_t cellNumber)
 {
-    static uint8_t seed = 71;
-    seed = (seed + 37) % 119;
-    /* use these for non-random reads
-     * static uint8_t seed = 14;
-     * seed = (seed + 1) % 15;
-     * return others[seed];
+    /*Use these for non-linear reads from the data
+     * static uint8_t seed = 71;
+     * seed = (seed + 37) % 119;
+     * return voltages[seed%TOTALLY_LEGIT_ADC_NUM_VOLTAGES];
      */
-    return voltages[seed%TOTALLY_LEGIT_ADC_NUM_VOLTAGES];
+    
+    /* use these for non-random reads */
+    static uint8_t seed = 14;
+    seed = (seed + 1) % 15;
+    return others[seed];
+ 
+    
     
 }
