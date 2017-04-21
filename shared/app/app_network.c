@@ -40,6 +40,28 @@ bool networkTransmit = false;
  * Private module function declarations
  * ===========================================================================================================================
 */
+void app_network_IMU_accelerations();
+void app_network_IMU_angular_positions();
+void app_network_IMU_gyro();
+void app_network_IMU_magnetometer();
+void app_network_IMU_orientation();
+void app_network_IMU_altimeter();
+void app_network_BMS0_module_voltages1();
+void app_network_BMS0_module_voltages2();
+void app_network_BMS0_module_voltages3();
+void app_network_BMS0_module_voltages4();
+void app_network_BMS0_module_voltages5();
+void app_network_BMS0_module_voltages6();
+void app_network_BMS0_pack_info();
+void app_network_BMS0_temp1();
+void app_network_BMS0_temp2();
+void app_network_BMS1_temp1();
+void app_network_BMS1_temp2();
+void app_network_BMS2_temp1();
+void app_network_BMS2_temp2();
+void app_network_BMS3_temp1();
+void app_network_BMS3_temp2();
+void app_network_BMS0_module_discharge();
 
 
 /* ===========================================================================================================================
@@ -140,15 +162,42 @@ bool app_network_stopTransmitting()
 
 void app_network_1ms()
 {
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_temp1();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_temp2();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS1__
     app_network_BMS1_temp1();
+#endif /* __DEVICE_BMS1__ */
+
+#ifdef __DEVICE_BMS1__
     app_network_BMS1_temp2();
+#endif /* __DEVICE_BMS1__ */
+
+#ifdef __DEVICE_BMS2__
     app_network_BMS2_temp1();
+#endif /* __DEVICE_BMS2__ */
+
+#ifdef __DEVICE_BMS2__
     app_network_BMS2_temp2();
+#endif /* __DEVICE_BMS2__ */
+
+#ifdef __DEVICE_BMS3__
     app_network_BMS3_temp1();
+#endif /* __DEVICE_BMS3__ */
+
+#ifdef __DEVICE_BMS3__
     app_network_BMS3_temp2();
+#endif /* __DEVICE_BMS3__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_discharge();
+#endif /* __DEVICE_BMS0__ */
 
     return;
 }
@@ -156,7 +205,10 @@ void app_network_1ms()
 
 void app_network_10ms()
 {
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_altimeter();
+#endif /* __DEVICE_IMU__ */
 
     return;
 }
@@ -164,18 +216,54 @@ void app_network_10ms()
 
 void app_network_100ms()
 {
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_accelerations();
+#endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_angular_positions();
+#endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_gyro();
+#endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_magnetometer();
+#endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_IMU__
     app_network_IMU_orientation();
+#endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages1();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages2();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages3();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages4();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages5();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_module_voltages6();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
     app_network_BMS0_pack_info();
+#endif /* __DEVICE_BMS0__ */
 
 
     /* EXAMPLE
@@ -185,6 +273,7 @@ void app_network_100ms()
 }
 
 
+#ifdef __DEVICE_BMS0__
 void app_network_BMS0_module_voltages2() 
 {
     io_network_BMS0_module_voltages2_S data;
@@ -199,3 +288,4 @@ void app_network_BMS0_module_voltages2()
     io_network_processFrame(IO_NETWORK_BMS0_MODULE_VOLTAGES2, &data);
     return;
 }
+#endif /* __DEVICE_BMS0__ */

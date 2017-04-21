@@ -235,6 +235,7 @@ def main(args):
     app_calls_1ms = ""
     app_calls_10ms = ""
     app_calls_100ms = ""
+    app_declarations = ""
 
     for message in candb:
         (msg_typedef, msg_type_name) = generateStructDefinition(message)
@@ -260,6 +261,12 @@ def main(args):
             if attr[0] == 'GenMsgCycleTime':
                 interval = attr[1]
                 func_call = spaces_for_tab + "app_network_" + message.Name() + "();\n"
+                function_declaration = "void " + func_call.lstrip(' ')
+
+                # add preprocessor flags to function calls
+                func_call = addPreprocessorFlag(message.TransmittingNode(), func_call)
+
+                app_declarations += function_declaration
                 if interval == '1':
                     app_calls_1ms += func_call
                 elif interval == '10':
@@ -298,6 +305,7 @@ def main(args):
     file_text = file_text.replace("    /* GENMSGCYCLETIME = 1 ms */", app_calls_1ms)
     file_text = file_text.replace("    /* GENMSGCYCLETIME = 10 ms */", app_calls_10ms)
     file_text = file_text.replace("    /* GENMSGCYCLETIME = 100 ms */", app_calls_100ms)
+    file_text = file_text.replace("/* PRIVATE APP DECLARATIONS */", app_declarations)
 
     with open(appFilePath.replace("_BASE", ""), 'w') as file:
         file.write(file_text)
