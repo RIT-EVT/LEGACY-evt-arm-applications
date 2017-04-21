@@ -7,6 +7,7 @@
 
 #include "app_network.h"
 #include "app_network_stateMachine.h"
+#include "IO_networkManager.h"
  
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -80,14 +81,15 @@ void app_network()
     //if not:
         //do nothing
     
-    
-    //update the requests from GTW...
-    //if (IO_Network_transmit_requested())
-        networkGTWTransmitRequested = true;
-        networkGTWQuietRequested= false;
-    //else if (IO_Network_transmit_requested() == false)
-        networkGTWTransmitRequested = false;
-        networkGTWQuietRequested= true;
+    /*
+        //update the requests from GTW...
+        //if (IO_Network_transmit_requested())
+            networkGTWTransmitRequested = true;
+            networkGTWQuietRequested= false;
+        //else if (IO_Network_transmit_requested() == false)
+            networkGTWTransmitRequested = false;
+            networkGTWQuietRequested= true;
+    */
 }
 
 
@@ -140,21 +142,33 @@ bool app_network_stopTransmitting()
 
 void app_network_1ms()
 {
-    /* GENMSGCYCLETIME = 1 ms */
+    if (app_network_sm_getState() == APP_NETWORK_SM_STATE_NETWORKED)
+    {
+        /* GENMSGCYCLETIME = 1 ms */
+    }
+
     return;
 }
 
 
 void app_network_10ms()
 {
-    /* GENMSGCYCLETIME = 10 ms */
+    if (app_network_sm_getState() == APP_NETWORK_SM_STATE_NETWORKED)
+    {
+        /* GENMSGCYCLETIME = 10 ms */
+    }
+
     return;
 }
 
 
 void app_network_100ms()
 {
-    /* GENMSGCYCLETIME = 100 ms */
+    if (app_network_sm_getState() == APP_NETWORK_SM_STATE_NETWORKED)
+    {
+        /* GENMSGCYCLETIME = 100 ms */
+    }
+    
 
     /* EXAMPLE
      * app_network_BMS0_module_voltages2();
@@ -167,7 +181,7 @@ void app_network_BMS0_module_voltages2()
 {
     io_network_BMS0_module_voltages2_S data;
     uint16_t cell_voltages[30];
-    app_BMS_getCellVoltages(&cell_voltages);
+    // app_BMS_getCellVoltages(&cell_voltages);
 
     data.module_v5 = cell_voltages[4];
     data.module_v6 = cell_voltages[5];

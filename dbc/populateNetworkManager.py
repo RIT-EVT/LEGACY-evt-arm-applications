@@ -260,7 +260,7 @@ def main(args):
         for attr in message.Attributes():
             if attr[0] == 'GenMsgCycleTime':
                 interval = attr[1]
-                func_call = spaces_for_tab + "app_network_" + message.Name() + "();\n"
+                func_call = spaces_for_tab*2 + "app_network_" + message.Name() + "();\n"
                 function_declaration = "void " + func_call.lstrip(' ')
 
                 # add preprocessor flags to function calls
@@ -302,9 +302,9 @@ def main(args):
     with open(appFilePath, 'r') as file:
         file_text = file.read()
 
-    file_text = file_text.replace("    /* GENMSGCYCLETIME = 1 ms */", app_calls_1ms)
-    file_text = file_text.replace("    /* GENMSGCYCLETIME = 10 ms */", app_calls_10ms)
-    file_text = file_text.replace("    /* GENMSGCYCLETIME = 100 ms */", app_calls_100ms)
+    file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 1 ms */", app_calls_1ms)
+    file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 10 ms */", app_calls_10ms)
+    file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 100 ms */", app_calls_100ms)
     file_text = file_text.replace("/* PRIVATE APP DECLARATIONS */", app_declarations)
 
     with open(appFilePath.replace("_BASE", ""), 'w') as file:
