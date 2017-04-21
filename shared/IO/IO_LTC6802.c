@@ -198,6 +198,7 @@ typedef enum ltc6802_cell_overvolt_flag_E
 /* Enum for state machine */
 typedef enum ltc6802_state_E
 {
+    LTC6802_INIT,
     LTC6802_START_AD_CONVERSION,
     LTC6802_CHECK_AD_FINISHED,
     LTC6802_READ_VOLTAGES,
@@ -329,9 +330,9 @@ typedef enum ltc6802_state_E
  * Private module variables
  * ===========================================================================================================================
 */
-static uint8_t ltc6802TotalBoards;
+static uint8_t ltc6802TotalBoards = 0;
 static ltc6802_config_reg_group_S ltc6802Config[MAX_NUM_BOARDS];
-static ltc6802_state_E ltc6802CurrentState = LTC6802_START_AD_CONVERSION;
+static ltc6802_state_E ltc6802CurrentState = LTC6802_INIT;
 static ltc6802_state_E ltc6802NextState;
 static uint8_t ltc6802WaitCount;
 static uint8_t ltc6802Command;
@@ -375,9 +376,17 @@ void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos)
         ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
     }
     else /* BOTTOM BOARD */
-    {   
-        ltc6802_setTOS(IO_LTC6802_BOTTOM_OF_STACK);
-        ltc6802_setVMODE(IO_LTC6802_VMODE_HIGH);
+    {
+        if(numBoards == 1)
+        {
+            ltc6802_setTOS(IO_LTC6802_TOP_OF_STACK);
+            ltc6802_setVMODE(IO_LTC6802_VMODE_HIGH);
+        }
+        else
+        {
+            ltc6802_setTOS(IO_LTC6802_BOTTOM_OF_STACK);
+            ltc6802_setVMODE(IO_LTC6802_VMODE_HIGH);
+        }
         
         ltc6802SpiSync = io_spi_getRequestedSyncMode();
         ltc6802SpiBus = io_spi_getRequestedBusMode();
@@ -431,10 +440,6 @@ void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos)
             /* Register 5 */
             ltc6802Config[boardNum].CFGR5 = OVER_VOLTAGE;
         } /* for()...*/
-
-        /* Write the config, only done from the bottom board */
-        ltc6802_writeConfig(ltc6802Config);
-        
     } /* else */
 }
 
@@ -519,7 +524,7 @@ static void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
     io_spi_toggleCSLow(MC_BOARD_CS_P);
     io_spi_write(command, 1);
     
-    io_spi_read(configArray, (CONFIG_ARR_SIZE * ltc6802TotalBoards));
+    io_spi_read(configArray, ((CONFIG_ARR_SIZE + PEC_REG_SIZE) * ltc6802TotalBoards));
     
     /* Populate configuration with newly-aquired config data */
     for(i = 0; i < ltc6802TotalBoards; i++)
@@ -541,11 +546,23 @@ static void ltc6802_readConfig(ltc6802_config_reg_group_S *configRead)
 /* Used to read cell voltages on each iteration of task manager */
 void io_ltc6802_stateMachine()
 {
+    uint8_t i;
     uint8_t command[1];
-    uint8_t cellVoltageReg[(VOLTAGE_REG_SIZE + PEC_REG_SIZE)];
+    uint8_t cellVoltageReg[(VOLTAGE_REG_SIZE + PEC_REG_SIZE)*MAX_NUM_BOARDS];
     
     switch(ltc6802CurrentState)
     {
+        case LTC6802_INIT:
+            
+            /* Check if init was called by app */
+            if(ltc6802TotalBoards != 0)
+            {
+                ltc6802_writeConfig(ltc6802Config);
+                ltc6802NextState = LTC6802_START_AD_CONVERSION;
+            }
+            
+            break;
+            
         case LTC6802_START_AD_CONVERSION:
             
             ltc6802_startVoltageADConvert();
@@ -558,7 +575,6 @@ void io_ltc6802_stateMachine()
             command[0] = LTC6802_CMD_POLL_AD_STATUS;
             io_spi_toggleCSLow(MC_BOARD_CS_P);
             io_spi_write(command, 1);
-            io_spi_toggleCSHigh(MC_BOARD_CS_P);
             
             /* Change SPI input to GPIO to check if AD conversions are done */
             io_spi_close();
@@ -573,27 +589,30 @@ void io_ltc6802_stateMachine()
             {
                 ltc6802NextState = LTC6802_CHECK_AD_FINISHED;
             }
-            
             /* Re-initialize SPI channel with previously used settings */
+            /* so everyone else is free to use SPI */
             io_spi_reopen(ltc6802SpiSync, ltc6802SpiBus, ltc6802SpiSample);
+            io_spi_toggleCSHigh(MC_BOARD_CS_P);
             break;
             
         case LTC6802_READ_VOLTAGES:
-            io_spi_toggleCSLow(MC_BOARD_CS_P);
             
+            /* Read all of the cell voltages */
             command[0] = LTC6802_CMD_READ_CELL_VOLTAGES;
+            io_spi_toggleCSLow(MC_BOARD_CS_P);
             io_spi_write(command, 1);
-
-            /* Iterate over each board and get voltages */
-            for(uint8_t boardNum = 0; boardNum < ltc6802TotalBoards; boardNum++)
+            
+            io_spi_read(cellVoltageReg, (VOLTAGE_REG_SIZE + PEC_REG_SIZE)*ltc6802TotalBoards);
+            io_spi_toggleCSHigh(MC_BOARD_CS_P);
+            
+            /* Store the voltages we just read in */
+            for(i=0; i < ltc6802TotalBoards; i++)
             {
-                io_spi_read(cellVoltageReg, (VOLTAGE_REG_SIZE + PEC_REG_SIZE));
+                ltc6802_storeVoltages(&cellVoltageReg[i*(VOLTAGE_REG_SIZE + PEC_REG_SIZE)], 
+                                      &ltc6802AllCellVoltages[i*NUM_CELLS]);
                 
-                /* Make this data usable */
-                ltc6802_storeVoltages(cellVoltageReg, &ltc6802AllCellVoltages[boardNum]);
             }
             
-            io_spi_toggleCSHigh(MC_BOARD_CS_P);
             ltc6802NextState = LTC6802_WAIT;
             
             break;
@@ -757,5 +776,3 @@ void io_ltc6802_testLTC(uint8_t numBoards)
     }
 
 }
-
-
