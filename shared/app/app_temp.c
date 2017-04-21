@@ -3,12 +3,12 @@
 #include "io_totallyLegitADC.h"
 
 #define TEMP_MIN        (0)
-#define TEMP_MEDIAN     (4121)
 #define TEMP_MAX        (100)
 #define TEMP_NUM_CELLS  (15)
 
 static bool temp_newData = false;
 
+#ifdef calc_resistance
 static const uint16_t temp_LUT[] = {    28903, 27606, 26375, 25208, 24101,
                                         23050, 22051, 21103, 20201, 19344,
                                         18529, 17754, 17016, 16314, 15645,
@@ -29,37 +29,67 @@ static const uint16_t temp_LUT[] = {    28903, 27606, 26375, 25208, 24101,
                                          1457,  1419,  1382,  1346,  1311,
                                          1277,  1244,  1212,  1182,  1152,
                                          1123,  1095,  1068,  1041,  1016, 991};
+#endif
+
+static const uint16_t temp_LUT[] = {    3715, 3670, 3625, 3580, 3534,
+                                        3487, 3440, 3392, 3344, 3296,
+                                        3247, 3198, 3149, 3100, 3050,
+                                        3001, 2951, 2901, 2851, 2802,
+                                        2752, 2703, 2654, 2605, 2556,
+                                        2507, 2459, 2411, 2364, 2317,
+                                        2270, 2224, 2178, 2133, 2089,
+                                        2044, 2001, 1958, 1916, 1874,
+                                        1833, 1793, 1753, 1714, 1676,
+                                        1638, 1601, 1565, 1529, 1494,
+                                        1459, 1426, 1392, 1360, 1329,
+                                        1298, 1267, 1237, 1208, 1180,
+                                        1152, 1125, 1099, 1073, 1047,
+                                        1023,  998,  975,  952,  929,
+                                         907,  886,  865,  845,  825,
+                                         805,  786,  768,  750,  732,
+                                         715,  699,  682,  666,  651,
+                                         636,  621,  607,  593,  580,
+                                         566,  553,  540,  529,  516,
+                                         505,  493,  482,  471,  461,
+                                         451 };
 
 static uint8_t temp_cellTemps[15] = {   0, 0, 0, 0, 0,
                                         0, 0, 0, 0, 0,
                                         0, 0, 0, 0, 0 };
 
-static uint8_t temp_calcTemp(uint32_t mVolts)
+static uint8_t temp_calcTemp(uint16_t mVolts)
 {
     int8_t direction;
-    uint16_t resistance;
+    /* Start in the middle of the table to save time*/
     uint8_t index = 50;
     
-    resistance = (10000L*mVolts/(5000-mVolts));
-    //printf("R=%d, V=%d\n\r", resistance, mVolts);
-    
-    if (TEMP_MEDIAN < resistance)
+    /* See if our voltage is greater than the median value
+     * in order to determine if we want to look in the upper half
+     * of the array or the lower half.
+     */
+    if (temp_LUT[index] < mVolts)
     {
+        /* The temperature we want is less than 50 degrees C */
         direction = -1;
     }
     else
     {
+        /* The temperature we want is greater than 50 degrees C*/
         direction = 1;
     }
     
     while ((TEMP_MIN < index) && (index < TEMP_MAX))
     {
-        if ((resistance > temp_LUT[index]) && (direction == 1))
+        if ((mVolts > temp_LUT[index]) && (direction == 1))
         {
+            /* If we're moving up in the array and our voltage is 
+             * greater than the array value, then we're done. */
             break;
         }
-        else if ((resistance < temp_LUT[index]) && (direction == -1))
+        else if ((mVolts < temp_LUT[index]) && (direction == -1))
         {
+            /* If we're moving down in the array and our voltage
+             * is less than the array value, then we're done. */
             break;
         }
         
@@ -78,10 +108,17 @@ void app_temp_updateTemps()
 {
     uint8_t cellIndex;
     
-    for(cellIndex = 0; cellIndex != TEMP_NUM_CELLS; ++cellIndex)
+    /* Loop through all the cells */
+    for(cellIndex = IO_ADS1158_CHANNEL_ID_AIN1;
+        cellIndex != IO_ADS1158_CHANNEL_ID_AIN1 +TEMP_NUM_CELLS;
+        ++cellIndex)
     {
-        temp_cellTemps[cellIndex] = temp_calcTemp(io_totallyLegitADC_getVolts(cellIndex));
+        /* Load the array with the temperatures */
+        temp_cellTemps[cellIndex - IO_ADS1158_CHANNEL_ID_AIN1] = 
+                temp_calcTemp(io_totallyLegitADC_getVolts(cellIndex));
     }
+    
+    /* Indicate that we now have fresh data */
     temp_newData = true;
 }
 
