@@ -298,6 +298,6 @@ void app_network_BMS0_module_voltages2()
     data.module_v7 = cell_voltages[6];
     data.module_v8 = cell_voltages[7];
 
-    io_network_processFrame(IO_NETWORK_BMS0_MODULE_VOLTAGES2, &data);
+    io_networkManager_processFrame(IO_NETWORK_BMS0_MODULE_VOLTAGES2, &data);
     return;
 }
