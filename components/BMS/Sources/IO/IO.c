@@ -6,29 +6,28 @@
 
 #include "IO.h"
 #include "IO_timer.h"
-#include "IO_CAN.h"
-#include "IO_UART.h"
+//#include "IO_CAN.h"
+//#include "IO_UART.h"
 #include "IO_SPI.h"
+#include "IO_ADS1158.h"
 #include "MC_board.h"
 
 void IO_init()
 {
     //Initialize the IO layer
     io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
-    io_can_init();
-    io_uart_init();
+    //io_can_init();
+    //io_uart_init();
     /* SPI inits ===============================================================================================================================*/
     io_spi_openCS(MC_BOARD_CS_ADC);
     io_spi_openCS(MC_BOARD_CS_P);
-    
-    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
 
     // SPI_FOSC_8 because the linear chip requires a 1Mhz clock for SPI, and the system clock is 8Mhz. This sets the clock divider to 8
     // mode 3 because this is required by the LTC chip as per the Arduino documentation
     // no reason middle sample was chosen, seems like a middle sample should be reasonable
     io_spi_setRequestedSyncMode(IO_SPI_FOSC_8);
-    io_spi_setRequestedBusMode(IO_SPI_MODE_11);
-    io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID); 
+    io_spi_setRequestedBusMode(IO_SPI_MODE_00); // FOR THE ADC: Both 11 and 00 seem to work identically well
+    io_spi_setRequestedSampleMode(IO_SPI_SAMPLE_MID);
    
     io_spi_init();
     
@@ -37,17 +36,20 @@ void IO_init()
      * This is just here for example for now using LTC settings
      */
     
+    io_ads1158_init();
+    
 }
 
 void IO_1ms()
 {
     //Run any IO specific 1ms cyclic tasks
-    io_uart_process();
+    // io_uart_process();
 }
 
 void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
+    io_ads1158_run();
 }
 
 void IO_100ms()
