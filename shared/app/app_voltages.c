@@ -25,7 +25,7 @@ void app_voltages_updateCellVoltages()
 }
 
 /* For network app stuffs */
-uint16_t *app_voltages_getVoltages()
+uint16_t *app_voltages_getCellVoltages()
 {
     return voltageArray;
 }

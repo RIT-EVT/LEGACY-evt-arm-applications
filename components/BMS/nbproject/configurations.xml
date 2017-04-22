@@ -10,6 +10,7 @@
           <itemPath>../../shared/app/app_network_stateMachine.h</itemPath>
           <itemPath>../../shared/app/app_temp.h</itemPath>
           <itemPath>../../shared/app/app_current.h</itemPath>
+          <itemPath>../../shared/app/app_voltages.h</itemPath>
         </logicalFolder>
         <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
@@ -207,6 +208,7 @@
           <itemPath>../../shared/app/app_network_stateMachine.c</itemPath>
           <itemPath>../../shared/app/app_temp.c</itemPath>
           <itemPath>../../shared/app/app_current.c</itemPath>
+          <itemPath>../../shared/app/app_voltages.c</itemPath>
         </logicalFolder>
         <logicalFolder name="dev" displayName="dev" projectFiles="true">
         </logicalFolder>
