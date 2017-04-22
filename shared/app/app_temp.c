@@ -1,6 +1,6 @@
 #include "EVT_std_debug.h"
 #include "app_temp.h"
-#include "io_totallyLegitADC.h"
+#include "io_ads1158.h"
 
 #define TEMP_MIN        (0)
 #define TEMP_MAX        (100)
@@ -9,6 +9,8 @@
 static bool temp_newData = false;
 
 #ifdef calc_resistance
+/* Use this if we want to calculate the resistance of the thermistor and then
+ * lookup the temperature based on the resistance.*/
 static const uint16_t temp_LUT[] = {    28903, 27606, 26375, 25208, 24101,
                                         23050, 22051, 21103, 20201, 19344,
                                         18529, 17754, 17016, 16314, 15645,
@@ -31,6 +33,8 @@ static const uint16_t temp_LUT[] = {    28903, 27606, 26375, 25208, 24101,
                                          1123,  1095,  1068,  1041,  1016, 991};
 #endif
 
+/* Use this table if we're looking the temp values based directly on the 
+ * voltages from the ADC. */
 static const uint16_t temp_LUT[] = {    3715, 3670, 3625, 3580, 3534,
                                         3487, 3440, 3392, 3344, 3296,
                                         3247, 3198, 3149, 3100, 3050,
@@ -61,7 +65,7 @@ static uint8_t temp_calcTemp(uint16_t mVolts)
 {
     int8_t direction;
     /* Start in the middle of the table to save time*/
-    uint8_t index = 50;
+    uint8_t index = (sizeof(temp_LUT)/sizeof(uint_16))/2;
     
     /* See if our voltage is greater than the median value
      * in order to determine if we want to look in the upper half
@@ -115,7 +119,7 @@ void app_temp_updateTemps()
     {
         /* Load the array with the temperatures */
         temp_cellTemps[cellIndex - IO_ADS1158_CHANNEL_ID_AIN1] = 
-                temp_calcTemp(io_totallyLegitADC_getVolts(cellIndex));
+                temp_calcTemp(io_ads1158_getmVolts(cellIndex));
     }
     
     /* Indicate that we now have fresh data */
