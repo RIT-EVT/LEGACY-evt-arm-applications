@@ -385,6 +385,7 @@ void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos)
         ltc6802SpiSync = io_spi_getRequestedSyncMode();
         ltc6802SpiBus = io_spi_getRequestedBusMode();
         ltc6802SpiSample = io_spi_getRequestedSampleMode();
+        io_spi_openCS(MC_BOARD_CS_P);
         
         /* Populate default configuration registers and set stack parameters */
         /* INDEX 0 IS THE BOTTOM BOARD */
