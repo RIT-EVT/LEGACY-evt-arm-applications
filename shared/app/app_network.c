@@ -8,6 +8,9 @@
 #include "app_network.h"
 #include "app_network_stateMachine.h"
 #include "IO_networkManager.h"
+#include "app_temp.h"
+#include "app_current.h"
+#include "app_voltage.h"
  
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -283,6 +286,46 @@ void app_network_100ms()
     /* EXAMPLE
      * app_network_BMS0_module_voltages2();
     */
+    return;
+}
+
+
+void app_network_BMS0_temp1()
+{
+    io_network_BMS0_temp1_S data;
+    uint8_t temperatures[16];
+    // temperatures = app_temp_getCellTemps()
+
+    data.cell_temp1 = temperatures[0];
+    data.cell_temp2 = temperatures[1];
+    data.cell_temp3 = temperatures[2];
+    data.cell_temp4 = temperatures[3];
+    data.cell_temp5 = temperatures[4];
+    data.cell_temp6 = temperatures[5];
+    data.cell_temp7 = temperatures[6];
+    data.cell_temp8 = temperatures[7];
+
+    io_networkManager_processFrame(IO_NETWORK_BMS0_TEMP1, &data);
+    return;
+}
+
+
+void app_network_BMS0_temp2()
+{
+    io_network_BMS0_temp2_S data;
+    uint8_t temperatures[16];
+    // temperatures = app_temp_getCellTemps()
+
+    data.cell_temp9 = temperatures[8];
+    data.cell_temp10 = temperatures[9];
+    data.cell_temp11 = temperatures[10];
+    data.cell_temp12 = temperatures[11];
+    data.cell_temp13 = temperatures[12];
+    data.cell_temp14 = temperatures[13];
+    data.cell_temp15 = temperatures[14];
+    data.bms0_ambient_temp = temperatures[15];
+
+    io_networkManager_processFrame(IO_NETWORK_BMS0_TEMP2, &data);
     return;
 }
 
