@@ -1,6 +1,6 @@
 #include "EVT_std_debug.h"
 #include "app_temp.h"
-#include "io_ads1158.h"
+#include "IO_ADS1158.h"
 
 #define TEMP_MIN        (0)
 #define TEMP_MAX        (100)
@@ -64,10 +64,10 @@ static uint8_t temp_cellTemps[15] = {   0, 0, 0, 0, 0,
 static uint8_t temp_calcTemp(uint16_t mVolts)
 {
     int8_t direction;
-    uint8_t index 
+    uint8_t index; 
 
     /* Start in the middle of the table to save time*/
-    index = (sizeof(temp_LUT)/sizeof(uint_16))/2;
+    index = (sizeof(temp_LUT)/sizeof(uint16_t))/2;
     
     /* See if our voltage is greater than the median value
      * in order to determine if we want to look in the upper half
@@ -113,23 +113,23 @@ bool app_temp_dataReady()
 void app_temp_updateTemps()
 {
     static uint8_t counts = 0;
-    uint16_t tmpmVolts;
+    uint16_t *tmpmVolts;
     uint8_t cellIndex;
 
     if (counts == 0)
     {
-        io_ads1158_setPrecision(ADS1158_READ_PRECISION_MILLIVOLTS);
+        io_ads1158_changePrecision(ADS1158_READ_PRECISION_MILLIVOLTS);
     } 
 
     else if (counts == 1)
     {
-        tmpmVolts = io_ads1158_getMilliVolts();
+        tmpmVolts = io_ads1158_getMilliVoltChannels();
     
         /* Loop through all the cells */
         for(cellIndex = 0; cellIndex != TEMP_NUM_CELLS; ++cellIndex)
         {
             /* Load the array with the temperatures */
-            temp_cellTemps[cellIndex] = temp_calcTemp(tmpmVolts[cellIndex]);
+            temp_cellTemps[cellIndex] = temp_calcTemp(tmpmVolts[cellIndex+ ADS1158_CHANNEL_ID_AIN1]);
         }
     
         /* Indicate that we now have fresh data */
