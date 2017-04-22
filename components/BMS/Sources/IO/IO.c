@@ -61,7 +61,5 @@ void IO_10ms()
 void IO_100ms()
 {
     //Run any IO specific 100ms cyclic tasks
-    //io_ltc6802_stateMachine();
-    
     
 }
