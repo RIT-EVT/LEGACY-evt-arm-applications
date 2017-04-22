@@ -334,7 +334,7 @@ typedef union ads1158_sysred_S
         //lsb
         uint8_t offset :1;  //Select the offset channel for auto-scan mode - ads1158_channel_enable_E
                             /* The differential output of the multiplexer is shorted together and set to a common-mode voltage of 
-                             * (AVDD â?? AVSS)/2. Ideally, the code from this register function is 0h, but varies because of the noise of the
+                             * (AVDD - AVSS)/2. Ideally, the code from this register function is 0h, but varies because of the noise of the
                              * ADC and offsets stemming from the ADC and external signal conditioning. This register can be used
                              * to calibrate or track the offset of the ADS1158 and external signal conditioning.
                              */
@@ -482,25 +482,27 @@ typedef union ads1158_command_byte_S
 /* Current state machine state of the motion module */
 static ads1158_state_E ads1158CurrentState;
 static ads1158_state_E ads1158NextState;
-bool ads1158StateChanged;
-bool ads1158ConfigChanged;
-bool ads1158LEDActive;
-ads1158_GPIO_value_E ads1158CurrentLEDState;
-uint8_t ads1158LEDTimer;
+static bool ads1158StateChanged;
+static bool ads1158ConfigChanged;
+static bool ads1158LEDActive;
+static ads1158_GPIO_value_E ads1158CurrentLEDState;
+static uint8_t ads1158LEDTimer;
 
 
 /* Store current config registers */
-ads1158_config_registers_S ads1158CurrentConfigs;
+static ads1158_config_registers_S ads1158CurrentConfigs;
 
 /* Store current conversion values */
-ads1158_channel_data_S ads1158CurrentConversionValues[ADS1158_NUM_CHANNEL_IDS];
+static ads1158_channel_data_S ads1158CurrentConversionValues[ADS1158_NUM_CHANNEL_IDS];
 
 /* Store current channel voltage values */
-io_ads1158_voltage_T ads1158CurrentVoltageValues[ADS1158_NUM_CHANNEL_IDS]; // Voltage of each channel stored in uV
+static uint16_t ads1158CurrentMilliVoltageValues[ADS1158_NUM_CHANNEL_IDS]; // Voltage of each channel stored in mV
+
+static uint32_t ads1158CurrentMicroVoltageValue; // Voltage of 1 channel stored in uV
 
 /* Store current channel enable status */
-ads1158_channel_enable_E ads1158EnabledChannels[ADS1158_NUM_CHANNEL_IDS];
-uint8_t ads1158NumEnabledChannels;
+static ads1158_channel_enable_E ads1158EnabledChannels[ADS1158_NUM_CHANNEL_IDS];
+static uint8_t ads1158NumEnabledChannels;
 
 static ads1158_read_precision_E ads1158readPrecision;
 
@@ -566,7 +568,7 @@ void io_ads1158_init()
     io_ads1158_setGPIODirection(ADS1158_GPIO_START, ADS1158_GPIO_DIRECTION_OUTPUT);
     io_ads1158_GPIOwrite(ADS1158_GPIO_START, ADS1158_GPIO_VALUE_LOW);
     
-    ads1158_setPrecision(ADS1158_READ_PRECISION_MICROVOLTS);
+    ads1158_setPrecision(ADS1158_READ_PRECISION_MILLIVOLTS);
 }
 
 
@@ -927,7 +929,7 @@ void ads1158_convertmVoltages()
      */
     for(i = ADS1158_CHANNEL_ID_AIN1; i < ADS1158_CHANNEL_ID_AIN15; i++)
     {
-        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * 5 * ADS1158_VOLTS_TO_MILLIVOLTS) / ADS1158_VOLTAGE_DIVISOR );
+        ads1158CurrentMilliVoltageValues[i] = ( ( ( ((uint16_t)ads1158CurrentConversionValues[i].data) >> 6) * ((uint16_t)125) ) / ((uint16_t)12) );
     }
 }
 
@@ -941,7 +943,8 @@ void ads1158_convertuVoltages()
     /* Convert all channel voltages *EXCEPT* for reference channel
      * Voltage = code * VREF / 30720
      */
-      ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_AIN0] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_AIN0].data * 5 * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_VOLTAGE_DIVISOR );
+
+    ads1158CurrentMicroVoltageValue = ( ( ((uint32_t)(ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_AIN0].data)) * ((uint32_t)15625) ) / ((uint32_t)96) );
 }
 
 
@@ -1253,12 +1256,18 @@ ads1158_GPIO_value_E io_ads1158_GPIOread(ads1158_GPIO_E GPIO)
     return ADS1158_GPIO_VALUE_LOW;
 }
 
-io_ads1158_voltage_T io_ads1158_getChannelVoltage(ads1158_channel_E channel)
-{    
-    return ads1158CurrentVoltageValues[channel];
+uint16_t * io_ads1158_getMilliVoltChannels()
+{
+    return ads1158CurrentMilliVoltageValues;
 }
 
-void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages)
-{    
-    memcpy(channelVoltages, ads1158CurrentVoltageValues, (ADS1158_NUM_CHANNEL_IDS * sizeof(io_ads1158_voltage_T))); 
+uint32_t io_ads1158_getMicroVoltChannel()
+{
+    return ads1158CurrentMicroVoltageValue;
 }
+
+
+//void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages)
+//{    
+//    memcpy(channelVoltages, ads1158CurrentMilliVoltageValues, (ADS1158_NUM_CHANNEL_IDS * sizeof(io_ads1158_voltage_T))); 
+//}

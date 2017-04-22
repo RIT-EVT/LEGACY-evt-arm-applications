@@ -119,8 +119,6 @@ typedef enum ads1158_read_precision_E
  * ===========================================================================================================================
 */
 
-typedef uint32_t io_ads1158_voltage_T; // Voltage of the channel stored in uV
-
 /* ===========================================================================================================================
  * Public function declarations
  * ===========================================================================================================================
@@ -142,9 +140,11 @@ void io_ads1158_GPIOwrite(ads1158_GPIO_E GPIO, ads1158_GPIO_value_E value);
 
 ads1158_GPIO_value_E io_ads1158_GPIOread(ads1158_GPIO_E GPIO);
 
-io_ads1158_voltage_T io_ads1158_getChannelVoltage(ads1158_channel_E channel);
+uint16_t * io_ads1158_getMilliVoltChannels();
 
-void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages);
+uint32_t io_ads1158_getMicroVoltChannel();
+
+//void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages);
 
 
 
