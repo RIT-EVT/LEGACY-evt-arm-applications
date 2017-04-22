@@ -9,7 +9,7 @@
 #include "app_voltages.h"
 #include "IO_LTC6802.h"
 
-uint16_t voltageArray[IO_LTC6802_MAX_NUM_BOARDS * IO_LTC6802_BYTES_PER_BOARD];
+static uint16_t voltageArray[IO_LTC6802_MAX_NUM_BOARDS * IO_LTC6802_BYTES_PER_BOARD];
 
 /* Get all voltage measurements from battery cells and store them locally */
 void app_voltages_updateCellVoltages()
