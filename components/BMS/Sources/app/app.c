@@ -10,6 +10,7 @@
 #include "app_temp.h"
 #include "app_current.h"
 #include "app_network_stateMachine.h"
+#include "app_voltages.h"
 
 
 void app_init()
@@ -47,5 +48,5 @@ void app_100ms()
     //Run the networkManager state machine
     app_network_sm();
     //Run any app specific 100ms cyclic tasks
-
+    app_voltages_updateCellVoltages();
 }

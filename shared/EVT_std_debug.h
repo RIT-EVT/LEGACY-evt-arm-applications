@@ -8,7 +8,7 @@
 /* Checks a condition and prints an error message if it's true */
 #define DEBUG_ASSERT(cond, mesg)                      \
     do {                                        \
-        if (!cond)                               \
+        if (!(cond))                               \
         {                                       \
             printf("ERROR: %s @ line %d of %s\n\r", mesg, __LINE__, __FILE__); \
         }                                       \

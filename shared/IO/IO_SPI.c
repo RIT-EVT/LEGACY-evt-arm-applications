@@ -139,3 +139,18 @@ io_spi_sample_modes_E io_spi_getSampleMode()
 {
     return spiSampleMode;
 }
+
+io_spi_sync_modes_E io_spi_getRequestedSyncMode()
+{
+    return spiRequestedSyncMode;
+}
+
+io_spi_bus_modes_E io_spi_getRequestedBusMode()
+{
+    return spiRequestedBusMode;
+}
+
+io_spi_sample_modes_E io_spi_getRequestedSampleMode()
+{
+    return spiRequestedSampleMode;
+}

@@ -6,17 +6,17 @@
 
 #include "IO.h"
 #include "IO_timer.h"
-//#include "IO_CAN.h"
+#include "IO_CAN.h"
 //#include "IO_UART.h"
 #include "IO_SPI.h"
 #include "IO_ADS1158.h"
+#include "IO_LTC6802.h"
 #include "MC_board.h"
 
 void IO_init()
 {
     //Initialize the IO layer
-    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
-    //io_can_init();
+    io_can_init();
     //io_uart_init();
     /* SPI inits ===============================================================================================================================*/
     io_spi_openCS(MC_BOARD_CS_ADC);
@@ -37,7 +37,12 @@ void IO_init()
      */
     
     io_ads1158_init();
+
+    /* Total boards, board position indexed from 0 (bottom) */
+    io_ltc6802_init(4, 0);
     
+    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+
 }
 
 void IO_1ms()
@@ -50,9 +55,11 @@ void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
     io_ads1158_run();
+    io_ltc6802_stateMachine();
 }
 
 void IO_100ms()
 {
     //Run any IO specific 100ms cyclic tasks
+    
 }
