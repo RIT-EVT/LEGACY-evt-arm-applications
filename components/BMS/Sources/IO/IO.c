@@ -6,7 +6,7 @@
 
 #include "IO.h"
 #include "IO_timer.h"
-//#include "IO_CAN.h"
+#include "IO_CAN.h"
 //#include "IO_UART.h"
 #include "IO_SPI.h"
 #include "IO_ADS1158.h"
@@ -17,7 +17,7 @@ void IO_init()
 {
     //Initialize the IO layer
     io_can_init();
-    io_uart_init();
+    //io_uart_init();
     /* SPI inits ===============================================================================================================================*/
     io_spi_openCS(MC_BOARD_CS_ADC);
     io_spi_openCS(MC_BOARD_CS_P);
