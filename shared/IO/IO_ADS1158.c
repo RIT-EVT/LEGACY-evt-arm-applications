@@ -27,6 +27,7 @@
  */
 
 #define ADS1158_VOLTS_TO_MICROVOLTS   (1000000)
+#define ADS1158_VOLTS_TO_MILLIVOLTS   (1000)
 
 //#define ADS1158_GPIO_LED     (4)
 //#define ADS1158_GPIO_START   (3)
@@ -501,6 +502,9 @@ io_ads1158_voltage_T ads1158CurrentVoltageValues[ADS1158_NUM_CHANNEL_IDS]; // Vo
 ads1158_channel_enable_E ads1158EnabledChannels[ADS1158_NUM_CHANNEL_IDS];
 uint8_t ads1158NumEnabledChannels;
 
+static ads1158_read_precision_E ads1158readPrecision;
+
+
 
 /* ===========================================================================================================================
  * Private module function declarations
@@ -514,12 +518,14 @@ uint8_t ads1158_verifyConfigs();
 void ads1158_startConverter();
 uint8_t ads1158DataReady();
 void ads1158_readConversions(uint8_t numChannels);
-void ads1158_convertVoltages();
+void ads1158_convertmVoltages();
+void ads1158_convertuVoltages();
 void ads1158_defaultGPIOConfig();
 void ads1158_defaultEnabledChannels();
 void ads1158_countEnabledChannels();
 void ads1158_defaultConfigRegisters();
 void ads1158_setConfigChannelRegisters();
+void ads1158_setPrecision(ads1158_read_precision_E precision);
 
 /* ===========================================================================================================================
  *  Module function definitions
@@ -528,10 +534,6 @@ void ads1158_setConfigChannelRegisters();
 
 void io_ads1158_init()
 {
-    
-    /* For testing, we are going to toggle the other CHIP SELECT */
-    io_spi_openCS(MC_BOARD_CS_P);
-    /* ---------------------------------------------------------- */
     
     /* Setup Chip select pic */
     io_spi_openCS(MC_BOARD_CS_ADC);
@@ -563,6 +565,8 @@ void io_ads1158_init()
     
     io_ads1158_setGPIODirection(ADS1158_GPIO_START, ADS1158_GPIO_DIRECTION_OUTPUT);
     io_ads1158_GPIOwrite(ADS1158_GPIO_START, ADS1158_GPIO_VALUE_LOW);
+    
+    ads1158_setPrecision(ADS1158_READ_PRECISION_MICROVOLTS);
 }
 
 
@@ -676,26 +680,20 @@ void ads1158_processState()
                 ads1158ConfigChanged = false;
             }
 
-            //////////////////////////////////////////////////////////////////////////////////
-            //io_spi_toggleCSHigh(MC_BOARD_CS_P);
-            LATAbits.LATA3 = 1U;
-            //////////////////////////////////////////////////////////////////////////////////
-            /* read in data */
-            // This takes 900us for 4 channels confirmed with the oscilloscope
-            // 300 us for 1 channel
-            ads1158_readConversions(8);
+            /* read in data
+             * This takes 900us for 4 channels confirmed with the oscilloscope
+             * 300 us for 1 channel - Oscope confirmed
+             */
+            ads1158_readConversions(ads1158NumEnabledChannels);
             
-            
-            /* convert and store data */
-            // This takes FOREVER!! 15 ms = 15,000 us for all 30 channels !!!
-            // Speed it up and/or call it in a slower loop
-            // ~ 600 us for 1 channel (no ref, oscope measured)
-            ads1158_convertVoltages();
-            
-            /////////////////////////////////////////////////////////////////////////////////
-            //io_spi_toggleCSLow(MC_BOARD_CS_P);
-            LATAbits.LATA3 = 0U;
-            //////////////////////////////////////////////////////////////////////////////////
+            if (ads1158readPrecision == ADS1158_READ_PRECISION_MICROVOLTS)
+            {
+                ads1158_convertuVoltages();
+            }
+            else if (ads1158readPrecision == ADS1158_READ_PRECISION_MILLIVOLTS)
+            {
+                ads1158_convertmVoltages();
+            }
 
             break;
             
@@ -916,23 +914,36 @@ void ads1158_readConversions(uint8_t numChannels)
     io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
 }
 
-void ads1158_convertVoltages()
+void ads1158_convertmVoltages()
 {
     uint8_t i;
     /* Convert the reference voltage first 
      * VREF = Voltage = code / 3072
      */
-    ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_REF].data * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_REF_VOLTAGE_DIVISOR );
+    //ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_REF].data * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_REF_VOLTAGE_DIVISOR );
 
     /* Convert all channel voltages *EXCEPT* for reference channel
      * Voltage = code * VREF / 30720
      */
-//    for(i = 0; i < ADS1158_CHANNEL_ID_REF; i++)
-//    {
-//        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] ) / ADS1158_VOLTAGE_DIVISOR );
-//    }
+    for(i = ADS1158_CHANNEL_ID_AIN1; i < ADS1158_CHANNEL_ID_AIN15; i++)
+    {
+        ads1158CurrentVoltageValues[i] = ( ( ads1158CurrentConversionValues[i].data * 5 * ADS1158_VOLTS_TO_MILLIVOLTS) / ADS1158_VOLTAGE_DIVISOR );
+    }
+}
+
+void ads1158_convertuVoltages()
+{
+    /* Convert the reference voltage first 
+     * VREF = Voltage = code / 3072
+     */
+    //ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_REF] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_REF].data * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_REF_VOLTAGE_DIVISOR );
+
+    /* Convert all channel voltages *EXCEPT* for reference channel
+     * Voltage = code * VREF / 30720
+     */
       ads1158CurrentVoltageValues[ADS1158_CHANNEL_ID_AIN0] = ( ( ads1158CurrentConversionValues[ADS1158_CHANNEL_ID_AIN0].data * 5 * ADS1158_VOLTS_TO_MICROVOLTS ) / ADS1158_VOLTAGE_DIVISOR );
 }
+
 
 void ads1158_defaultGPIOConfig()
 {
@@ -965,10 +976,10 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF5]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF6]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_DIFF7]  = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5]   = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6]   = ADS1158_CHANNEL_DISABLED;
@@ -981,11 +992,11 @@ void ads1158_defaultEnabledChannels()
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14]  = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15]  = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_OFFSET] = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_VCC]    = ADS1158_CHANNEL_DISABLED;
     ads1158EnabledChannels[ADS1158_CHANNEL_ID_TEMP]   = ADS1158_CHANNEL_DISABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_ENABLED;
-    ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_ENABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_GAIN]   = ADS1158_CHANNEL_DISABLED;
+    ads1158EnabledChannels[ADS1158_CHANNEL_ID_REF]    = ADS1158_CHANNEL_DISABLED;
     ads1158_countEnabledChannels();
 }
 
@@ -1099,6 +1110,52 @@ void io_ads1158_disableChannel(ads1158_channel_E channel)
     ads1158_countEnabledChannels();
     ads1158_setConfigChannelRegisters();
     ads1158ConfigChanged = true;
+}
+
+void ads1158_setPrecision(ads1158_read_precision_E precision)
+{
+    ads1158readPrecision = precision;
+    if (ads1158readPrecision == ADS1158_READ_PRECISION_MICROVOLTS)
+    {
+        //disable all channels
+        ads1158_defaultEnabledChannels();
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN0] = ADS1158_CHANNEL_ENABLED;
+        
+        ads1158NumEnabledChannels = 1;
+    }
+    else if (ads1158readPrecision == ADS1158_READ_PRECISION_MILLIVOLTS)
+    {
+        //disable all channels
+        ads1158_defaultEnabledChannels();
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN1] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN2] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN3] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN4] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN5] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN6] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN7] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN8] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN9] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN10] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN11] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN12] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN13] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN14] = ADS1158_CHANNEL_ENABLED;
+        ads1158EnabledChannels[ADS1158_CHANNEL_ID_AIN15] = ADS1158_CHANNEL_ENABLED;
+
+        ads1158NumEnabledChannels = 15;
+    }
+
+    ads1158_setConfigChannelRegisters();
+    ads1158ConfigChanged = true;
+}
+
+void io_ads1158_changePrecision(ads1158_read_precision_E precision)
+{
+    if (ads1158readPrecision != precision)
+    {
+       ads1158_setPrecision(precision);
+    }
 }
 
 

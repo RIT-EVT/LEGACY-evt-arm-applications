@@ -44,12 +44,12 @@ void IO_1ms()
 {
     //Run any IO specific 1ms cyclic tasks
     // io_uart_process();
-    io_ads1158_run();
 }
 
 void IO_10ms()
 {
     //Run any IO specific 10ms cyclic tasks
+    io_ads1158_run();
 }
 
 void IO_100ms()

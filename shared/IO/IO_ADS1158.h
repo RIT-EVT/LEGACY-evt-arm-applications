@@ -102,6 +102,12 @@ typedef enum ads1158_errors_E
     //Populate with errors
 } ads1158_errors_E;
 
+typedef enum ads1158_read_precision_E
+{
+    ADS1158_READ_PRECISION_MICROVOLTS,
+    ADS1158_READ_PRECISION_MILLIVOLTS,
+} ads1158_read_precision_E;
+
 /* ===========================================================================================================================
  * Public Structure definitions
  * ===========================================================================================================================
@@ -139,6 +145,10 @@ ads1158_GPIO_value_E io_ads1158_GPIOread(ads1158_GPIO_E GPIO);
 io_ads1158_voltage_T io_ads1158_getChannelVoltage(ads1158_channel_E channel);
 
 void io_ads1158_getAllChannelVoltages(io_ads1158_voltage_T * channelVoltages);
+
+
+
+void io_ads1158_changePrecision(ads1158_read_precision_E precision);
 
 /***********************************************************************************
 * Name        : 
