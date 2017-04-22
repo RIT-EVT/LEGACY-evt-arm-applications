@@ -360,3 +360,13 @@ void app_network_BMS0_pack_info()
     io_networkManager_processFrame(IO_NETWORK_BMS0_PACK_INFO, &data);
     return;
 }
+
+
+void app_network_BMS0_module_discharge()
+{
+    io_network_BMS0_module_discharge_S data;
+
+    // Currently no balancing going on so I'll leave this blank
+
+    return;
+}

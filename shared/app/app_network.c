@@ -56,6 +56,8 @@ void app_network_BMS0_module_voltages3();
 void app_network_BMS0_module_voltages4();
 void app_network_BMS0_module_voltages5();
 void app_network_BMS0_module_voltages6();
+void app_network_BMS0_module_voltages7();
+void app_network_BMS0_module_voltages8();
 void app_network_BMS0_pack_info();
 void app_network_BMS0_temp1();
 void app_network_BMS0_temp2();
@@ -277,6 +279,14 @@ void app_network_100ms()
 #endif /* __DEVICE_BMS0__ */
 
 #ifdef __DEVICE_BMS0__
+        app_network_BMS0_module_voltages7();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
+        app_network_BMS0_module_voltages8();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
         app_network_BMS0_pack_info();
 #endif /* __DEVICE_BMS0__ */
 
@@ -468,5 +478,15 @@ void app_network_BMS0_pack_info()
     data.pack_soc = 0;
 
     io_networkManager_processFrame(IO_NETWORK_BMS0_PACK_INFO, &data);
+    return;
+}
+
+
+void app_network_BMS0_module_discharge()
+{
+    io_network_BMS0_module_discharge_S data;
+
+    // Currently no balancing going on so I'll leave this blank
+
     return;
 }

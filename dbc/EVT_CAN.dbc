@@ -251,6 +251,8 @@ BA_ "GenMsgCycleTime" BO_ 134 100;
 BA_ "GenMsgCycleTime" BO_ 135 100;
 BA_ "GenMsgCycleTime" BO_ 136 100;
 BA_ "GenMsgCycleTime" BO_ 137 100;
+BA_ "GenMsgCycleTime" BO_ 138 100;
+BA_ "GenMsgCycleTime" BO_ 139 100;
 BA_ "GenMsgCycleTime" BO_ 130 100;
 BA_ "GenMsgCycleTime" BO_ 128 1;
 BA_ "GenMsgCycleTime" BO_ 129 1;
