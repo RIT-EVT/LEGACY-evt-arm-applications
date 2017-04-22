@@ -13,7 +13,7 @@
  * Private Macro Definitions
  * ===========================================================================================================================
 */
-#define ADS1158_LED_PERIOD (200) //Led blink period in ms
+#define ADS1158_LED_PERIOD (50) //Led blink period in ms
 
 #define ADS1158_REF_VOLTAGE_DIVISOR (3072)
 /* See page 24 of ADS1158 data sheet.
