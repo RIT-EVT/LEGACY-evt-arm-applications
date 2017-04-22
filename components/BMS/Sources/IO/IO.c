@@ -16,9 +16,8 @@
 void IO_init()
 {
     //Initialize the IO layer
-    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
-    //io_can_init();
-    //io_uart_init();
+    io_can_init();
+    io_uart_init();
     /* SPI inits ===============================================================================================================================*/
     io_spi_openCS(MC_BOARD_CS_ADC);
     io_spi_openCS(MC_BOARD_CS_P);
@@ -38,7 +37,12 @@ void IO_init()
      */
     
     io_ads1158_init();
+
+    /* Total boards, board position indexed from 0 (bottom) */
+    io_ltc6802_init(4, 0);
     
+    io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
+
 }
 
 void IO_1ms()
@@ -57,4 +61,7 @@ void IO_10ms()
 void IO_100ms()
 {
     //Run any IO specific 100ms cyclic tasks
+    //io_ltc6802_stateMachine();
+    
+    
 }

@@ -365,12 +365,12 @@ void io_ltc6802_init(uint8_t numBoards, uint8_t boardPos)
     ltc6802TotalBoards = numBoards;
     
     /* Set top of stack and VMODE for each board*/
-    if((boardPos == numBoards - 1) & (numBoards >= 2)) /* TOP BOARD */
+    if((boardPos == (numBoards - 1)) && (numBoards >= 2)) /* TOP BOARD */
     {
         ltc6802_setTOS(IO_LTC6802_TOP_OF_STACK);
         ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
     }
-    else if((boardPos > 0) & (numBoards >= 3)) /* MIDDLE BOARDS */
+    else if((boardPos > 0) && (numBoards >= 3)) /* MIDDLE BOARDS */
     {
         ltc6802_setTOS(IO_LTC6802_MIDDLE_OF_STACK);
         ltc6802_setVMODE(IO_LTC6802_VMODE_LOW);
@@ -560,6 +560,10 @@ void io_ltc6802_stateMachine()
                 ltc6802_writeConfig(ltc6802Config);
                 ltc6802NextState = LTC6802_START_AD_CONVERSION;
             }
+            else
+            {
+                ltc6802NextState = LTC6802_INIT;
+            }
             
             break;
             
@@ -584,6 +588,7 @@ void io_ltc6802_stateMachine()
             if(MC_GPIO_read(MC_BOARD_SDI_P) == MC_PIN_HIGH)
             {   
                 ltc6802NextState = LTC6802_READ_VOLTAGES;
+                io_spi_toggleCSHigh(MC_BOARD_CS_ADC);
             }
             else
             {
@@ -691,6 +696,7 @@ static void ltc6802_startVoltageADConvert()
     io_spi_toggleCSLow(MC_BOARD_CS_P);
     io_spi_write(command, 1);
     io_spi_toggleCSHigh(MC_BOARD_CS_P);
+    io_spi_toggleCSLow(MC_BOARD_CS_ADC);
 }
 
 /* For battery balancer to get voltage readings */
