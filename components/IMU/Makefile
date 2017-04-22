@@ -55,6 +55,7 @@ build: .build-post
 
 .build-pre:
 # Add your pre 'build' code here...
+	python3 $(CURDIR)/../../dbc/populateNetworkManager.py $(CURDIR)/../../dbc/EVT_CAN.dbc
 
 .build-post: .build-impl
 # Add your post 'build' code here...

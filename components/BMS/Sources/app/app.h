@@ -12,5 +12,6 @@ void app_init();
 void app_1ms();
 void app_10ms();
 void app_100ms();
+void app_1000ms();
 
 #endif    /* APP_H */

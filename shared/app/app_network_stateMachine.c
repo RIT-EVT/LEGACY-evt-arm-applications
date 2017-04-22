@@ -67,14 +67,9 @@ void app_network_sm_enterState()
     switch(networkSMCurrentState)
     {
         case APP_NETWORK_SM_STATE_INIT:
-            //update: don't do anything, the app will enter its init on its own
-            //app_network_init(); //open CAN, start listening for other devices, etc.
             break;
         case APP_NETWORK_SM_STATE_ISOLATED:
             //start listening for GTW? might have already happened
-            break;
-        case APP_NETWORK_SM_STATE_NEGOTIATIONS:
-            app_network_startNegotiations();
             break;
         case APP_NETWORK_SM_STATE_NETWORKED:
             app_network_beginTransmitting();
@@ -95,7 +90,7 @@ void app_network_sm_enterState()
 void app_network_sm_processState()
 {
     
-    switch(networkSMCurrentState)
+    switch (networkSMCurrentState)
     {
         case APP_NETWORK_SM_STATE_INIT:
             

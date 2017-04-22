@@ -51,4 +51,10 @@ void taskManager()
         dev_100ms();
         app_100ms();
     }
+    
+    if ( ! (taskManagerTimerMS % 1000 ) )
+    {
+        //switch case to get to a 1000ms period
+        app_1000ms();
+    }
 }

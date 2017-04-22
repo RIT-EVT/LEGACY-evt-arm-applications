@@ -16,7 +16,7 @@
 
 import re
 
-__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)" Vector__XXX""")
+__regex_pattern__ = re.compile(r""" SG_ (?P<name>.*) : (?P<start_bit>[0-9]{1,2})\|(?P<length>[0-9]{1,2})@(?P<format>[0-1])(?P<type>[+-]) \((?P<factor>.*),(?P<offset>.*)\) \[(?P<min>.*)\|(?P<max>.*)\] "(?P<unit>.*)"(\s{1,2})(?P<rx_nodes>.*)""")
 
 
 class CANDatabase:
@@ -67,6 +67,7 @@ class CANDatabase:
             file = open(self._dbcPath)
         except OSError:
             print("Invalid file path specified.")
+            print(self._dbcPath)
             return
 
         building_message = False
@@ -81,7 +82,7 @@ class CANDatabase:
                 self._parseTransmittingNodes(line)
 
             elif line.startswith("BO_"):
-                can_msg = self._parseMessageHeader(line).ResetSignals().ResetAttributes()
+                can_msg = self._parseMessageHeader(line)
                 building_message = True
 
             elif line.startswith(" SG_") and building_message:
@@ -91,10 +92,8 @@ class CANDatabase:
                 if building_message:
                     building_message = False
                     self._messages += [can_msg]
+                    can_msg.UpdateSubscribers()
                     can_msg = None
-
-            # elif line[0:3] == "CM_":
-                #  self._parseComment(line)
 
             elif line.startswith("VAL_"):
                 val_components = valueLineSplit(line)
@@ -135,15 +134,32 @@ class CANDatabase:
             elif line.startswith("BA_ "):
                 components = line.split(' ')
                 attr_name = components[1].strip('"')
-                attr_msgID = int(components[3], 16)
+                attr_msgID = int(components[3])
                 attr_val = components[4].rstrip(';')
 
-                new_attr = (attr_name, attr_msgID, attr_val)
+                new_attr = (attr_name, attr_val)
 
                 for message in self:
                     if message.CANID() == attr_msgID:
                         message.AddAttribute(new_attr)
                         break
+
+            elif line.startswith("CM_"):
+                components = line.split(' ')
+                if len(components) <= 2:
+                    break
+                for message in self:
+                    if message.CANID() == int(components[2]):
+                        for signal in message:
+                            if signal.Name() == components[3]:
+                                comment_str = ''
+                                for each in components[4:]:
+                                    comment_str += each
+                                signal.AddComment(comment_str)
+                                break
+                    break
+
+        self._iter_index = 0
 
         return self
 
@@ -178,8 +194,7 @@ class CANDatabase:
         Creates a signal-less CANMessage object from the header line.
         """
         items = line.split(' ')
-        # converts to an integer from the hexadecimal number
-        msg_id = int(items[1], 16)
+        msg_id = int(items[1])
         msg_name = items[2].rstrip(':')
         msg_dlc = int(items[3])
         msg_tx = items[4].rstrip('\n')
@@ -205,9 +220,10 @@ class CANDatabase:
         minimum = int(result.group('min'))
         maximum = int(result.group('max'))
         unit = result.group('unit')
+        rx_nodes = result.group('rx_nodes').split(',')
 
         return CANSignal(name, sig_type, sig_format, start_bit, length, offset,
-                         factor, minimum, maximum, unit)
+                         factor, minimum, maximum, unit, rx_nodes)
 
 
 class CANMessage:
@@ -215,15 +231,6 @@ class CANMessage:
     Contains information on a message's ID, length in bytes, transmitting node,
     and the signals it contains.
     """
-    _name = ""
-    _canID = None
-    _idType = None
-    _dlc = 0
-    _txNode = ""
-    _comment = ""
-    _signals = list()
-    _attributes = list()
-    _iter_index = 0
 
     def __init__(self, msg_id, msg_name, msg_dlc, msg_tx):
         """
@@ -233,6 +240,12 @@ class CANMessage:
         self._name = msg_name
         self._dlc = msg_dlc
         self._txNode = msg_tx
+        self._idType = None
+        self._comment = ""
+        self._signals = list()
+        self._attributes = list()
+        self._iter_index = 0
+        self._subscribers = list()
 
     def __iter__(self):
         """
@@ -246,9 +259,10 @@ class CANMessage:
         Defines the next CANSignal object to be returned in an iteration.
         """
         if self._iter_index == len(self._signals):
+            self._iter_index = 0
             raise StopIteration
         self._iter_index += 1
-        return self._signals[self._iter_index]
+        return self._signals[self._iter_index-1]
 
     def AddSignal(self, signal):
         """
@@ -294,18 +308,29 @@ class CANMessage:
         self._attributes.append(attr_tuple)
         return self
 
-    def ResetSignals(self):
-        """
-        Flushes all the signals from the CANMessage object.
-        """
-        self._signals = []
-        return self
+    def Attributes(self):
+        return self._attributes
 
-    def ResetAttributes(self):
+    def Name(self):
+        return self._name
+
+    def TransmittingNode(self):
+        return self._txNode
+
+    def DLC(self):
+        return self._dlc
+
+    def UpdateSubscribers(self):
         """
-        Flushes all the attributes from the CANMessage object.
+        Iterates through signals in the message to note all of the receiving
+        nodes subscribed to the message.
         """
-        self._attributes = []
+        for signal in self:
+            nodes = signal.RxNodes()
+            for each in nodes:
+                if each not in self._subscribers:
+                    self._subscribers += [each]
+
         return self
 
 
@@ -313,21 +338,9 @@ class CANSignal:
     """
     Contains information describing a signal in a CAN message.
     """
-    _name = ""
-    _type = None
-    _format = None
-    # _mode = None # have to figure out why I wrote this one down...
-    _startbit = 0
-    _length = 0
-    _offset = 0
-    _factor = 1
-    _minVal = 0
-    _maxVal = 0
-    _units = ""
-    _values = list()
 
     def __init__(self, name, sigtype, sigformat, startbit, length, offset, factor,
-                 minVal, maxVal, unit):
+                 minVal, maxVal, unit, rx_nodes):
         """
         Constructor.
         """
@@ -341,6 +354,12 @@ class CANSignal:
         self._minVal = minVal
         self._maxVal = maxVal
         self._units = unit
+        self._values = list()
+        self._comment = ""
+        self._rx_nodes = rx_nodes
+
+    def __lt__(self, other):
+        return self._startbit < other._startbit
 
     def Name(self):
         """
@@ -354,6 +373,21 @@ class CANSignal:
         """
         self._values = values_lst
         return self
+
+    def Length(self):
+        return self._length
+
+    def SignType(self):
+        return self._type
+
+    def AddComment(self, cm_str):
+        self._comment = cm_str
+
+    def ReadComment(self):
+        return self._comment
+
+    def RxNodes(self):
+        return self._rx_nodes
 
 
 def valueLineSplit(line):
@@ -379,25 +413,16 @@ def valueLineSplit(line):
     return components
 
 
-def checkMessageMemoryAlignment(message, word_size_in_bits=8):
-    """
-    Examines a CANMessage object and checks that signals in the message are
-    properly arranged so as to minimize padding in the struct bitfield. If a
-    message cannot fit into the DLC that has been defined for it, this function
-    will stop header file generation and raise an error.
-    """
-    pass
-
-
 def main():
     """
     Opens a DBC file and parses it into a CANDatabase object and uses the
     information to generate a C header file for the Network Manager
     application.
     """
-    file = "test_EVT_CAN.dbc"
+    file = "EVT_CAN.dbc"
     candb = CANDatabase(file)
     candb.Load()
+    input()
 
 if __name__ == "__main__":
     main()

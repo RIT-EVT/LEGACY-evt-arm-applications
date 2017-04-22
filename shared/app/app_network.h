@@ -73,6 +73,13 @@ bool app_network_beginTransmitting();
 */
 bool app_network_stopTransmitting();
 
+void app_network_1ms();
+
+void app_network_10ms();
+
+void app_network_100ms();
+
+void app_network_1000ms();
 
 
 #endif    /* APP_NETWORK_H */

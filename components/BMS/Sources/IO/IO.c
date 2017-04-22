@@ -12,6 +12,8 @@
 #include "IO_ADS1158.h"
 #include "IO_LTC6802.h"
 #include "MC_board.h"
+#include "IO_networkManager.h"
+
 
 void IO_init()
 {
@@ -35,7 +37,7 @@ void IO_init()
      * NOTE: we won't actually do any of this here, it seems like the ADC and LTC modules are actually what will set this up since they need unique special settings
      * This is just here for example for now using LTC settings
      */
-    
+    io_networkManager_init();
     io_ads1158_init();
 
     /* Total boards, board position indexed from 0 (bottom) */

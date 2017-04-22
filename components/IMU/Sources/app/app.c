@@ -28,3 +28,9 @@ void app_100ms()
     //Run any app specific 100ms cyclic tasks
     ;
 }
+
+void app_1000ms()
+{
+    //Run any app specific 1000ms cyclic tasks
+    ;
+}

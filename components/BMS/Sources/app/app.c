@@ -30,6 +30,7 @@ void app_10ms()
     //Run any app specific 10ms cyclic tasks
     app_current_calcCurrent();
     app_network();
+    app_network_10ms();
 }
 
 void app_100ms()
@@ -49,4 +50,15 @@ void app_100ms()
     app_network_sm();
     //Run any app specific 100ms cyclic tasks
     app_voltages_updateCellVoltages();
+    app_network_100ms();
+}
+
+
+void app_1000ms()
+{
+    /* ===========================================================================================================================
+     * Run the apps
+     * ===========================================================================================================================
+    */
+    app_network_1000ms();
 }
