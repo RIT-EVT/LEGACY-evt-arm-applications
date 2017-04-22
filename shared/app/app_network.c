@@ -172,42 +172,6 @@ void app_network_1ms()
     if (app_network_sm_getState() == APP_NETWORK_SM_STATE_NETWORKED)
     {
 
-#ifdef __DEVICE_BMS0__
-        app_network_BMS0_temp1();
-#endif /* __DEVICE_BMS0__ */
-
-#ifdef __DEVICE_BMS0__
-        app_network_BMS0_temp2();
-#endif /* __DEVICE_BMS0__ */
-
-#ifdef __DEVICE_BMS1__
-        app_network_BMS1_temp1();
-#endif /* __DEVICE_BMS1__ */
-
-#ifdef __DEVICE_BMS1__
-        app_network_BMS1_temp2();
-#endif /* __DEVICE_BMS1__ */
-
-#ifdef __DEVICE_BMS2__
-        app_network_BMS2_temp1();
-#endif /* __DEVICE_BMS2__ */
-
-#ifdef __DEVICE_BMS2__
-        app_network_BMS2_temp2();
-#endif /* __DEVICE_BMS2__ */
-
-#ifdef __DEVICE_BMS3__
-        app_network_BMS3_temp1();
-#endif /* __DEVICE_BMS3__ */
-
-#ifdef __DEVICE_BMS3__
-        app_network_BMS3_temp2();
-#endif /* __DEVICE_BMS3__ */
-
-#ifdef __DEVICE_BMS0__
-        app_network_BMS0_module_discharge();
-#endif /* __DEVICE_BMS0__ */
-
     }
 
     return;
@@ -222,6 +186,10 @@ void app_network_10ms()
 #ifdef __DEVICE_IMU__
         app_network_IMU_altimeter();
 #endif /* __DEVICE_IMU__ */
+
+#ifdef __DEVICE_BMS0__
+        app_network_BMS0_pack_info();
+#endif /* __DEVICE_BMS0__ */
 
     }
 
@@ -284,10 +252,6 @@ void app_network_100ms()
 
 #ifdef __DEVICE_BMS0__
         app_network_BMS0_module_voltages8();
-#endif /* __DEVICE_BMS0__ */
-
-#ifdef __DEVICE_BMS0__
-        app_network_BMS0_pack_info();
 #endif /* __DEVICE_BMS0__ */
 
     }
