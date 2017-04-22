@@ -180,6 +180,21 @@ void app_network_100ms()
 }
 
 
+void app_network_1000ms()
+{
+    if (networkTransmit == true)
+    {
+        /* GENMSGCYCLETIME = 1000 ms */
+    }
+    
+
+    /* EXAMPLE
+     * app_network_BMS0_module_voltages2();
+    */
+    return;
+}
+
+
 void app_network_BMS0_temp1()
 {
     io_network_BMS0_temp1_S data;

@@ -235,6 +235,7 @@ def main(args):
     app_calls_1ms = ""
     app_calls_10ms = ""
     app_calls_100ms = ""
+    app_calls_1000ms = ""
     app_declarations = ""
 
     for message in candb:
@@ -273,6 +274,8 @@ def main(args):
                     app_calls_10ms += func_call
                 elif interval == '100':
                     app_calls_100ms += func_call
+                elif interval == '1000':
+                    app_calls_1000ms += func_call
 
     # generate an enum filled with CAN messages
     hFile_enum = generateEnumDefinition(candb.Messages())
@@ -305,6 +308,7 @@ def main(args):
     file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 1 ms */", app_calls_1ms)
     file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 10 ms */", app_calls_10ms)
     file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 100 ms */", app_calls_100ms)
+    file_text = file_text.replace(spaces_for_tab*2 + "/* GENMSGCYCLETIME = 1000 ms */", app_calls_1000ms)
     file_text = file_text.replace("/* PRIVATE APP DECLARATIONS */", app_declarations)
 
     with open(appFilePath.replace("_BASE", ""), 'w') as file:

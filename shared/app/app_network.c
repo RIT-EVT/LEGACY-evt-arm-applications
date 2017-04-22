@@ -264,6 +264,57 @@ void app_network_100ms()
 }
 
 
+void app_network_1000ms()
+{
+    if (networkTransmit == true)
+    {
+
+#ifdef __DEVICE_BMS0__
+        app_network_BMS0_temp1();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS0__
+        app_network_BMS0_temp2();
+#endif /* __DEVICE_BMS0__ */
+
+#ifdef __DEVICE_BMS1__
+        app_network_BMS1_temp1();
+#endif /* __DEVICE_BMS1__ */
+
+#ifdef __DEVICE_BMS1__
+        app_network_BMS1_temp2();
+#endif /* __DEVICE_BMS1__ */
+
+#ifdef __DEVICE_BMS2__
+        app_network_BMS2_temp1();
+#endif /* __DEVICE_BMS2__ */
+
+#ifdef __DEVICE_BMS2__
+        app_network_BMS2_temp2();
+#endif /* __DEVICE_BMS2__ */
+
+#ifdef __DEVICE_BMS3__
+        app_network_BMS3_temp1();
+#endif /* __DEVICE_BMS3__ */
+
+#ifdef __DEVICE_BMS3__
+        app_network_BMS3_temp2();
+#endif /* __DEVICE_BMS3__ */
+
+#ifdef __DEVICE_BMS0__
+        app_network_BMS0_module_discharge();
+#endif /* __DEVICE_BMS0__ */
+
+    }
+    
+
+    /* EXAMPLE
+     * app_network_BMS0_module_voltages2();
+    */
+    return;
+}
+
+
 void app_network_BMS0_temp1()
 {
     io_network_BMS0_temp1_S data;
