@@ -7,6 +7,8 @@
 
 #include "app.h"
 #include "app_network.h"
+#include "app_temp.h"
+#include "app_current.h"
 #include "app_network_stateMachine.h"
 
 
@@ -25,7 +27,7 @@ void app_1ms()
 void app_10ms()
 {
     //Run any app specific 10ms cyclic tasks
-
+    app_current_calcCurrent();
     app_network();
 }
 
@@ -36,6 +38,7 @@ void app_100ms()
      * ===========================================================================================================================
     */
     app_network();
+    app_temp_updateTemps();
     
     /* ===========================================================================================================================
      * Run the app state machines
