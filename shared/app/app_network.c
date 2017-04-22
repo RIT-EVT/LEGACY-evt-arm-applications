@@ -8,9 +8,9 @@
 #include "app_network.h"
 #include "app_network_stateMachine.h"
 #include "IO_networkManager.h"
-#include "app_temp.h"
-#include "app_current.h"
-#include "app_voltage.h"
+// #include "app_temp.h"
+// #include "app_current.h"
+// #include "app_voltage.h"
  
 /* ===========================================================================================================================
  * Public Enumerated type definitions
@@ -334,7 +334,7 @@ void app_network_BMS0_module_voltages1()
 {
     io_network_BMS0_module_voltages1_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v1 = *(cell_voltages + 0);
     data.module_v2 = *(cell_voltages + 1);
@@ -350,7 +350,7 @@ void app_network_BMS0_module_voltages2()
 {
     io_network_BMS0_module_voltages2_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v5 = *(cell_voltages + 4);
     data.module_v6 = *(cell_voltages + 5);
@@ -366,7 +366,7 @@ void app_network_BMS0_module_voltages3()
 {
     io_network_BMS0_module_voltages3_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v9 = *(cell_voltages + 8);
     data.module_v10 = *(cell_voltages + 9);
@@ -382,7 +382,7 @@ void app_network_BMS0_module_voltages4()
 {
     io_network_BMS0_module_voltages4_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v13 = *(cell_voltages + 12);
     data.module_v14 = *(cell_voltages + 13);
@@ -398,7 +398,7 @@ void app_network_BMS0_module_voltages5()
 {
     io_network_BMS0_module_voltages5_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v17 = *(cell_voltages + 16);
     data.module_v18 = *(cell_voltages + 17);
@@ -414,7 +414,7 @@ void app_network_BMS0_module_voltages6()
 {
     io_network_BMS0_module_voltages6_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v21 = *(cell_voltages + 20);
     data.module_v22 = *(cell_voltages + 21);
@@ -430,7 +430,7 @@ void app_network_BMS0_module_voltages7()
 {
     io_network_BMS0_module_voltages7_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v25 = *(cell_voltages + 24);
     data.module_v26 = *(cell_voltages + 25);
@@ -446,11 +446,27 @@ void app_network_BMS0_module_voltages8()
 {
     io_network_BMS0_module_voltages8_S data;
     uint16_t * cell_voltages;
-    // cell_voltages = app_BMS_getCellVoltages();
+    // cell_voltages = app_voltage_getCellVoltages();
 
     data.module_v29 = *(cell_voltages + 28);
     data.module_v30 = *(cell_voltages + 29);
 
     io_networkManager_processFrame(IO_NETWORK_BMS0_MODULE_VOLTAGES8, &data);
+    return;
+}
+
+
+void app_network_BMS0_pack_info()
+{
+    io_network_BMS0_pack_info_S data;
+
+    // CODE
+
+    data.pack_voltage = 0;
+    data.pack_current = app_current_getCurrent();
+    data.pack_power = 0;
+    data.pack_soc = 0;
+
+    io_networkManager_processFrame(IO_NETWORK_BMS0_PACK_INFO, &data);
     return;
 }
