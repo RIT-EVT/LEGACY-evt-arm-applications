@@ -79,5 +79,7 @@ void app_network_10ms();
 
 void app_network_100ms();
 
+void app_network_1000ms();
+
 
 #endif    /* APP_NETWORK_H */

@@ -41,7 +41,7 @@ void IO_init()
     io_ads1158_init();
 
     /* Total boards, board position indexed from 0 (bottom) */
-    io_ltc6802_init(1, 0);
+    io_ltc6802_init(4, 0);
     
     io_timer_init(IO_TIMER_4, IO_TIMER_1MS);
 
