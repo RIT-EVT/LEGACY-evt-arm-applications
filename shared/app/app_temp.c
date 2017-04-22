@@ -64,8 +64,10 @@ static uint8_t temp_cellTemps[15] = {   0, 0, 0, 0, 0,
 static uint8_t temp_calcTemp(uint16_t mVolts)
 {
     int8_t direction;
+    uint8_t index 
+
     /* Start in the middle of the table to save time*/
-    uint8_t index = (sizeof(temp_LUT)/sizeof(uint_16))/2;
+    index = (sizeof(temp_LUT)/sizeof(uint_16))/2;
     
     /* See if our voltage is greater than the median value
      * in order to determine if we want to look in the upper half
@@ -110,20 +112,32 @@ bool app_temp_dataReady()
 
 void app_temp_updateTemps()
 {
+    static uint8_t counts = 0;
+    uint16_t tmpmVolts;
     uint8_t cellIndex;
-    
-    /* Loop through all the cells */
-    for(cellIndex = IO_ADS1158_CHANNEL_ID_AIN1;
-        cellIndex != IO_ADS1158_CHANNEL_ID_AIN1 +TEMP_NUM_CELLS;
-        ++cellIndex)
+
+    if (counts == 0)
     {
-        /* Load the array with the temperatures */
-        temp_cellTemps[cellIndex - IO_ADS1158_CHANNEL_ID_AIN1] = 
-                temp_calcTemp(io_ads1158_getmVolts(cellIndex));
-    }
+        io_ads1158_setPrecision(ADS1158_READ_PRECISION_MILLIVOLTS);
+    } 
+
+    else if (counts == 1)
+    {
+        tmpmVolts = io_ads1158_getMilliVolts();
     
-    /* Indicate that we now have fresh data */
-    temp_newData = true;
+        /* Loop through all the cells */
+        for(cellIndex = 0; cellIndex != TEMP_NUM_CELLS; ++cellIndex)
+        {
+            /* Load the array with the temperatures */
+            temp_cellTemps[cellIndex] = temp_calcTemp(tmpmVolts[cellIndex]);
+        }
+    
+        /* Indicate that we now have fresh data */
+        temp_newData = true;
+    }
+
+    /* Update the counter in a cyclic manner */
+    counts = (counts + 1) % 10;
 }
 
 uint8_t *app_temp_getCellTemps()
