@@ -4,6 +4,7 @@
  */
 
 #include "bootloader.h"
+#include "MC_register_defaults.h"
 
 // Offset application interrupt entry points. Ignore these warnings
 #asm
