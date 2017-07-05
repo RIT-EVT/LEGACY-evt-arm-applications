@@ -5,8 +5,8 @@
 # You can specify a custom docker image from Docker Hub as your build environment.
 image: ritevt/xc8_build_system
 # We are using a custom docker image from our Docker Hub account
-# details: username: ritevt
-#          pswd: ritevt
+# See https://wiki.rit.edu/display/EVT/EVT+Firmware+Build+System for details
+
 
 pipelines:
   default:
