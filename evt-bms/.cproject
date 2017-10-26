@@ -60,10 +60,10 @@
 							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.288936081" name="GNU ARM Cross Assembler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler">
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.usepreprocessor.1545448885" name="Use preprocessor" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.usepreprocessor" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.include.paths.1495571161" name="Include paths (-I)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.include.paths" valueType="includePath">
-									<listOptionValue builtIn="false" value="&quot;../include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
-									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}stm32_device&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}include&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs.5507717" name="Defined symbols (-D)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="DEBUG"/>
@@ -76,10 +76,9 @@
 							</tool>
 							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1090034991" name="GNU ARM Cross C Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler">
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.include.paths.78425608" name="Include paths (-I)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
-									<listOptionValue builtIn="false" value="&quot;../include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
-									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}stm32_device&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes.1477422733" name="Warn if a global function has no prototype (-Wmissing-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes.1240661232" name="Warn if a function has no arg type (-Wstrict-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
@@ -95,10 +94,10 @@
 							</tool>
 							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.806803494" name="GNU ARM Cross C++ Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler">
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.include.paths.1652817229" name="Include paths (-I)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
-									<listOptionValue builtIn="false" value="&quot;../include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
-									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}stm32_device&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions.1374947637" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti.978947204" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean"/>
