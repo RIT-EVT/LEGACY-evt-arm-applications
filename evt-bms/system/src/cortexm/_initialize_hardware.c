@@ -56,8 +56,6 @@ void
 __attribute__((weak))
 __initialize_hardware_early(void)
 {
-  // Call the CSMSIS system initialisation routine.
-  SystemInit();
 
 #if defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__)
   // Set VTOR to the actual address, provided by the linker script.
@@ -103,7 +101,6 @@ __initialize_hardware(void)
 {
   // Call the CSMSIS system clock routine to store the clock frequency
   // in the SystemCoreClock global RAM location.
-  SystemCoreClockUpdate();
 }
 
 // ----------------------------------------------------------------------------
