@@ -64,6 +64,7 @@
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs.5507717" name="Defined symbols (-D)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="DEBUG"/>
@@ -79,6 +80,7 @@
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}stm32_device&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes.1477422733" name="Warn if a global function has no prototype (-Wmissing-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes.1240661232" name="Warn if a function has no arg type (-Wstrict-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
@@ -98,6 +100,7 @@
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}system${DirectoryDelimiter}include${DirectoryDelimiter}cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}stm32_device&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions.1374947637" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti.978947204" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean"/>
@@ -247,6 +250,7 @@
 									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;../system/include/stm32f3-stdperiph&quot;"/>
 									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs.2683860" name="Defined symbols (-D)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="NDEBUG"/>
@@ -260,6 +264,7 @@
 									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;../system/include/stm32f3-stdperiph&quot;"/>
 									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes.1743223966" name="Warn if a global function has no prototype (-Wmissing-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.missingprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes.1571838322" name="Warn if a function has no arg type (-Wstrict-prototypes)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.warning.strictprototypes" useByScannerDiscovery="true" value="true" valueType="boolean"/>
@@ -276,6 +281,7 @@
 									<listOptionValue builtIn="false" value="&quot;../system/include/cmsis&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;../system/include/stm32f3-stdperiph&quot;"/>
 									<listOptionValue builtIn="false" value="/home/ssnover/develop/evt-arm-applications/device"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}${DirectoryDelimiter}..${DirectoryDelimiter}mc&quot;"/>
 								</option>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions.785503270" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean"/>
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti.278137112" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean"/>
@@ -359,12 +365,21 @@
 	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
 		<project id="evt-bms.ilg.gnuarmeclipse.managedbuild.cross.target.elf.1835329173" name="Executable" projectType="ilg.gnuarmeclipse.managedbuild.cross.target.elf"/>
 	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
+	<storageModule moduleId="refreshScope"/>
+	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
 	<storageModule moduleId="scannerConfiguration">
 		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.release.159442113;ilg.gnuarmeclipse.managedbuild.cross.config.elf.release.159442113.;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1252647840;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.1994050029">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1358149018;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1358149018.;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.775041328;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.input.503821615">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.release.159442113;ilg.gnuarmeclipse.managedbuild.cross.config.elf.release.159442113.;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.720093900;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.input.333638864">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1226693292;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1226693292.;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1050533316;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.131929954">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1090034991;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.2139526360">
@@ -373,8 +388,11 @@
 		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.806803494;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.input.263653109">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1358149018;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1358149018.;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.92190109;ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.1472667295">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1226693292;ilg.gnuarmeclipse.managedbuild.cross.config.elf.debug.293340255.1226693292.;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.1278303042;ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.input.801089368">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
 	</storageModule>
-	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
-	<storageModule moduleId="refreshScope"/>
-	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
 </cproject>
